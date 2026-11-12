@@ -115,16 +115,18 @@ function evaluateVoorzieningenInput(
 
     const createRow = (
       leveringsVorm: string,
-      evaluations: ReturnType<typeof evaluate>[]
+      evaluations: ReturnType<typeof evaluate>[],
+      gewenstForRow = gewenst
     ) => {
       const values = [...row];
       values[columns.leveringsVorm] = leveringsVorm;
       const geimplementeerd = evaluations[0].actions.find(Boolean) ?? '';
-      const controleStatus = gewenst === geimplementeerd ? 'OK' : 'Afwijking';
+      const controleStatus =
+        gewenstForRow === geimplementeerd ? 'OK' : 'Afwijking';
 
       return [
         ...values,
-        gewenst,
+        gewenstForRow,
         geimplementeerd,
         controleStatus,
         [
@@ -160,12 +162,23 @@ function evaluateVoorzieningenInput(
           leveringsVorm === '' ? emptyEvaluation : evaluate(leveringsVorm),
         ]),
       ];
+
+      if (leveringsVorm === 'ZIN' || leveringsVorm === 'PGB') {
+        const otherLeveringsVorm = leveringsVorm === 'ZIN' ? 'PGB' : 'ZIN';
+        const otherEvaluation = evaluate(otherLeveringsVorm);
+
+        if (otherEvaluation.actions.some(Boolean)) {
+          evaluatedRows.push(
+            createRow(otherLeveringsVorm, [otherEvaluation], '')
+          );
+        }
+      }
     } else {
       throw new Error('Leveringsvorm must be ZIN, PGB, ZIN of PGB or empty.');
     }
 
     if (leveringsVorm !== '' && emptyEvaluation.actions.some(Boolean)) {
-      evaluatedRows.push(createRow('', [emptyEvaluation]));
+      evaluatedRows.push(createRow('', [emptyEvaluation], ''));
     }
 
     return evaluatedRows;
@@ -218,12 +231,14 @@ function assertDesiredActions(
     const gewenst = row[gewenstIndex];
     const geimplementeerd = row[geimplementeerdIndex];
 
-    expect
-      .soft(
-        geimplementeerd,
-        `Row with leveringsform "${row[columns.leveringsVorm]}", productsoortcode "${row[columns.productsoortCode]}", productIdentificatie "${row[columns.productIdentificatie]}" has an incorrect action`
-      )
-      .toBe(gewenst);
+    if (gewenst) {
+      expect
+        .soft(
+          geimplementeerd,
+          `Row with leveringsform "${row[columns.leveringsVorm]}", productsoortcode "${row[columns.productsoortCode]}", productIdentificatie "${row[columns.productIdentificatie]}" has an incorrect action`
+        )
+        .toBe(gewenst);
+    }
 
     expect
       .soft(row[controleStatusIndex])
@@ -262,19 +277,31 @@ describe('voorzieningen action CSV', () => {
           '355',
           'LLVAVG',
           'LLV',
+          'PGB',
+          'Vervoer',
+          route,
+          '',
+          'stopzetten',
+          'Afwijking',
+          'A-LLV',
+        ],
+        [
+          '355',
+          'LLVAVG',
+          'LLV',
           '',
           'Vervoer',
           route,
-          gewenst,
+          '',
           'stopzetten',
-          gewenst === 'stopzetten' ? 'OK' : 'Afwijking',
+          'Afwijking',
           'A-LLV',
         ],
       ],
     });
   });
 
-  test('preserves the desired action across split and empty delivery-form rows', () => {
+  test('preserves the desired action on split rows and clears it on added empty rows', () => {
     const input = toDelimitedText(
       [
         ['route', ...testHeader],
@@ -294,13 +321,76 @@ describe('voorzieningen action CSV', () => {
     expect(rows.map((row) => row.slice(-4))).toEqual([
       ['stopzetten', 'stopzetten-niet-via-formulier', 'Afwijking', 'B-WMO'],
       ['stopzetten', 'stopzetten', 'OK', 'C-01'],
-      ['stopzetten', 'stopzetten-niet-via-formulier', 'Afwijking', 'B-WMO'],
+      ['', 'stopzetten-niet-via-formulier', 'Afwijking', 'B-WMO'],
     ]);
     expect(rows.map((row) => row[0])).toEqual([
       'tripleforms naar zorgned',
       'tripleforms naar zorgned',
       'tripleforms naar zorgned',
     ]);
+  });
+
+  test('adds applicable delivery-form rows without a desired action', () => {
+    const input =
+      'Code\tZoeknaam\tRegeling\tIdentificatie\tRoute \tVoorzieningsoortcode\tLeveringsvorm\r\n' +
+      '711\t250 extra kilometers AOV\tWMO\t711\ttripleforms naar zorgned\tAOV\tZIN\r\n';
+
+    expect(evaluateVoorzieningenInput(input)).toEqual({
+      header: [
+        'Code',
+        'Zoeknaam',
+        'Regeling',
+        'Identificatie',
+        'Route ',
+        'Voorzieningsoortcode',
+        'Leveringsvorm',
+        'gewenst',
+        'geimplementeerd',
+        'controleStatus',
+        'maCategorie',
+      ],
+      rows: [
+        [
+          '711',
+          '250 extra kilometers AOV',
+          'WMO',
+          '711',
+          'tripleforms naar zorgned',
+          'AOV',
+          'ZIN',
+          'stopzetten',
+          'stopzetten',
+          'OK',
+          'E-01',
+        ],
+        [
+          '711',
+          '250 extra kilometers AOV',
+          'WMO',
+          '711',
+          'tripleforms naar zorgned',
+          'AOV',
+          'PGB',
+          '',
+          'stopzetten',
+          'Afwijking',
+          'E-01',
+        ],
+        [
+          '711',
+          '250 extra kilometers AOV',
+          'WMO',
+          '711',
+          'tripleforms naar zorgned',
+          'AOV',
+          '',
+          '',
+          'stopzetten',
+          'Afwijking',
+          'E-01',
+        ],
+      ],
+    });
   });
 
   test('splits combined delivery forms with different actions and adds an applicable empty form', () => {
@@ -343,9 +433,9 @@ describe('voorzieningen action CSV', () => {
           'WMH',
           '',
           'Hulp',
+          '',
           'stopzetten-niet-via-formulier',
-          'stopzetten-niet-via-formulier',
-          'OK',
+          'Afwijking',
           'B-WMO',
         ],
       ],
@@ -391,7 +481,7 @@ describe('voorzieningen action CSV', () => {
         'LLV',
         '',
         'Vervoer',
-        'stopzetten-niet-via-formulier',
+        '',
         'stopzetten',
         'Afwijking',
         'A-LLV',
