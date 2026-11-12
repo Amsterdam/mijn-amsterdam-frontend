@@ -96,6 +96,7 @@ function evaluateVoorzieningenInput(
       row[routeIndex] === 'tripleforms naar zorgned'
         ? 'stopzetten'
         : 'stopzetten-niet-via-formulier';
+
     const evaluate = (leveringsVorm: LeveringsVormTransformed) => {
       const result = forTesting.addMaApiPropsToVoorziening(apiConfig, {
         ...baseVoorziening,
@@ -118,11 +119,14 @@ function evaluateVoorzieningenInput(
     ) => {
       const values = [...row];
       values[columns.leveringsVorm] = leveringsVorm;
+      const geimplementeerd = evaluations[0].actions.find(Boolean) ?? '';
+      const controleStatus = gewenst === geimplementeerd ? 'OK' : 'Afwijking';
 
       return [
         ...values,
         gewenst,
-        evaluations[0].actions.find(Boolean) ?? '',
+        geimplementeerd,
+        controleStatus,
         [
           ...new Set(
             evaluations.flatMap((evaluation) => evaluation.categories)
@@ -168,7 +172,13 @@ function evaluateVoorzieningenInput(
   });
 
   return {
-    header: [...header, 'gewenst', 'geimplementeerd', 'maCategorie'],
+    header: [
+      ...header,
+      'gewenst',
+      'geimplementeerd',
+      'controleStatus',
+      'maCategorie',
+    ],
     rows: outputRows,
   };
 }
@@ -202,6 +212,7 @@ function assertDesiredActions(
 ) {
   const gewenstIndex = output.header.lastIndexOf('gewenst');
   const geimplementeerdIndex = output.header.lastIndexOf('geimplementeerd');
+  const controleStatusIndex = output.header.lastIndexOf('controleStatus');
 
   for (const row of output.rows) {
     const gewenst = row[gewenstIndex];
@@ -213,6 +224,10 @@ function assertDesiredActions(
         `Row with leveringsform "${row[columns.leveringsVorm]}", productsoortcode "${row[columns.productsoortCode]}", productIdentificatie "${row[columns.productIdentificatie]}" has an incorrect action`
       )
       .toBe(gewenst);
+
+    expect
+      .soft(row[controleStatusIndex])
+      .toBe(gewenst === geimplementeerd ? 'OK' : 'Afwijking');
   }
 }
 
@@ -228,9 +243,21 @@ describe('voorzieningen action CSV', () => {
     const input = toDelimitedText([inputHeader, original], '\t');
 
     expect(evaluateVoorzieningenInput(input)).toEqual({
-      header: [...inputHeader, 'gewenst', 'geimplementeerd', 'maCategorie'],
+      header: [
+        ...inputHeader,
+        'gewenst',
+        'geimplementeerd',
+        'controleStatus',
+        'maCategorie',
+      ],
       rows: [
-        [...original, gewenst, 'stopzetten', 'A-LLV'],
+        [
+          ...original,
+          gewenst,
+          'stopzetten',
+          gewenst === 'stopzetten' ? 'OK' : 'Afwijking',
+          'A-LLV',
+        ],
         [
           '355',
           'LLVAVG',
@@ -240,6 +267,7 @@ describe('voorzieningen action CSV', () => {
           route,
           gewenst,
           'stopzetten',
+          gewenst === 'stopzetten' ? 'OK' : 'Afwijking',
           'A-LLV',
         ],
       ],
@@ -263,10 +291,10 @@ describe('voorzieningen action CSV', () => {
     );
     const { rows } = evaluateVoorzieningenInput(input);
 
-    expect(rows.map((row) => row.slice(-3))).toEqual([
-      ['stopzetten', 'stopzetten-niet-via-formulier', 'B-WMO'],
-      ['stopzetten', 'stopzetten', 'C-01'],
-      ['stopzetten', 'stopzetten-niet-via-formulier', 'B-WMO'],
+    expect(rows.map((row) => row.slice(-4))).toEqual([
+      ['stopzetten', 'stopzetten-niet-via-formulier', 'Afwijking', 'B-WMO'],
+      ['stopzetten', 'stopzetten', 'OK', 'C-01'],
+      ['stopzetten', 'stopzetten-niet-via-formulier', 'Afwijking', 'B-WMO'],
     ]);
     expect(rows.map((row) => row[0])).toEqual([
       'tripleforms naar zorgned',
@@ -279,7 +307,13 @@ describe('voorzieningen action CSV', () => {
     expect(
       evaluateTestRows([['755', '01A01', 'WMH', 'ZIN of PGB', 'Hulp']])
     ).toEqual({
-      header: [...testHeader, 'gewenst', 'geimplementeerd', 'maCategorie'],
+      header: [
+        ...testHeader,
+        'gewenst',
+        'geimplementeerd',
+        'controleStatus',
+        'maCategorie',
+      ],
       rows: [
         [
           '755',
@@ -289,6 +323,7 @@ describe('voorzieningen action CSV', () => {
           'Hulp',
           'stopzetten-niet-via-formulier',
           'stopzetten-niet-via-formulier',
+          'OK',
           'B-WMO',
         ],
         [
@@ -299,6 +334,7 @@ describe('voorzieningen action CSV', () => {
           'Hulp',
           'stopzetten-niet-via-formulier',
           'stopzetten',
+          'Afwijking',
           'C-01',
         ],
         [
@@ -309,6 +345,7 @@ describe('voorzieningen action CSV', () => {
           'Hulp',
           'stopzetten-niet-via-formulier',
           'stopzetten-niet-via-formulier',
+          'OK',
           'B-WMO',
         ],
       ],
@@ -327,6 +364,7 @@ describe('voorzieningen action CSV', () => {
         'Fiets',
         'stopzetten-niet-via-formulier',
         'stopzetten',
+        'Afwijking',
         'D-01, D-02',
       ],
     ]);
@@ -344,6 +382,7 @@ describe('voorzieningen action CSV', () => {
         'Vervoer',
         'stopzetten-niet-via-formulier',
         'stopzetten',
+        'Afwijking',
         'A-LLV',
       ],
       [
@@ -354,6 +393,7 @@ describe('voorzieningen action CSV', () => {
         'Vervoer',
         'stopzetten-niet-via-formulier',
         'stopzetten',
+        'Afwijking',
         'A-LLV',
       ],
     ]);
@@ -385,6 +425,7 @@ describe('voorzieningen action CSV', () => {
         'Auto',
         'stopzetten-niet-via-formulier',
         'stopzetten',
+        'Afwijking',
         'same',
       ],
     ]);
@@ -415,6 +456,7 @@ describe('voorzieningen action CSV', () => {
           'Original',
           'stopzetten-niet-via-formulier',
           'stopzetten',
+          'Afwijking',
           category,
         ],
       ]);
@@ -433,6 +475,7 @@ describe('voorzieningen action CSV', () => {
         'Dagbesteding',
         'stopzetten-niet-via-formulier',
         'stopzetten-niet-via-formulier',
+        'OK',
         'B-WMO',
       ],
     ]);
@@ -450,6 +493,7 @@ describe('voorzieningen action CSV', () => {
         'Original',
         'stopzetten-niet-via-formulier',
         '',
+        'Afwijking',
         '',
       ],
     ]);
@@ -466,6 +510,7 @@ describe('voorzieningen action CSV', () => {
         ...row,
         'stopzetten-niet-via-formulier',
         'stopzetten',
+        'Afwijking',
         'D-03, D-04',
       ])
     );
@@ -487,6 +532,7 @@ describe('voorzieningen action CSV', () => {
         'Auto',
         'stopzetten-niet-via-formulier',
         '',
+        'Afwijking',
         '',
       ],
     ]);
@@ -601,9 +647,10 @@ describe('voorzieningen action CSV', () => {
     expect(original.rows.length).toBeGreaterThan(0);
     expect(rows.length).toBeGreaterThanOrEqual(original.rows.length);
     expect(rows.every((row) => row.length === header.length)).toBe(true);
-    expect(header.slice(-3)).toEqual([
+    expect(header.slice(-4)).toEqual([
       'gewenst',
       'geimplementeerd',
+      'controleStatus',
       'maCategorie',
     ]);
 
