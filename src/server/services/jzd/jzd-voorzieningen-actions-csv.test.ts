@@ -115,12 +115,13 @@ function evaluateVoorzieningenInput(
 
     const createRow = (
       leveringsVorm: string,
-      evaluations: ReturnType<typeof evaluate>[],
-      gewenstForRow = gewenst
+      evaluation: ReturnType<typeof evaluate>,
+      gewenstForRow = gewenst,
+      categories = evaluation.categories
     ) => {
       const values = [...row];
       values[columns.leveringsVorm] = leveringsVorm;
-      const geimplementeerd = evaluations[0].actions.find(Boolean) ?? '';
+      const geimplementeerd = evaluation.actions.find(Boolean) ?? '';
       const controleStatus =
         gewenstForRow === geimplementeerd ? 'OK' : 'Afwijking';
 
@@ -129,11 +130,7 @@ function evaluateVoorzieningenInput(
         gewenstForRow,
         geimplementeerd,
         controleStatus,
-        [
-          ...new Set(
-            evaluations.flatMap((evaluation) => evaluation.categories)
-          ),
-        ].join(', '),
+        [...new Set(categories)].join(', '),
       ];
     };
 
@@ -145,22 +142,29 @@ function evaluateVoorzieningenInput(
     if (leveringsVorm === 'ZIN of PGB') {
       const zin = evaluate('ZIN');
       const pgb = evaluate('PGB');
-      const hasDifferentActions = actions.some(
-        (_, index) => zin.actions[index] !== pgb.actions[index]
-      );
+      const categories = [
+        ...zin.categories,
+        ...pgb.categories,
+        ...emptyEvaluation.categories,
+      ];
 
-      evaluatedRows = hasDifferentActions
-        ? [createRow('ZIN', [zin]), createRow('PGB', [pgb])]
-        : [createRow(originalLeveringsVorm, [zin, pgb])];
-    } else if (
+      return [
+        createRow('PGB', pgb, gewenst, categories),
+        createRow('ZIN', zin, gewenst, categories),
+        createRow('', emptyEvaluation, '', categories),
+      ];
+    }
+
+    if (
       leveringsVorm === 'ZIN' ||
       leveringsVorm === 'PGB' ||
       leveringsVorm === ''
     ) {
       evaluatedRows = [
-        createRow(originalLeveringsVorm, [
-          leveringsVorm === '' ? emptyEvaluation : evaluate(leveringsVorm),
-        ]),
+        createRow(
+          originalLeveringsVorm,
+          leveringsVorm === '' ? emptyEvaluation : evaluate(leveringsVorm)
+        ),
       ];
 
       if (leveringsVorm === 'ZIN' || leveringsVorm === 'PGB') {
@@ -169,7 +173,7 @@ function evaluateVoorzieningenInput(
 
         if (otherEvaluation.actions.some(Boolean)) {
           evaluatedRows.push(
-            createRow(otherLeveringsVorm, [otherEvaluation], '')
+            createRow(otherLeveringsVorm, otherEvaluation, '')
           );
         }
       }
@@ -178,7 +182,7 @@ function evaluateVoorzieningenInput(
     }
 
     if (leveringsVorm !== '' && emptyEvaluation.actions.some(Boolean)) {
-      evaluatedRows.push(createRow('', [emptyEvaluation], ''));
+      evaluatedRows.push(createRow('', emptyEvaluation, ''));
     }
 
     return evaluatedRows;
@@ -197,11 +201,11 @@ function evaluateVoorzieningenInput(
 }
 
 function toDelimitedText(rows: string[][], delimiter: string): string {
-  return XLSX.utils.sheet_to_csv(XLSX.utils.aoa_to_sheet(rows), {
-    FS: delimiter,
-    RS: '\r\n',
-    forceQuotes: true,
-  });
+  return rows
+    .map((row) =>
+      row.map((value) => `"${value.replaceAll('"', '""')}"`).join(delimiter)
+    )
+    .join('\r\n');
 }
 
 const testHeader = [
@@ -319,9 +323,14 @@ describe('voorzieningen action CSV', () => {
     const { rows } = evaluateVoorzieningenInput(input);
 
     expect(rows.map((row) => row.slice(-4))).toEqual([
-      ['stopzetten', 'stopzetten-niet-via-formulier', 'Afwijking', 'B-WMO'],
-      ['stopzetten', 'stopzetten', 'OK', 'C-01'],
-      ['', 'stopzetten-niet-via-formulier', 'Afwijking', 'B-WMO'],
+      ['stopzetten', 'stopzetten', 'OK', 'B-WMO, C-01'],
+      [
+        'stopzetten',
+        'stopzetten-niet-via-formulier',
+        'Afwijking',
+        'B-WMO, C-01',
+      ],
+      ['', 'stopzetten-niet-via-formulier', 'Afwijking', 'B-WMO, C-01'],
     ]);
     expect(rows.map((row) => row[0])).toEqual([
       'tripleforms naar zorgned',
@@ -393,7 +402,23 @@ describe('voorzieningen action CSV', () => {
     });
   });
 
-  test('splits combined delivery forms with different actions and adds an applicable empty form', () => {
+  test('writes the Deurautomaat CSV with separate PGB, ZIN and empty delivery forms', () => {
+    const input =
+      'Code\tZoeknaam\tRegeling\tIdentificatie\tRoute \tVoorzieningsoortcode\tLeveringsvorm\r\n' +
+      'W18\tDeurautomaat\tWMO\t13W18\ttripleforms naar zorgned\tWRA2\tZIN of PGB\r\n';
+    const { header, rows } = evaluateVoorzieningenInput(input);
+
+    expect(toDelimitedText([header, ...rows], ',')).toBe(
+      [
+        '"Code","Zoeknaam","Regeling","Identificatie","Route ","Voorzieningsoortcode","Leveringsvorm","gewenst","geimplementeerd","controleStatus","maCategorie"',
+        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","PGB","stopzetten","stopzetten","OK","D-03, D-04"',
+        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","ZIN","stopzetten","stopzetten","OK","D-03, D-04"',
+        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","","","","OK","D-03, D-04"',
+      ].join('\r\n')
+    );
+  });
+
+  test('splits combined delivery forms and shares categories across all three rows', () => {
     expect(
       evaluateTestRows([['755', '01A01', 'WMH', 'ZIN of PGB', 'Hulp']])
     ).toEqual({
@@ -409,23 +434,23 @@ describe('voorzieningen action CSV', () => {
           '755',
           '01A01',
           'WMH',
-          'ZIN',
-          'Hulp',
-          'stopzetten-niet-via-formulier',
-          'stopzetten-niet-via-formulier',
-          'OK',
-          'B-WMO',
-        ],
-        [
-          '755',
-          '01A01',
-          'WMH',
           'PGB',
           'Hulp',
           'stopzetten-niet-via-formulier',
           'stopzetten',
           'Afwijking',
-          'C-01',
+          'B-WMO, C-01',
+        ],
+        [
+          '755',
+          '01A01',
+          'WMH',
+          'ZIN',
+          'Hulp',
+          'stopzetten-niet-via-formulier',
+          'stopzetten-niet-via-formulier',
+          'OK',
+          'B-WMO, C-01',
         ],
         [
           '755',
@@ -436,13 +461,13 @@ describe('voorzieningen action CSV', () => {
           '',
           'stopzetten-niet-via-formulier',
           'Afwijking',
-          'B-WMO',
+          'B-WMO, C-01',
         ],
       ],
     });
   });
 
-  test('keeps combined delivery forms with identical actions and combines their categories', () => {
+  test('splits combined delivery forms even when their actions are identical', () => {
     expect(
       evaluateTestRows([['290', '12H13', 'FIE', 'ZIN of PGB', 'Fiets']]).rows
     ).toEqual([
@@ -450,17 +475,29 @@ describe('voorzieningen action CSV', () => {
         '290',
         '12H13',
         'FIE',
-        'ZIN of PGB',
+        'PGB',
         'Fiets',
         'stopzetten-niet-via-formulier',
         'stopzetten',
         'Afwijking',
         'D-01, D-02',
       ],
+      [
+        '290',
+        '12H13',
+        'FIE',
+        'ZIN',
+        'Fiets',
+        'stopzetten-niet-via-formulier',
+        'stopzetten',
+        'Afwijking',
+        'D-01, D-02',
+      ],
+      ['290', '12H13', 'FIE', '', 'Fiets', '', '', 'OK', 'D-01, D-02'],
     ]);
   });
 
-  test('ignores temporary stopping actions and keeps delivery-form-independent rows combined', () => {
+  test('ignores temporary stopping actions when splitting delivery-form-independent rows', () => {
     expect(
       evaluateTestRows([['355', 'LLVAVG', 'LLV', 'ZIN of PGB', 'Vervoer']]).rows
     ).toEqual([
@@ -468,7 +505,18 @@ describe('voorzieningen action CSV', () => {
         '355',
         'LLVAVG',
         'LLV',
-        'ZIN of PGB',
+        'PGB',
+        'Vervoer',
+        'stopzetten-niet-via-formulier',
+        'stopzetten',
+        'Afwijking',
+        'A-LLV',
+      ],
+      [
+        '355',
+        'LLVAVG',
+        'LLV',
+        'ZIN',
         'Vervoer',
         'stopzetten-niet-via-formulier',
         'stopzetten',
@@ -489,7 +537,7 @@ describe('voorzieningen action CSV', () => {
     ]);
   });
 
-  test('does not split when only an ignored action differs', () => {
+  test('ignores temporary actions on split rows and includes an empty row without actions', () => {
     const config: JzdApiConfig[] = [
       {
         'include.every': { leveringsVorm: 'ZIN' },
@@ -511,13 +559,25 @@ describe('voorzieningen action CSV', () => {
         '1',
         '010',
         'AUT',
-        'ZIN of PGB',
+        'PGB',
         'Auto',
         'stopzetten-niet-via-formulier',
         'stopzetten',
         'Afwijking',
         'same',
       ],
+      [
+        '1',
+        '010',
+        'AUT',
+        'ZIN',
+        'Auto',
+        'stopzetten-niet-via-formulier',
+        'stopzetten',
+        'Afwijking',
+        'same',
+      ],
+      ['1', '010', 'AUT', '', 'Auto', '', '', 'OK', 'same'],
     ]);
   });
 
@@ -571,7 +631,7 @@ describe('voorzieningen action CSV', () => {
     ]);
   });
 
-  test('keeps original rows without applicable stopping actions', () => {
+  test('splits combined delivery forms without applicable stopping actions', () => {
     expect(
       evaluateTestRows([['1', '', 'unknown', 'ZIN of PGB', 'Original']]).rows
     ).toEqual([
@@ -579,13 +639,25 @@ describe('voorzieningen action CSV', () => {
         '1',
         '',
         'unknown',
-        'ZIN of PGB',
+        'PGB',
         'Original',
         'stopzetten-niet-via-formulier',
         '',
         'Afwijking',
         '',
       ],
+      [
+        '1',
+        '',
+        'unknown',
+        'ZIN',
+        'Original',
+        'stopzetten-niet-via-formulier',
+        '',
+        'Afwijking',
+        '',
+      ],
+      ['1', '', 'unknown', '', 'Original', '', '', 'OK', ''],
     ]);
   });
 
@@ -596,13 +668,17 @@ describe('voorzieningen action CSV', () => {
     ];
 
     expect(evaluateTestRows(originalRows).rows).toEqual(
-      originalRows.map((row) => [
-        ...row,
-        'stopzetten-niet-via-formulier',
-        'stopzetten',
-        'Afwijking',
-        'D-03, D-04',
-      ])
+      originalRows.flatMap((row) =>
+        ['PGB', 'ZIN', ''].map((leveringsVorm) => [
+          ...row.slice(0, 3),
+          leveringsVorm,
+          row[4],
+          leveringsVorm ? 'stopzetten-niet-via-formulier' : '',
+          leveringsVorm ? 'stopzetten' : '',
+          leveringsVorm ? 'Afwijking' : 'OK',
+          'D-03, D-04',
+        ])
+      )
     );
   });
 
