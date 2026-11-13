@@ -10,7 +10,7 @@ import type { JzdApiConfig, maActie } from './jzd-types.ts';
 import { jzdVoorzieningenApiConfig } from './jzd-voorzieningen-api-config.ts';
 import { forTesting } from './jzd-voorzieningen-api-service.ts';
 
-const OUTPUT_CSV = false;
+const OUTPUT_CSV = true;
 
 const actions = [
   'stopzetten',
@@ -139,6 +139,14 @@ function evaluateVoorzieningenInput(
     const emptyEvaluation = evaluate('');
     let evaluatedRows: string[][];
 
+    if (leveringsVorm === '') {
+      return [
+        createRow(originalLeveringsVorm, emptyEvaluation),
+        createRow('PGB', evaluate('PGB')),
+        createRow('ZIN', evaluate('ZIN')),
+      ];
+    }
+
     if (leveringsVorm === 'ZIN of PGB') {
       const zin = evaluate('ZIN');
       const pgb = evaluate('PGB');
@@ -155,33 +163,22 @@ function evaluateVoorzieningenInput(
       ];
     }
 
-    if (
-      leveringsVorm === 'ZIN' ||
-      leveringsVorm === 'PGB' ||
-      leveringsVorm === ''
-    ) {
+    if (leveringsVorm === 'ZIN' || leveringsVorm === 'PGB') {
       evaluatedRows = [
-        createRow(
-          originalLeveringsVorm,
-          leveringsVorm === '' ? emptyEvaluation : evaluate(leveringsVorm)
-        ),
+        createRow(originalLeveringsVorm, evaluate(leveringsVorm)),
       ];
 
-      if (leveringsVorm === 'ZIN' || leveringsVorm === 'PGB') {
-        const otherLeveringsVorm = leveringsVorm === 'ZIN' ? 'PGB' : 'ZIN';
-        const otherEvaluation = evaluate(otherLeveringsVorm);
+      const otherLeveringsVorm = leveringsVorm === 'ZIN' ? 'PGB' : 'ZIN';
+      const otherEvaluation = evaluate(otherLeveringsVorm);
 
-        if (otherEvaluation.actions.some(Boolean)) {
-          evaluatedRows.push(
-            createRow(otherLeveringsVorm, otherEvaluation, '')
-          );
-        }
+      if (otherEvaluation.actions.some(Boolean)) {
+        evaluatedRows.push(createRow(otherLeveringsVorm, otherEvaluation, ''));
       }
     } else {
       throw new Error('Leveringsvorm must be ZIN, PGB, ZIN of PGB or empty.');
     }
 
-    if (leveringsVorm !== '' && emptyEvaluation.actions.some(Boolean)) {
+    if (emptyEvaluation.actions.some(Boolean)) {
       evaluatedRows.push(createRow('', emptyEvaluation, ''));
     }
 
@@ -613,7 +610,7 @@ describe('voorzieningen action CSV', () => {
     }
   );
 
-  test('does not duplicate an input row with an empty delivery form', () => {
+  test('expands empty delivery forms while evaluating each action separately', () => {
     expect(
       evaluateTestRows([['277', '', 'DBS', '', 'Dagbesteding']]).rows
     ).toEqual([
@@ -622,6 +619,28 @@ describe('voorzieningen action CSV', () => {
         '',
         'DBS',
         '',
+        'Dagbesteding',
+        'stopzetten-niet-via-formulier',
+        'stopzetten-niet-via-formulier',
+        'OK',
+        'B-WMO',
+      ],
+      [
+        '277',
+        '',
+        'DBS',
+        'PGB',
+        'Dagbesteding',
+        'stopzetten-niet-via-formulier',
+        'stopzetten',
+        'Afwijking',
+        'C-02',
+      ],
+      [
+        '277',
+        '',
+        'DBS',
+        'ZIN',
         'Dagbesteding',
         'stopzetten-niet-via-formulier',
         'stopzetten-niet-via-formulier',
