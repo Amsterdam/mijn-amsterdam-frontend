@@ -11,6 +11,7 @@ import { jzdVoorzieningenApiConfig } from './jzd-voorzieningen-api-config.ts';
 import { forTesting } from './jzd-voorzieningen-api-service.ts';
 
 const OUTPUT_CSV = true;
+const INCLUDE_STOPZETTEN_TIJDELIJK = true;
 
 const actions = [
   'stopzetten',
@@ -84,7 +85,8 @@ function parseVoorzieningenInput(input: string) {
 
 function evaluateVoorzieningenInput(
   input: string,
-  apiConfig: JzdApiConfig[] = jzdVoorzieningenApiConfig
+  apiConfig: JzdApiConfig[] = jzdVoorzieningenApiConfig,
+  includeStopzettenTijdelijk = false
 ) {
   const { header, columns, rows } = parseVoorzieningenInput(input);
   const routeIndex = header.findIndex(
@@ -109,11 +111,13 @@ function evaluateVoorzieningenInput(
         actions: actions.map((action) =>
           result.maActies?.includes(action) ? action : ''
         ),
+        hasStopzettenTijdelijk:
+          result.maActies?.includes('stopzetten-tijdelijk') ?? false,
         categories: result.maCategorie ?? [],
       };
     };
 
-    const createRow = (
+    const createRows = (
       leveringsVorm: string,
       evaluation: ReturnType<typeof evaluate>,
       gewenstForRow = gewenst,
@@ -125,13 +129,28 @@ function evaluateVoorzieningenInput(
       const controleStatus =
         gewenstForRow === geimplementeerd ? 'OK' : 'Afwijking';
 
-      return [
+      const outputRow = [
         ...values,
         gewenstForRow,
         geimplementeerd,
         controleStatus,
         [...new Set(categories)].join(', '),
       ];
+
+      if (includeStopzettenTijdelijk && evaluation.hasStopzettenTijdelijk) {
+        return [
+          outputRow,
+          [
+            ...values,
+            '',
+            'stopzetten-tijdelijk',
+            'Onbekend',
+            [...new Set(categories)].join(', '),
+          ],
+        ];
+      }
+
+      return [outputRow];
     };
 
     const originalLeveringsVorm = row[columns.leveringsVorm];
@@ -141,9 +160,9 @@ function evaluateVoorzieningenInput(
 
     if (leveringsVorm === '') {
       return [
-        createRow(originalLeveringsVorm, emptyEvaluation),
-        createRow('PGB', evaluate('PGB')),
-        createRow('ZIN', evaluate('ZIN')),
+        ...createRows(originalLeveringsVorm, emptyEvaluation),
+        ...createRows('PGB', evaluate('PGB')),
+        ...createRows('ZIN', evaluate('ZIN')),
       ];
     }
 
@@ -157,29 +176,38 @@ function evaluateVoorzieningenInput(
       ];
 
       return [
-        createRow('PGB', pgb, gewenst, categories),
-        createRow('ZIN', zin, gewenst, categories),
-        createRow('', emptyEvaluation, '', categories),
+        ...createRows('PGB', pgb, gewenst, categories),
+        ...createRows('ZIN', zin, gewenst, categories),
+        ...createRows('', emptyEvaluation, '', categories),
       ];
     }
 
     if (leveringsVorm === 'ZIN' || leveringsVorm === 'PGB') {
-      evaluatedRows = [
-        createRow(originalLeveringsVorm, evaluate(leveringsVorm)),
-      ];
+      evaluatedRows = createRows(
+        originalLeveringsVorm,
+        evaluate(leveringsVorm)
+      );
 
       const otherLeveringsVorm = leveringsVorm === 'ZIN' ? 'PGB' : 'ZIN';
       const otherEvaluation = evaluate(otherLeveringsVorm);
 
-      if (otherEvaluation.actions.some(Boolean)) {
-        evaluatedRows.push(createRow(otherLeveringsVorm, otherEvaluation, ''));
+      if (
+        otherEvaluation.actions.some(Boolean) ||
+        (includeStopzettenTijdelijk && otherEvaluation.hasStopzettenTijdelijk)
+      ) {
+        evaluatedRows.push(
+          ...createRows(otherLeveringsVorm, otherEvaluation, '')
+        );
       }
     } else {
       throw new Error('Leveringsvorm must be ZIN, PGB, ZIN of PGB or empty.');
     }
 
-    if (emptyEvaluation.actions.some(Boolean)) {
-      evaluatedRows.push(createRow('', emptyEvaluation, ''));
+    if (
+      emptyEvaluation.actions.some(Boolean) ||
+      (includeStopzettenTijdelijk && emptyEvaluation.hasStopzettenTijdelijk)
+    ) {
+      evaluatedRows.push(...createRows('', emptyEvaluation, ''));
     }
 
     return evaluatedRows;
@@ -701,6 +729,87 @@ describe('voorzieningen action CSV', () => {
     );
   });
 
+  test.each([false, true])(
+    'includes separate temporary-action rows only when enabled: %s',
+    (includeStopzettenTijdelijk) => {
+      const config: JzdApiConfig[] = [
+        {
+          assign: {
+            maActies: ['stopzetten-tijdelijk'],
+            maCategorie: ['temporary'],
+          },
+        },
+        {
+          'include.every': { leveringsVorm: 'ZIN' },
+          assign: { maActies: ['stopzetten'] },
+        },
+      ];
+      const input = toDelimitedText(
+        [testHeader, ['1', '010', 'AUT', 'ZIN', 'Auto']],
+        '\t'
+      );
+      const output = evaluateVoorzieningenInput(
+        input,
+        config,
+        includeStopzettenTijdelijk
+      );
+      const originalRow = [
+        '1',
+        '010',
+        'AUT',
+        'ZIN',
+        'Auto',
+        'stopzetten-niet-via-formulier',
+        'stopzetten',
+        'Afwijking',
+        'temporary',
+      ];
+
+      expect(output.rows).toEqual(
+        includeStopzettenTijdelijk
+          ? [
+              originalRow,
+              [
+                '1',
+                '010',
+                'AUT',
+                'ZIN',
+                'Auto',
+                '',
+                'stopzetten-tijdelijk',
+                'Onbekend',
+                'temporary',
+              ],
+              ['1', '010', 'AUT', 'PGB', 'Auto', '', '', 'OK', 'temporary'],
+              [
+                '1',
+                '010',
+                'AUT',
+                'PGB',
+                'Auto',
+                '',
+                'stopzetten-tijdelijk',
+                'Onbekend',
+                'temporary',
+              ],
+              ['1', '010', 'AUT', '', 'Auto', '', '', 'OK', 'temporary'],
+              [
+                '1',
+                '010',
+                'AUT',
+                '',
+                'Auto',
+                '',
+                'stopzetten-tijdelijk',
+                'Onbekend',
+                'temporary',
+              ],
+            ]
+          : [originalRow]
+      );
+    }
+  );
+
   test('does not add empty delivery-form rows for temporary actions alone', () => {
     const config: JzdApiConfig[] = [
       { assign: { maActies: ['stopzetten-tijdelijk'] } },
@@ -827,7 +936,11 @@ describe('voorzieningen action CSV', () => {
       'utf8'
     );
     const original = parseVoorzieningenInput(input);
-    const { header, rows } = evaluateVoorzieningenInput(input);
+    const { header, rows } = evaluateVoorzieningenInput(
+      input,
+      jzdVoorzieningenApiConfig,
+      INCLUDE_STOPZETTEN_TIJDELIJK
+    );
 
     expect(original.rows.length).toBeGreaterThan(0);
     expect(rows.length).toBeGreaterThanOrEqual(original.rows.length);
