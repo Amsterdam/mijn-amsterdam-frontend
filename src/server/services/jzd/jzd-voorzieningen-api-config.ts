@@ -237,11 +237,24 @@ export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
   {
     assign: {
       maCategorie: ['C-03'],
-      maActies: ['stopzetten', 'stopzetten-tijdelijk'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
+      maActies: ['stopzetten-niet-via-formulier'],
     },
     'include.every': {
       leveringsVorm: 'PGB',
+      isActueel: true,
+      productsoortCode: ['VVD'],
+    },
+    'exclude.some': {
+      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
+    },
+  },
+  {
+    assign: {
+      maCategorie: ['C-03'],
+      maActies: ['stopzetten'],
+    },
+    'include.every': {
+      leveringsVorm: 'ZIN',
       isActueel: true,
       productsoortCode: ['VVD'],
     },
@@ -272,6 +285,21 @@ export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
         'RWD',
         'RWT',
       ],
+    },
+    'exclude.some': {
+      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
+    },
+  },
+  {
+    assign: {
+      maCategorie: ['D-01'],
+      maActies: ['stopzetten'],
+      maActieUrls: { stopzetten: maActieUrlsStopzetten },
+    },
+    'include.every': {
+      leveringsVorm: 'PGB',
+      isActueel: true,
+      productIdentificatie: ['10', '12120', '13H07', '12H01', '12H02'],
     },
     'exclude.some': {
       productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
