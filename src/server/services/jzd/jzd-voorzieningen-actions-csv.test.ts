@@ -11,6 +11,7 @@ import { jzdVoorzieningenApiConfig } from './jzd-voorzieningen-api-config.ts';
 import { forTesting } from './jzd-voorzieningen-api-service.ts';
 
 const OUTPUT_CSV = true;
+const USE_EXTENDED_VERSION = true;
 const INCLUDE_STOPZETTEN_TIJDELIJK = true;
 
 const actions = [
@@ -86,7 +87,8 @@ function parseVoorzieningenInput(input: string) {
 function evaluateVoorzieningenInput(
   input: string,
   apiConfig: JzdApiConfig[] = jzdVoorzieningenApiConfig,
-  includeStopzettenTijdelijk = false
+  includeStopzettenTijdelijk = false,
+  expandDeliveryForms = true
 ) {
   const { header, columns, rows } = parseVoorzieningenInput(input);
   const routeIndex = header.findIndex(
@@ -155,6 +157,18 @@ function evaluateVoorzieningenInput(
 
     const originalLeveringsVorm = row[columns.leveringsVorm];
     const leveringsVorm = originalLeveringsVorm.trim();
+    if (!expandDeliveryForms) {
+      if (
+        leveringsVorm !== '' &&
+        leveringsVorm !== 'PGB' &&
+        leveringsVorm !== 'ZIN'
+      ) {
+        throw new Error('Leveringsvorm must be ZIN, PGB or empty.');
+      }
+
+      return createRows(originalLeveringsVorm, evaluate(leveringsVorm));
+    }
+
     const emptyEvaluation = evaluate('');
     let evaluatedRows: string[][];
 
@@ -952,11 +966,106 @@ describe('voorzieningen action CSV', () => {
       'maCategorie',
     ]);
 
-    if (OUTPUT_CSV) {
+    if (!USE_EXTENDED_VERSION && OUTPUT_CSV) {
       const csv = toDelimitedText([header, ...rows], ',');
       writeFileSync('jzd-voorzieningen-actions.csv', `${csv}\r\n`, 'utf8');
     }
 
     assertDesiredActions({ header, rows }, original.columns);
   });
+
+  test.each([
+    ['PGB', 'tripleforms naar zorgned', 'stopzetten', 'C-02'],
+    [
+      'ZIN',
+      'verwijzen naar zorgverlener',
+      'stopzetten-niet-via-formulier',
+      'B-WMO',
+    ],
+    [
+      '',
+      'verwijzen naar zorgverlener',
+      'stopzetten-niet-via-formulier',
+      'B-WMO',
+    ],
+  ])(
+    'evaluates only delivery form "%s" for the specified input row',
+    (leveringsVorm, route, expectedAction, expectedCategory) => {
+      const inputHeader = [
+        'Code',
+        'Zoeknaam',
+        'Regeling',
+        'Identificatie',
+        'Route ',
+        'Voorzieningsoortcode',
+        'Leveringsvorm',
+      ];
+      const inputRow = [
+        '816',
+        'Ao vinger mw SOM',
+        'WMO',
+        '2816',
+        route,
+        'AO1',
+        leveringsVorm,
+      ];
+      const output = evaluateVoorzieningenInput(
+        toDelimitedText([inputHeader, inputRow], '\t'),
+        jzdVoorzieningenApiConfig,
+        false,
+        false
+      );
+
+      expect(output).toEqual({
+        header: [
+          ...inputHeader,
+          'gewenst',
+          'geimplementeerd',
+          'controleStatus',
+          'maCategorie',
+        ],
+        rows: [
+          [...inputRow, expectedAction, expectedAction, 'OK', expectedCategory],
+        ],
+      });
+    }
+  );
+
+  if (USE_EXTENDED_VERSION) {
+    test('exports only the specified delivery form for each extended input row', () => {
+      const input = readFileSync(
+        new URL(
+          './test-fixtures/jzd-voorzieningen-input-extended-version.csv',
+          import.meta.url
+        ),
+        'utf8'
+      );
+
+      const output = evaluateVoorzieningenInput(
+        input,
+        jzdVoorzieningenApiConfig,
+        false,
+        false
+      );
+
+      const original = parseVoorzieningenInput(input);
+      expect(original.rows.length).toBeGreaterThan(0);
+      expect(output.header).toEqual([
+        ...original.header,
+        'gewenst',
+        'geimplementeerd',
+        'controleStatus',
+        'maCategorie',
+      ]);
+      expect(
+        output.rows.map((row) => row.slice(0, original.header.length))
+      ).toEqual(original.rows);
+      assertDesiredActions(output, original.columns);
+
+      if (OUTPUT_CSV) {
+        const csv = toDelimitedText([output.header, ...output.rows], ',');
+        writeFileSync('jzd-voorzieningen-actions.csv', `${csv}\r\n`, 'utf8');
+      }
+    });
+  }
 });
