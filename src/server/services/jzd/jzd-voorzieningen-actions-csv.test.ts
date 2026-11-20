@@ -96,10 +96,12 @@ function evaluateVoorzieningenInput(
   );
 
   const outputRows = rows.flatMap((row) => {
-    const gewenst =
-      row[routeIndex] === 'tripleforms naar zorgned'
-        ? 'stopzetten'
-        : 'stopzetten-niet-via-formulier';
+    let gewenst = '';
+    if (row[routeIndex] === 'tripleforms naar zorgned') {
+      gewenst = 'stopzetten';
+    } else if (row[routeIndex] === 'verwijzen naar zorgverlener') {
+      gewenst = 'stopzetten-niet-via-formulier';
+    }
 
     const evaluate = (leveringsVorm: LeveringsVormTransformed) => {
       const result = forTesting.addMaApiPropsToVoorziening(apiConfig, {
@@ -292,8 +294,9 @@ function assertDesiredActions(
 describe('voorzieningen action CSV', () => {
   test.each([
     ['tripleforms naar zorgned', 'stopzetten'],
+    ['verwijzen naar zorgverlener', 'stopzetten-niet-via-formulier'],
     ['andere route', 'stopzetten-niet-via-formulier'],
-    ['', 'stopzetten-niet-via-formulier'],
+    ['', ''],
     ['Tripleforms naar zorgned', 'stopzetten-niet-via-formulier'],
   ])('derives gewenst from the exact route value %s', (route, gewenst) => {
     const original = ['355', 'LLVAVG', 'LLV', 'ZIN', 'Vervoer', route];
