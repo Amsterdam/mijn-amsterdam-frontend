@@ -1,12 +1,70 @@
 import { remoteApi } from '../../../testing/utils.ts';
 import type { ZorgnedAanvraagTransformed } from '../zorgned/zorgned-types.ts';
-import type { JzdApiConfig } from './jzd-types.ts';
+import type { JzdApiConfig, Voorziening } from './jzd-types.ts';
+import { transformStopzettenConfig } from './jzd-voorzieningen-api-config.ts';
 import {
   fetchMaApiVoorzieningen,
   forTesting,
 } from './jzd-voorzieningen-api-service.ts';
 
 describe('jzd-voorzieningen-api-service', () => {
+  describe('transformStopzettenConfig', () => {
+    const voorziening: Voorziening = {
+      productIdentificatie: '2816',
+      voorzieningsoortCode: 'AO1',
+      leveringsVorm: 'PGB',
+      maActies: ['stopzetten', 'stopzetten-tijdelijk'],
+      maCategorie: 'C-02',
+    };
+
+    it('maps a product to an active-only rule with actions, category and form URL', () => {
+      const config = transformStopzettenConfig(voorziening);
+
+      expect(config).toEqual({
+        'include.every': {
+          isActueel: true,
+          productIdentificatie: '2816',
+          productsoortCode: 'AO1',
+          leveringsVorm: 'PGB',
+        },
+        'exclude.some': {
+          productIdentificatie: expect.arrayContaining(['13W13']),
+        },
+        assign: {
+          maCategorie: ['C-02'],
+          maActies: ['stopzetten', 'stopzetten-tijdelijk'],
+          maActieUrls: { stopzetten: expect.any(Function) },
+        },
+      });
+    });
+
+    it('does not add a form URL for stopping outside the form', () => {
+      const config = transformStopzettenConfig({
+        ...voorziening,
+        leveringsVorm: '',
+        maActies: ['stopzetten-niet-via-formulier'],
+      });
+
+      expect(config.assign).toEqual({
+        maCategorie: ['C-02'],
+        maActies: ['stopzetten-niet-via-formulier'],
+      });
+      expect(config['include.every']?.leveringsVorm).toBe('');
+    });
+
+    it('preserves an empty action list', () => {
+      const config = transformStopzettenConfig({
+        ...voorziening,
+        maActies: [],
+      });
+
+      expect(config.assign).toEqual({
+        maCategorie: ['C-02'],
+        maActies: [],
+      });
+    });
+  });
+
   describe('isMaApiPropertyConfigMatch', () => {
     it('should return true when all matchers match the voorziening', () => {
       const voorziening = {

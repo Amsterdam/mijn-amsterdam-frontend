@@ -8,6 +8,7 @@ import type { ZorgnedAanvraagTransformed } from '../zorgned/zorgned-types.ts';
 import { voorzieningenRequestInput } from './jzd-service-config.ts';
 import type {
   JzdApiConfig,
+  Voorziening,
   ZorgnedAanvraagTransformedWithMaApiProps,
 } from './jzd-types.ts';
 import {
@@ -65,6 +66,29 @@ function maActieUrlsReparatieverzoek(
 function maActieUrlsStopzetten(zorgnedAanvraag: ZorgnedAanvraagTransformed) {
   const guid = encodeURIComponent(`ID:${zorgnedAanvraag.id}`);
   return `${FORMULIEREN_BASE_URL}/stopzettenvoorzieningen.aspx?GUID=${guid}`;
+}
+
+export function transformStopzettenConfig(
+  voorziening: Voorziening
+): JzdApiConfig {
+  return {
+    'include.every': {
+      isActueel: true,
+      productIdentificatie: voorziening.productIdentificatie,
+      productsoortCode: voorziening.voorzieningsoortCode,
+      leveringsVorm: voorziening.leveringsVorm,
+    },
+    'exclude.some': {
+      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
+    },
+    assign: {
+      maCategorie: [voorziening.maCategorie],
+      maActies: voorziening.maActies,
+      ...(voorziening.maActies.includes('stopzetten') && {
+        maActieUrls: { stopzetten: maActieUrlsStopzetten },
+      }),
+    },
+  };
 }
 
 const REPARATIEVERZOEK_ACTIE_CONFIG: JzdApiConfig = {
