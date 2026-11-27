@@ -66,8 +66,37 @@ describe('jzd-voorzieningen-api-service', () => {
   });
 
   describe('isMaApiPropertyConfigMatch', () => {
+    const baseVoorziening: ZorgnedAanvraagTransformed = {
+      betrokkenen: [],
+      datumAanvraag: '2023-01-01',
+      datumBeginLevering: null,
+      datumBesluit: '2023-01-02',
+      datumEindeGeldigheid: null,
+      datumEindeLevering: null,
+      datumIngangGeldigheid: null,
+      datumOpdrachtLevering: null,
+      datumToewijzing: null,
+      procesAanvraagOmschrijving: null,
+      documenten: [],
+      id: 'test-id',
+      prettyID: 'test-id',
+      procesIdentificatie: 'proces-1',
+      procesMeldingIdentificatie: null,
+      isActueel: true,
+      leverancier: null,
+      leverancierIdentificatie: null,
+      leveringsVorm: 'ZIN',
+      productsoortCode: 'WRA',
+      beschiktProductIdentificatie: null,
+      beschikkingNummer: null,
+      regelingIdentificatie: null,
+      resultaat: 'toegewezen',
+      titel: 'Test voorziening',
+    };
+
     it('should return true when all matchers match the voorziening', () => {
       const voorziening = {
+        ...baseVoorziening,
         type: 'example',
         status: 'active',
       };
@@ -87,6 +116,7 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should return false when at least one matcher does not match the voorziening', () => {
       const voorziening = {
+        ...baseVoorziening,
         type: 'example',
         status: 'inactive',
       };
@@ -106,6 +136,7 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should return true if there are no matchers', () => {
       const voorziening = {
+        ...baseVoorziening,
         type: 'example',
         status: 'active',
       };
@@ -122,6 +153,7 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should return false if there are no exclude matchers', () => {
       const voorziening = {
+        ...baseVoorziening,
         type: 'example',
         status: 'active',
       };
@@ -143,6 +175,7 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should return false if there are no exclude matchers that match the voorziening', () => {
       const voorziening = {
+        ...baseVoorziening,
         type: 'example',
         status: 'active',
       };
@@ -167,6 +200,7 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should return true when all exclude matchers match the voorziening', () => {
       const voorziening = {
+        ...baseVoorziening,
         type: 'example',
         status: 'active',
       };
@@ -312,8 +346,9 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should match different configurations based on property values', () => {
       const withLeveringsVorm = {
+        ...baseVoorziening,
         productsoortCode: 'ABC',
-        leveringsVorm: 'ZIN',
+        leveringsVorm: 'ZIN' as const,
       };
       const actionConfig1 = {
         'include.every': {
@@ -324,8 +359,9 @@ describe('jzd-voorzieningen-api-service', () => {
       };
 
       const noLeveringsVorm = {
+        ...baseVoorziening,
         productsoortCode: 'ABC',
-        leveringsVorm: '',
+        leveringsVorm: '' as const,
       };
       const actionConfig2 = {
         'include.every': {
@@ -351,6 +387,7 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should handle function matchers correctly', () => {
       const voorziening = {
+        ...baseVoorziening,
         type: 'example',
         status: 'active',
         date: new Date('2023-01-01'),
@@ -421,7 +458,7 @@ describe('jzd-voorzieningen-api-service', () => {
           id: 'excluded-id',
         },
         assign: {
-          maActies: ['assign-foo-bar'],
+          maActies: ['stopzetten'],
         },
       } as JzdApiConfig<ZorgnedAanvraagTransformed>;
 
@@ -431,7 +468,7 @@ describe('jzd-voorzieningen-api-service', () => {
       );
 
       expect(voorzieningTransformed1).toHaveProperty('maActies', [
-        'assign-foo-bar',
+        'stopzetten',
       ]);
 
       const voorzieningTransformed2 = forTesting.addMaApiPropsToVoorziening(
