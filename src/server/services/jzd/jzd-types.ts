@@ -1,4 +1,7 @@
-import type { ZorgnedAanvraagTransformed } from '../zorgned/zorgned-types.ts';
+import type {
+  LeveringsVormTransformed,
+  ZorgnedAanvraagTransformed,
+} from '../zorgned/zorgned-types.ts';
 
 export const MA_ACTIE_VALUES = [
   'reparatieverzoek',
@@ -9,6 +12,14 @@ export const MA_ACTIE_VALUES = [
 ] as const;
 
 export type maActie = (typeof MA_ACTIE_VALUES)[number];
+
+export type Voorziening = {
+  productIdentificatie: string;
+  voorzieningsoortCode: string;
+  leveringsVorm: LeveringsVormTransformed;
+  maActies: maActie[];
+  maCategorie: string;
+};
 
 export type WithMaApiProps<T> = {
   maCategorie: string[];

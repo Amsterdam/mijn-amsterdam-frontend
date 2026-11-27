@@ -37,7 +37,8 @@
     "format": "biome format .",
     "format:fix": "biome format . --write",
     "check": "biome check . --error-on-warnings",
-    "check:fix": "biome check . --fix --error-on-warnings"
+    "check:fix": "biome check . --fix --error-on-warnings",
+    "voorzieningen-config:generate": "pnpm ts-node src/scripts/generate-voorzieningen-config.ts src/server/services/jzd/test-fixtures/jzd-voorzieningen-actions.csv"
   },
   "browserslist": [">0.2%", "not dead", "not ie > 0", "not op_mini all"],
   "dependencies": {

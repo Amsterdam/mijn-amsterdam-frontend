@@ -105,6 +105,17 @@ const REPARATIEVERZOEK_ACTIE_CONFIG_PGB: JzdApiConfig = {
   },
 };
 
+const test = [
+  {
+    productIdentificatie: '2816',
+    voorzieningsoortCode: 'A01',
+    leveringsVorm: 'PGB',
+    maActies: ['stopzetten'],
+    maCategorie: 'C-02',
+  },
+];
+
+
 export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
   // // // // // // // // // // // // // // // // // //
   // Reparatieverzoek action for WRA products  // // //
