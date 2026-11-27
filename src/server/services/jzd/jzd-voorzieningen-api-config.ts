@@ -115,20 +115,7 @@ const test = [
   },
 ];
 
-
-export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
-  // // // // // // // // // // // // // // // // // //
-  // Reparatieverzoek action for WRA products  // // //
-  // // // // // // // // // // // // // // // // // //
-  REPARATIEVERZOEK_ACTIE_CONFIG,
-  REPARATIEVERZOEK_ACTIE_CONFIG_PGB,
-  // // // // // // // // // //
-  // Stopzetten actions // // //
-  // // // // // // // // // //
-
-  /////////////////////////////
-  // Leerlingenvervoer ////////
-  /////////////////////////////
+const STOPZETTEN_ACTIE_CONFIG: JzdApiConfig[] = [
   {
     assign: {
       maCategorie: ['A-LLV'],
@@ -454,6 +441,23 @@ export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
       productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
     },
   },
+];
+
+export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
+  // // // // // // // // // // // // // // // // // //
+  // Reparatieverzoek action for WRA products  // // //
+  // // // // // // // // // // // // // // // // // //
+  REPARATIEVERZOEK_ACTIE_CONFIG,
+  REPARATIEVERZOEK_ACTIE_CONFIG_PGB,
+  // // // // // // // // // //
+  // Stopzetten actions // // //
+  // // // // // // // // // //
+  ...STOPZETTEN_ACTIE_CONFIG,
+
+  /////////////////////////////
+  // Leerlingenvervoer ////////
+  /////////////////////////////
+
   // // // // // // // // // // // // // // // // // // // // // // // // //
   // No specific actions assigned, but we still want to make these items available in the API for filtering based on productgroep.
   // // // // // // // // // // // // // // // // // // // // // // // // //
