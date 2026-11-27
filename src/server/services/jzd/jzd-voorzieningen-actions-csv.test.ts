@@ -11,7 +11,7 @@ import { jzdVoorzieningenApiConfig } from './jzd-voorzieningen-api-config.ts';
 import { forTesting } from './jzd-voorzieningen-api-service.ts';
 
 const OUTPUT_CSV = true;
-const USE_EXTENDED_VERSION = true;
+const USE_EXTENDED_VERSION = false;
 const INCLUDE_STOPZETTEN_TIJDELIJK = true;
 
 const actions = [
@@ -124,8 +124,7 @@ function evaluateVoorzieningenInput(
     const createRows = (
       leveringsVorm: string,
       evaluation: ReturnType<typeof evaluate>,
-      gewenstForRow = gewenst,
-      categories = evaluation.categories
+      gewenstForRow = gewenst
     ) => {
       const values = [...row];
       values[columns.leveringsVorm] = leveringsVorm;
@@ -138,7 +137,7 @@ function evaluateVoorzieningenInput(
         gewenstForRow,
         geimplementeerd,
         controleStatus,
-        [...new Set(categories)].join(', '),
+        [...new Set(evaluation.categories)].join(', '),
       ];
 
       if (includeStopzettenTijdelijk && evaluation.hasStopzettenTijdelijk) {
@@ -149,7 +148,7 @@ function evaluateVoorzieningenInput(
             '',
             'stopzetten-tijdelijk',
             'Onbekend',
-            [...new Set(categories)].join(', '),
+            [...new Set(evaluation.categories)].join(', '),
           ],
         ];
       }
@@ -185,16 +184,10 @@ function evaluateVoorzieningenInput(
     if (leveringsVorm === 'ZIN of PGB') {
       const zin = evaluate('ZIN');
       const pgb = evaluate('PGB');
-      const categories = [
-        ...zin.categories,
-        ...pgb.categories,
-        ...emptyEvaluation.categories,
-      ];
-
       return [
-        ...createRows('PGB', pgb, gewenst, categories),
-        ...createRows('ZIN', zin, gewenst, categories),
-        ...createRows('', emptyEvaluation, '', categories),
+        ...createRows('PGB', pgb),
+        ...createRows('ZIN', zin),
+        ...createRows('', emptyEvaluation, ''),
       ];
     }
 
@@ -453,14 +446,14 @@ describe('voorzieningen action CSV', () => {
     expect(toDelimitedText([header, ...rows], ',')).toBe(
       [
         '"Code","Zoeknaam","Regeling","Identificatie","Route ","Voorzieningsoortcode","Leveringsvorm","gewenst","geimplementeerd","controleStatus","maCategorie"',
-        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","PGB","stopzetten","stopzetten","OK","D-03, D-04"',
-        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","ZIN","stopzetten","stopzetten","OK","D-03, D-04"',
-        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","","","","OK","D-03, D-04"',
+        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","PGB","stopzetten","stopzetten","OK","D-04"',
+        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","ZIN","stopzetten","stopzetten","OK","D-03"',
+        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","","","","OK",""',
       ].join('\r\n')
     );
   });
 
-  test('splits combined delivery forms and shares categories across all three rows', () => {
+  test('splits combined delivery forms with categories evaluated per row', () => {
     expect(
       evaluateTestRows([['755', '01A01', 'WMH', 'ZIN of PGB', 'Hulp']])
     ).toEqual({
@@ -481,7 +474,7 @@ describe('voorzieningen action CSV', () => {
           'stopzetten-niet-via-formulier',
           'stopzetten',
           'Afwijking',
-          'B-WMO, C-01',
+          'C-01',
         ],
         [
           '755',
@@ -492,7 +485,7 @@ describe('voorzieningen action CSV', () => {
           'stopzetten-niet-via-formulier',
           'stopzetten-niet-via-formulier',
           'OK',
-          'B-WMO, C-01',
+          'B-WMO',
         ],
         [
           '755',
@@ -503,7 +496,7 @@ describe('voorzieningen action CSV', () => {
           '',
           'stopzetten-niet-via-formulier',
           'Afwijking',
-          'B-WMO, C-01',
+          'B-WMO',
         ],
       ],
     });
@@ -522,7 +515,7 @@ describe('voorzieningen action CSV', () => {
         'stopzetten-niet-via-formulier',
         'stopzetten',
         'Afwijking',
-        'D-01, D-02',
+        'D-02',
       ],
       [
         '290',
@@ -533,9 +526,9 @@ describe('voorzieningen action CSV', () => {
         'stopzetten-niet-via-formulier',
         'stopzetten',
         'Afwijking',
-        'D-01, D-02',
+        'D-01',
       ],
-      ['290', '12H13', 'FIE', '', 'Fiets', '', '', 'OK', 'D-01, D-02'],
+      ['290', '12H13', 'FIE', '', 'Fiets', '', '', 'OK', ''],
     ]);
   });
 
@@ -619,7 +612,7 @@ describe('voorzieningen action CSV', () => {
         'Afwijking',
         'same',
       ],
-      ['1', '010', 'AUT', '', 'Auto', '', '', 'OK', 'same'],
+      ['1', '010', 'AUT', '', 'Auto', '', '', 'OK', ''],
     ]);
   });
 
