@@ -36,11 +36,7 @@ import {
 import { fetchActiveServiceAlerts } from '../services/service-alerts/service-alerts.ts';
 import type { QueryParamsServiceAlerts } from '../services/service-alerts/service-alerts.types.ts';
 import { BffEndpoints } from './bff-routes.ts';
-import {
-  generateFullApiUrlBFF,
-  queryParams,
-  type RequestWithQueryParams,
-} from './route-helpers.ts';
+import { generateFullApiUrlBFF, queryParams } from './route-helpers.ts';
 
 export const router = express.Router();
 
@@ -59,19 +55,11 @@ router.get(BffEndpoints.SERVICE_ALERTS, async (req, res, next) => {
 });
 
 /**
- * This endpoint serves the Footer content (html in json).
+ * Serves the Footer content
  */
-router.get(
-  BffEndpoints.CMS_FOOTER,
-  async (req: RequestWithQueryParams<{ renewCache?: 'true' }>, res, next) => {
-    try {
-      const response = await fetchCmsFooter(req.query.renewCache === 'true');
-      return res.json(response);
-    } catch (error) {
-      next(error);
-    }
-  }
-);
+router.get(BffEndpoints.FOOTER, (_req: Request, res: Response) => {
+  return res.json(getFooter());
+});
 
 router.get(
   BffEndpoints.SEARCH_CONFIG,
