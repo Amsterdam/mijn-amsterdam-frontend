@@ -11,6 +11,7 @@ import type {
   Voorziening,
   ZorgnedAanvraagTransformedWithMaApiProps,
 } from './jzd-types.ts';
+import { voorzieningconfig } from './voorzieningen-config.ts';
 import {
   productGroep,
   wmoStatusLineItemsConfig,
@@ -476,7 +477,11 @@ export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
   // // // // // // // // // //
   // Stopzetten actions // // //
   // // // // // // // // // //
-  ...STOPZETTEN_ACTIE_CONFIG,
+  // ...STOPZETTEN_ACTIE_CONFIG,
+
+  ...voorzieningconfig.map((voorziening) =>
+    transformStopzettenConfig(voorziening)
+  ),
 
   /////////////////////////////
   // Leerlingenvervoer ////////
