@@ -1,6 +1,6 @@
 import { remoteApi } from '../../../testing/utils.ts';
 import type { ZorgnedAanvraagTransformed } from '../zorgned/zorgned-types.ts';
-import type { JzdApiConfig, Voorziening } from './jzd-types.ts';
+import type { JzdApiConfig, JzdVoorzieningActiesConfig } from './jzd-types.ts';
 import { transformStopzettenConfig } from './jzd-voorzieningen-api-config.ts';
 import {
   fetchMaApiVoorzieningen,
@@ -9,7 +9,7 @@ import {
 
 describe('jzd-voorzieningen-api-service', () => {
   describe('transformStopzettenConfig', () => {
-    const voorziening: Voorziening = {
+    const voorziening: JzdVoorzieningActiesConfig = {
       productIdentificatie: '2816',
       voorzieningsoortCode: 'AO1',
       leveringsVorm: 'PGB',

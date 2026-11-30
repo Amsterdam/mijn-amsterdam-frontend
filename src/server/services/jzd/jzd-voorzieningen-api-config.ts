@@ -8,10 +8,10 @@ import type { ZorgnedAanvraagTransformed } from '../zorgned/zorgned-types.ts';
 import { voorzieningenRequestInput } from './jzd-service-config.ts';
 import type {
   JzdApiConfig,
-  Voorziening,
+  JzdVoorzieningActiesConfig,
   ZorgnedAanvraagTransformedWithMaApiProps,
 } from './jzd-types.ts';
-import { voorzieningconfig } from './voorzieningen-config.ts';
+import { jzdVoorzieningActiesConfig } from './jzd-voorzieningen-acties-config.ts';
 import {
   productGroep,
   wmoStatusLineItemsConfig,
@@ -70,7 +70,7 @@ function maActieUrlsStopzetten(zorgnedAanvraag: ZorgnedAanvraagTransformed) {
 }
 
 export function transformStopzettenConfig(
-  voorziening: Voorziening
+  voorziening: JzdVoorzieningActiesConfig
 ): JzdApiConfig {
   return {
     'include.every': {
@@ -479,7 +479,7 @@ export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
   // // // // // // // // // //
   // ...STOPZETTEN_ACTIE_CONFIG,
 
-  ...voorzieningconfig.map((voorziening) =>
+  ...jzdVoorzieningActiesConfig.map((voorziening) =>
     transformStopzettenConfig(voorziening)
   ),
 

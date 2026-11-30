@@ -13,7 +13,7 @@ export const MA_ACTIE_VALUES = [
 
 export type maActie = (typeof MA_ACTIE_VALUES)[number];
 
-export type Voorziening = {
+export type JzdVoorzieningActiesConfig = {
   productIdentificatie: string;
   voorzieningsoortCode: string;
   leveringsVorm: LeveringsVormTransformed;
