@@ -11,7 +11,7 @@ import { jzdVoorzieningenApiConfig } from './jzd-voorzieningen-api-config.ts';
 import { forTesting } from './jzd-voorzieningen-api-service.ts';
 
 const OUTPUT_CSV = true;
-const USE_EXTENDED_VERSION = false;
+const USE_EXTENDED_VERSION = true;
 const INCLUDE_STOPZETTEN_TIJDELIJK = true;
 
 const actions = [
@@ -437,18 +437,18 @@ describe('voorzieningen action CSV', () => {
     });
   });
 
-  test('writes the Deurautomaat CSV with separate PGB, ZIN and empty delivery forms', () => {
+  test('writes the tab-separated Deurautomaat CSV with separate PGB, ZIN and empty delivery forms', () => {
     const input =
       'Code\tZoeknaam\tRegeling\tIdentificatie\tRoute \tVoorzieningsoortcode\tLeveringsvorm\r\n' +
       'W18\tDeurautomaat\tWMO\t13W18\ttripleforms naar zorgned\tWRA2\tZIN of PGB\r\n';
     const { header, rows } = evaluateVoorzieningenInput(input);
 
-    expect(toDelimitedText([header, ...rows], ',')).toBe(
+    expect(toDelimitedText([header, ...rows], '\t')).toBe(
       [
-        '"Code","Zoeknaam","Regeling","Identificatie","Route ","Voorzieningsoortcode","Leveringsvorm","gewenst","geimplementeerd","controleStatus","maCategorie"',
-        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","PGB","stopzetten","stopzetten","OK","D-04"',
-        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","ZIN","stopzetten","stopzetten","OK","D-03"',
-        '"W18","Deurautomaat","WMO","13W18","tripleforms naar zorgned","WRA2","","","","OK",""',
+        '"Code"\t"Zoeknaam"\t"Regeling"\t"Identificatie"\t"Route "\t"Voorzieningsoortcode"\t"Leveringsvorm"\t"gewenst"\t"geimplementeerd"\t"controleStatus"\t"maCategorie"',
+        '"W18"\t"Deurautomaat"\t"WMO"\t"13W18"\t"tripleforms naar zorgned"\t"WRA2"\t"PGB"\t"stopzetten"\t"stopzetten"\t"OK"\t"D-04"',
+        '"W18"\t"Deurautomaat"\t"WMO"\t"13W18"\t"tripleforms naar zorgned"\t"WRA2"\t"ZIN"\t"stopzetten"\t"stopzetten"\t"OK"\t"D-03"',
+        '"W18"\t"Deurautomaat"\t"WMO"\t"13W18"\t"tripleforms naar zorgned"\t"WRA2"\t""\t""\t""\t"OK"\t""',
       ].join('\r\n')
     );
   });
@@ -848,12 +848,12 @@ describe('voorzieningen action CSV', () => {
     ).toThrow('Leveringsvorm must be ZIN, PGB, ZIN of PGB or empty.');
   });
 
-  test('writes CSV that preserves quoted tabs, newlines and leading zeroes', () => {
+  test('writes tab-separated CSV that preserves quoted tabs, newlines and leading zeroes', () => {
     const output = evaluateTestRows([
       ['001', '010', 'AUT', 'ZIN', 'Fiets\t"a,b"\nExtra'],
     ]);
-    const csv = toDelimitedText([output.header, ...output.rows], ',');
-    const workbook = XLSX.read(csv, { type: 'string', FS: ',', raw: true });
+    const csv = toDelimitedText([output.header, ...output.rows], '\t');
+    const workbook = XLSX.read(csv, { type: 'string', FS: '\t', raw: true });
 
     expect(
       XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], {
@@ -963,7 +963,7 @@ describe('voorzieningen action CSV', () => {
     ]);
 
     if (!USE_EXTENDED_VERSION && OUTPUT_CSV) {
-      const csv = toDelimitedText([header, ...rows], ',');
+      const csv = toDelimitedText([header, ...rows], '\t');
       writeFileSync('jzd-voorzieningen-actions.csv', `${csv}\r\n`, 'utf8');
     }
 
@@ -1059,7 +1059,7 @@ describe('voorzieningen action CSV', () => {
       assertDesiredActions(output, original.columns);
 
       if (OUTPUT_CSV) {
-        const csv = toDelimitedText([output.header, ...output.rows], ',');
+        const csv = toDelimitedText([output.header, ...output.rows], '\t');
         writeFileSync('jzd-voorzieningen-actions.csv', `${csv}\r\n`, 'utf8');
       }
     });
