@@ -29,10 +29,8 @@ import {
 } from '../services/buurt/buurt.ts';
 import { getDatasetEndpointConfig } from '../services/buurt/helpers.ts';
 import { loadClusterDatasets } from '../services/buurt/supercluster.ts';
-import {
-  fetchCmsFooter,
-  fetchSearchConfig,
-} from '../services/cms/cms-content.ts';
+import { fetchSearchConfig } from '../services/cms/cms-content.ts';
+import { getFooter } from '../services/footer/footer.ts';
 import { fetchActiveServiceAlerts } from '../services/service-alerts/service-alerts.ts';
 import type { QueryParamsServiceAlerts } from '../services/service-alerts/service-alerts.types.ts';
 import { BffEndpoints } from './bff-routes.ts';
