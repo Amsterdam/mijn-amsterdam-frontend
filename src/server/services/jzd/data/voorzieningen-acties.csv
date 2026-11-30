@@ -1,672 +1,672 @@
-Code	Zoeknaam	Regeling	Identificatie	Route 	Voorzieningsoortcode	Leveringsvorm	gewenst	geimplementeerd	controleStatus	maCategorie
-10	Bruikleenauto	WMO	10	tripleforms naar zorgned	AUT	PGB	stopzetten		Afwijking	Vraag bij klant
-10	Bruikleenauto	WMO	10	tripleforms naar zorgned	AUT	ZIN	stopzetten	stopzetten	Ok	D-01
-10	Bruikleenauto	WMO	10		AUT				Ok
-12	Hbh Kind	WMO	1012	tripleforms naar zorgned	WMH	PGB	stopzetten	stopzetten	Ok	C-01
-12	Hbh Kind	WMO	1012	verwijzen naar zorgverlener	WMH	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-12	Hbh Kind	WMO	1012	verwijzen naar zorgverlener	WMH		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-13	Hbh	WMO	01A01	tripleforms naar zorgned	WMH	PGB	stopzetten	stopzetten	Ok	C-01
-13	Hbh	WMO	01A01	verwijzen naar zorgverlener	WMH	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-13	Hbh	WMO	01A01	verwijzen naar zorgverlener	WMH		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-21	Aanvullende individuele ondersteuning	WMO	02A02	tripleforms naar zorgned	AWBG	PGB	stopzetten	stopzetten	Ok	C-02
-21	Aanvullende individuele ondersteuning	WMO	02A02	verwijzen naar zorgverlener	AWBG	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-21	Aanvullende individuele ondersteuning	WMO	02A02	verwijzen naar zorgverlener	AWBG		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-31	Persoonl verzorging	WMO	31	verwijzen naar zorgverlener	PER	PGB	stopzetten-niet-via-formulier		Afwijking	Vraag bij klant
-31	Persoonl verzorging	WMO	31	verwijzen naar zorgverlener	PER	ZIN	stopzetten-niet-via-formulier		Afwijking	Vraag bij klant
-31	Persoonl verzorging	WMO	31		PER				Ok
-73	Dagbesteding	WMO	#N/B	tripleforms naar zorgned	DBS	PGB	stopzetten	stopzetten	Ok	C-02
-73	Dagbesteding	WMO	#N/B	verwijzen naar zorgverlener	DBS	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-73	Dagbesteding	WMO	#N/B	verwijzen naar zorgverlener	DBS		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-74	Dagbesteding Meedoen	WMO	07A08	tripleforms naar zorgned	DBS	PGB	stopzetten	stopzetten	Ok	C-02
-74	Dagbesteding Meedoen	WMO	07A08	verwijzen naar zorgverlener	DBS	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-74	Dagbesteding Meedoen	WMO	07A08	verwijzen naar zorgverlener	DBS		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-75	Dagbesteding Meewerken	WMO	07A09	tripleforms naar zorgned	DBS	PGB	stopzetten	stopzetten	Ok	C-02
-75	Dagbesteding Meewerken	WMO	07A09	verwijzen naar zorgverlener	DBS	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-75	Dagbesteding Meewerken	WMO	07A09	verwijzen naar zorgverlener	DBS		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-76	Dagbesteding Meewerken plus	WMO	07A10	verwijzen naar zorgverlener	DBS	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-76	Dagbesteding Meewerken plus	WMO	07A10	tripleforms naar zorgned	DBS	PGB	stopzetten	stopzetten	Ok	C-02
-76	Dagbesteding Meewerken plus	WMO	07A10	verwijzen naar zorgverlener	DBS		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-120	Gesloten Buitenwagen	WMO	12120	tripleforms naar zorgned	GBW	PGB	stopzetten		Afwijking	Vraag bij klant
-120	Gesloten Buitenwagen	WMO	12120	tripleforms naar zorgned	GBW	ZIN	stopzetten	stopzetten	Ok	D-01
-120	Gesloten Buitenwagen	WMO	12120		GBW				Ok
-213	Hbh OGGZ	WMO	1213	verwijzen naar zorgverlener	WMH		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-213	Hbh OGGZ	WMO	1213	tripleforms naar zorgned	WMH	PGB	stopzetten	stopzetten	Ok	C-01
-213	Hbh OGGZ	WMO	1213	verwijzen naar zorgverlener	WMH	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-214	Hbh BS	WMO	1214	tripleforms naar zorgned	WMH	PGB	stopzetten	stopzetten	Ok	C-01
-214	Hbh BS	WMO	1214	verwijzen naar zorgverlener	WMH	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-214	Hbh BS	WMO	1214	verwijzen naar zorgverlener	WMH		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-217	Diensten Thuis	WMO	1217	tripleforms naar zorgned	DT	PGB	stopzetten	stopzetten	Ok	C-02
-217	Diensten Thuis	WMO	1217	verwijzen naar zorgverlener	DT	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-217	Diensten Thuis	WMO	1217	verwijzen naar zorgverlener	DT		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-600	Vvk taxi (Pgb)	WMO	12600	tripleforms naar zorgned	VVK		stopzetten	stopzetten	Ok	D-06
-600	Vvk taxi (Pgb)	WMO	12600	tripleforms naar zorgned	VVK	PGB	stopzetten	stopzetten	Ok	D-06
-600	Vvk taxi (Pgb)	WMO	12600	tripleforms naar zorgned	VVK	ZIN	stopzetten	stopzetten	Ok	D-06
-601	Vvk taxi MW (Pgb)	WMO	12601	tripleforms naar zorgned	VVK		stopzetten	stopzetten	Ok	D-06
-601	Vvk taxi MW (Pgb)	WMO	12601	tripleforms naar zorgned	VVK	PGB	stopzetten	stopzetten	Ok	D-06
-601	Vvk taxi MW (Pgb)	WMO	12601	tripleforms naar zorgned	VVK	ZIN	stopzetten	stopzetten	Ok	D-06
-602	Vvk taxi/scootmobiel (Pgb)	WMO	12602	tripleforms naar zorgned	VVK		stopzetten	stopzetten	Ok	D-06
-602	Vvk taxi/scootmobiel (Pgb)	WMO	12602	tripleforms naar zorgned	VVK	PGB	stopzetten	stopzetten	Ok	D-06
-602	Vvk taxi/scootmobiel (Pgb)	WMO	12602	tripleforms naar zorgned	VVK	ZIN	stopzetten	stopzetten	Ok	D-06
-603	Vvk taxi/scootm MW (Pgb)	WMO	12603	tripleforms naar zorgned	VVK		stopzetten	stopzetten	Ok	D-06
-603	Vvk taxi/scootm MW (Pgb)	WMO	12603	tripleforms naar zorgned	VVK	PGB	stopzetten	stopzetten	Ok	D-06
-603	Vvk taxi/scootm MW (Pgb)	WMO	12603	tripleforms naar zorgned	VVK	ZIN	stopzetten	stopzetten	Ok	D-06
-604	Vvk rolstoeltaxi (Pgb)	WMO	12604	tripleforms naar zorgned	VVK		stopzetten	stopzetten	Ok	D-06
-604	Vvk rolstoeltaxi (Pgb)	WMO	12604	tripleforms naar zorgned	VVK	PGB	stopzetten	stopzetten	Ok	D-06
-604	Vvk rolstoeltaxi (Pgb)	WMO	12604	tripleforms naar zorgned	VVK	ZIN	stopzetten	stopzetten	Ok	D-06
-605	Vvk rolstoeltaxi MW (Pgb)	WMO	12605	tripleforms naar zorgned	VVK		stopzetten	stopzetten	Ok	D-06
-605	Vvk rolstoeltaxi MW (Pgb)	WMO	12605	tripleforms naar zorgned	VVK	PGB	stopzetten	stopzetten	Ok	D-06
-605	Vvk rolstoeltaxi MW (Pgb)	WMO	12605	tripleforms naar zorgned	VVK	ZIN	stopzetten	stopzetten	Ok	D-06
-655	Gewenningslessen	WMO	12655	tripleforms naar zorgned	OVE	PGB	stopzetten	stopzetten	Ok	D-02
-655	Gewenningslessen	WMO	12655	tripleforms naar zorgned	OVE	ZIN	stopzetten	stopzetten	Ok	D-01
-655	Gewenningslessen	WMO	12655		OVE				Ok
-661	Ft eigen auto	WMO	12661	tripleforms naar zorgned	MVV		stopzetten	stopzetten	Ok	D-06
-661	Ft eigen auto	WMO	12661	tripleforms naar zorgned	MVV	PGB	stopzetten	stopzetten	Ok	D-06
-661	Ft eigen auto	WMO	12661	tripleforms naar zorgned	MVV	ZIN	stopzetten	stopzetten	Ok	D-06
-662	Ft eigen autobus	WMO	12662	tripleforms naar zorgned	MVV		stopzetten	stopzetten	Ok	D-06
-662	Ft eigen autobus	WMO	12662	tripleforms naar zorgned	MVV	PGB	stopzetten	stopzetten	Ok	D-06
-662	Ft eigen autobus	WMO	12662	tripleforms naar zorgned	MVV	ZIN	stopzetten	stopzetten	Ok	D-06
-663	Ft eigen buitenwagen	WMO	12663	tripleforms naar zorgned	MVV		stopzetten	stopzetten	Ok	D-06
-663	Ft eigen buitenwagen	WMO	12663	tripleforms naar zorgned	MVV	PGB	stopzetten	stopzetten	Ok	D-06
-663	Ft eigen buitenwagen	WMO	12663	tripleforms naar zorgned	MVV	ZIN	stopzetten	stopzetten	Ok	D-06
-664	Ft bruikleenauto	WMO	12664	tripleforms naar zorgned	MVV		stopzetten	stopzetten	Ok	D-06
-664	Ft bruikleenauto	WMO	12664	tripleforms naar zorgned	MVV	PGB	stopzetten	stopzetten	Ok	D-06
-664	Ft bruikleenauto	WMO	12664	tripleforms naar zorgned	MVV	ZIN	stopzetten	stopzetten	Ok	D-06
-665	Ft bruikleenautobus	WMO	12665	tripleforms naar zorgned	MVV		stopzetten	stopzetten	Ok	D-06
-665	Ft bruikleenautobus	WMO	12665	tripleforms naar zorgned	MVV	PGB	stopzetten	stopzetten	Ok	D-06
-665	Ft bruikleenautobus	WMO	12665	tripleforms naar zorgned	MVV	ZIN	stopzetten	stopzetten	Ok	D-06
-666	Ft gbw in bruikleen	WMO	12666	tripleforms naar zorgned	MVV		stopzetten	stopzetten	Ok	D-06
-666	Ft gbw in bruikleen	WMO	12666	tripleforms naar zorgned	MVV	PGB	stopzetten	stopzetten	Ok	D-06
-666	Ft gbw in bruikleen	WMO	12666	tripleforms naar zorgned	MVV	ZIN	stopzetten	stopzetten	Ok	D-06
-667	Ft mk sportvoorziening	WMO	12667	tripleforms naar zorgned	MVV		stopzetten	stopzetten	Ok	D-06
-667	Ft mk sportvoorziening	WMO	12667	tripleforms naar zorgned	MVV	PGB	stopzetten	stopzetten	Ok	D-06
-667	Ft mk sportvoorziening	WMO	12667	tripleforms naar zorgned	MVV	ZIN	stopzetten	stopzetten	Ok	D-06
-669	Ft huur	WMO	5669	tripleforms naar zorgned	MVW		stopzetten		Afwijking	Vraag bij klant
-669	Ft huur	WMO	5669	tripleforms naar zorgned	MVW	PGB	stopzetten		Afwijking	Vraag bij klant
-669	Ft huur	WMO	5669	tripleforms naar zorgned	MVW	ZIN	stopzetten		Afwijking	Vraag bij klant
-670	Ft parkeervoorziening	WMO	12670	tripleforms naar zorgned	MVV		stopzetten	stopzetten	Ok	D-06
-670	Ft parkeervoorziening	WMO	12670	tripleforms naar zorgned	MVV	PGB	stopzetten	stopzetten	Ok	D-06
-670	Ft parkeervoorziening	WMO	12670	tripleforms naar zorgned	MVV	ZIN	stopzetten	stopzetten	Ok	D-06
-671	Ft stallingkosten	WMO	12671	tripleforms naar zorgned	MVV		stopzetten	stopzetten	Ok	D-06
-671	Ft stallingkosten	WMO	12671	tripleforms naar zorgned	MVV	PGB	stopzetten	stopzetten	Ok	D-06
-671	Ft stallingkosten	WMO	12671	tripleforms naar zorgned	MVV	ZIN	stopzetten	stopzetten	Ok	D-06
-691	Ft mk overige	WMO	12691	tripleforms naar zorgned	MVV		stopzetten	stopzetten	Ok	D-06
-691	Ft mk overige	WMO	12691	tripleforms naar zorgned	MVV	PGB	stopzetten	stopzetten	Ok	D-06
-691	Ft mk overige	WMO	12691	tripleforms naar zorgned	MVV	ZIN	stopzetten	stopzetten	Ok	D-06
-700	Vervoer db SOM	WMO	8700	tripleforms naar zorgned	VVD	PGB	stopzetten	stopzetten	Ok	C-03
-700	Vervoer db SOM	WMO	8700	verwijzen naar zorgverlener	VVD	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	C-03
-700	Vervoer db SOM	WMO	8700	tripleforms naar zorgned	VVD	ZIN	stopzetten		Afwijking	C-03
-700	Vervoer db SOM	WMO	8700		VVD				Ok
-701	Vervoer db VB	WMO	8701	tripleforms naar zorgned	VVD	PGB	stopzetten	stopzetten	Ok	C-03
-701	Vervoer db VB	WMO	8701	verwijzen naar zorgverlener	VVD	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	C-03
-701	Vervoer db VB	WMO	8701	tripleforms naar zorgned	VVD	ZIN	stopzetten		Afwijking	C-03
-701	Vervoer db VB	WMO	8701		VVD				Ok
-702	Vervoer db PSY	WMO	8702	tripleforms naar zorgned	VVD	PGB	stopzetten	stopzetten	Ok	C-03
-702	Vervoer db PSY	WMO	8702	verwijzen naar zorgverlener	VVD	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	C-03
-702	Vervoer db PSY	WMO	8702	tripleforms naar zorgned	VVD	ZIN	stopzetten		Afwijking	C-03
-702	Vervoer db PSY	WMO	8702		VVD				Ok
-703	Vervoer db LG	WMO	8703	tripleforms naar zorgned	VVD	PGB	stopzetten	stopzetten	Ok	C-03
-703	Vervoer db LG	WMO	8703	verwijzen naar zorgverlener	VVD	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	C-03
-703	Vervoer db LG	WMO	8703	tripleforms naar zorgned	VVD	ZIN	stopzetten		Afwijking	C-03
-703	Vervoer db LG	WMO	8703		VVD				Ok
-705	Rolstoelvervoer db SOM	WMO	8705	tripleforms naar zorgned	VVD	PGB	stopzetten	stopzetten	Ok	C-03
-705	Rolstoelvervoer db SOM	WMO	8705	verwijzen naar zorgverlener	VVD	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	C-03
-705	Rolstoelvervoer db SOM	WMO	8705	tripleforms naar zorgned	VVD	ZIN	stopzetten		Afwijking	C-03
-705	Rolstoelvervoer db SOM	WMO	8705		VVD				Ok
-706	Rolstoelvervoer db VB	WMO	8706	tripleforms naar zorgned	VVD	PGB	stopzetten	stopzetten	Ok	C-03
-706	Rolstoelvervoer db VB	WMO	8706	verwijzen naar zorgverlener	VVD	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	C-03
-706	Rolstoelvervoer db VB	WMO	8706	tripleforms naar zorgned	VVD	ZIN	stopzetten		Afwijking	C-03
-706	Rolstoelvervoer db VB	WMO	8706		VVD				Ok
-707	Rolstoelvervoer db PSY	WMO	8707	tripleforms naar zorgned	VVD	PGB	stopzetten	stopzetten	Ok	C-03
-707	Rolstoelvervoer db PSY	WMO	8707	verwijzen naar zorgverlener	VVD	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	C-03
-707	Rolstoelvervoer db PSY	WMO	8707	tripleforms naar zorgned	VVD	ZIN	stopzetten		Afwijking	C-03
-707	Rolstoelvervoer db PSY	WMO	8707		VVD				Ok
-708	Rolstoelvervoer db LG	WMO	8708	tripleforms naar zorgned	VVD	PGB	stopzetten	stopzetten	Ok	C-03
-708	Rolstoelvervoer db LG	WMO	8708	verwijzen naar zorgverlener	VVD	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	C-03
-708	Rolstoelvervoer db LG	WMO	8708	tripleforms naar zorgned	VVD	ZIN	stopzetten		Afwijking	C-03
-708	Rolstoelvervoer db LG	WMO	8708		VVD				Ok
-720	Dtd, samen reizend	WMO	720	tripleforms naar zorgned	AOV		stopzetten	stopzetten	Ok	E-01
-720	Dtd, samen reizend	WMO	720	tripleforms naar zorgned	AOV	PGB	stopzetten	stopzetten	Ok	E-01
-720	Dtd, samen reizend	WMO	720	tripleforms naar zorgned	AOV	ZIN	stopzetten	stopzetten	Ok	E-01
-740	Kamer tot kamer	WMO	740	tripleforms naar zorgned	AOV		stopzetten	stopzetten	Ok	E-01
-740	Kamer tot kamer	WMO	740	tripleforms naar zorgned	AOV	PGB	stopzetten	stopzetten	Ok	E-01
-740	Kamer tot kamer	WMO	740	tripleforms naar zorgned	AOV	ZIN	stopzetten	stopzetten	Ok	E-01
-761	Db hoog mw SOM	WMO	7761	tripleforms naar zorgned	DBH	PGB	stopzetten	stopzetten	Ok	C-02
-761	Db hoog mw SOM	WMO	7761	verwijzen naar zorgverlener	DBH	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-761	Db hoog mw SOM	WMO	7761	verwijzen naar zorgverlener	DBH		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-762	Db hoog mw VB	WMO	7762	tripleforms naar zorgned	DBH	PGB	stopzetten	stopzetten	Ok	C-02
-762	Db hoog mw VB	WMO	7762	verwijzen naar zorgverlener	DBH	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-762	Db hoog mw VB	WMO	7762	verwijzen naar zorgverlener	DBH		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-763	Db hoog mw PSY	WMO	7763	tripleforms naar zorgned	DBH	PGB	stopzetten	stopzetten	Ok	C-02
-763	Db hoog mw PSY	WMO	7763	verwijzen naar zorgverlener	DBH	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-763	Db hoog mw PSY	WMO	7763	verwijzen naar zorgverlener	DBH		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-764	Db hoog mw LG	WMO	7764	tripleforms naar zorgned	DBH	PGB	stopzetten	stopzetten	Ok	C-02
-764	Db hoog mw LG	WMO	7764	verwijzen naar zorgverlener	DBH	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-764	Db hoog mw LG	WMO	7764	verwijzen naar zorgverlener	DBH		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-765	Db hoog mw ZG	WMO	7765	tripleforms naar zorgned	DBH	PGB	stopzetten	stopzetten	Ok	C-02
-765	Db hoog mw ZG	WMO	7765	verwijzen naar zorgverlener	DBH	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-765	Db hoog mw ZG	WMO	7765	verwijzen naar zorgverlener	DBH		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-771	Db Arbeid mw SOM	WMO	7771	tripleforms naar zorgned	DBA	PGB	stopzetten	stopzetten	Ok	C-02
-771	Db Arbeid mw SOM	WMO	7771	verwijzen naar zorgverlener	DBA	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-771	Db Arbeid mw SOM	WMO	7771	verwijzen naar zorgverlener	DBA		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-772	Db Arbeid mw VB	WMO	7772	tripleforms naar zorgned	DBA	PGB	stopzetten	stopzetten	Ok	C-02
-772	Db Arbeid mw VB	WMO	7772	verwijzen naar zorgverlener	DBA	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-772	Db Arbeid mw VB	WMO	7772	verwijzen naar zorgverlener	DBA		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-773	Db Arbeid mw PSY	WMO	7773	tripleforms naar zorgned	DBA	PGB	stopzetten	stopzetten	Ok	C-02
-773	Db Arbeid mw PSY	WMO	7773	verwijzen naar zorgverlener	DBA	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-773	Db Arbeid mw PSY	WMO	7773	verwijzen naar zorgverlener	DBA		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-774	Db Arbeid mw LG	WMO	7774	tripleforms naar zorgned	DBA	PGB	stopzetten	stopzetten	Ok	C-02
-774	Db Arbeid mw LG	WMO	7774	verwijzen naar zorgverlener	DBA	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-774	Db Arbeid mw LG	WMO	7774	verwijzen naar zorgverlener	DBA		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-775	Db Arbeid mw ZG	WMO	7775	tripleforms naar zorgned	DBA	PGB	stopzetten	stopzetten	Ok	C-02
-775	Db Arbeid mw ZG	WMO	7775	verwijzen naar zorgverlener	DBA	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-775	Db Arbeid mw ZG	WMO	7775	verwijzen naar zorgverlener	DBA		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-816	Ao vinger mw SOM	WMO	2816	tripleforms naar zorgned	AO1	PGB	stopzetten	stopzetten	Ok	C-02
-816	Ao vinger mw SOM	WMO	2816	verwijzen naar zorgverlener	AO1	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-816	Ao vinger mw SOM	WMO	2816	verwijzen naar zorgverlener	AO1		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-817	Ao vinger mw VB	WMO	2817	tripleforms naar zorgned	AO1	PGB	stopzetten	stopzetten	Ok	C-02
-817	Ao vinger mw VB	WMO	2817	verwijzen naar zorgverlener	AO1	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-817	Ao vinger mw VB	WMO	2817	verwijzen naar zorgverlener	AO1		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-818	Ao vinger mw PSY	WMO	2818	tripleforms naar zorgned	AO1	PGB	stopzetten	stopzetten	Ok	C-02
-818	Ao vinger mw PSY	WMO	2818	verwijzen naar zorgverlener	AO1	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-818	Ao vinger mw PSY	WMO	2818	verwijzen naar zorgverlener	AO1		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-819	Ao vinger mw LG	WMO	2819	tripleforms naar zorgned	AO1	PGB	stopzetten	stopzetten	Ok	C-02
-819	Ao vinger mw LG	WMO	2819	verwijzen naar zorgverlener	AO1	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-819	Ao vinger mw LG	WMO	2819	verwijzen naar zorgverlener	AO1		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-820	Ao vinger mw ZG	WMO	2820	tripleforms naar zorgned	AO1	PGB	stopzetten	stopzetten	Ok	C-02
-820	Ao vinger mw ZG	WMO	2820	verwijzen naar zorgverlener	AO1	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-820	Ao vinger mw ZG	WMO	2820	verwijzen naar zorgverlener	AO1		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-821	Ao licht mw SOM	WMO	2821	tripleforms naar zorgned	AO2	PGB	stopzetten	stopzetten	Ok	C-02
-821	Ao licht mw SOM	WMO	2821	verwijzen naar zorgverlener	AO2	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-821	Ao licht mw SOM	WMO	2821	verwijzen naar zorgverlener	AO2		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-822	Ao licht mw VB	WMO	2822	tripleforms naar zorgned	AO2	PGB	stopzetten	stopzetten	Ok	C-02
-822	Ao licht mw VB	WMO	2822	verwijzen naar zorgverlener	AO2	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-822	Ao licht mw VB	WMO	2822	verwijzen naar zorgverlener	AO2		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-823	Ao licht mw PSY	WMO	2823	tripleforms naar zorgned	AO2	PGB	stopzetten	stopzetten	Ok	C-02
-823	Ao licht mw PSY	WMO	2823	verwijzen naar zorgverlener	AO2	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-823	Ao licht mw PSY	WMO	2823	verwijzen naar zorgverlener	AO2		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-824	Ao licht mw LG	WMO	2824	tripleforms naar zorgned	AO2	PGB	stopzetten	stopzetten	Ok	C-02
-824	Ao licht mw LG	WMO	2824	verwijzen naar zorgverlener	AO2	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-824	Ao licht mw LG	WMO	2824	verwijzen naar zorgverlener	AO2		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-825	Ao licht mw ZG	WMO	2825	tripleforms naar zorgned	AO2	PGB	stopzetten	stopzetten	Ok	C-02
-825	Ao licht mw ZG	WMO	2825	verwijzen naar zorgverlener	AO2	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-825	Ao licht mw ZG	WMO	2825	verwijzen naar zorgverlener	AO2		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-826	Ao matig mw SOM	WMO	2826	tripleforms naar zorgned	AO3	PGB	stopzetten	stopzetten	Ok	C-02
-826	Ao matig mw SOM	WMO	2826	verwijzen naar zorgverlener	AO3	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-826	Ao matig mw SOM	WMO	2826	verwijzen naar zorgverlener	AO3		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-827	Ao matig mw VB	WMO	2827	tripleforms naar zorgned	AO3	PGB	stopzetten	stopzetten	Ok	C-02
-827	Ao matig mw VB	WMO	2827	verwijzen naar zorgverlener	AO3	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-827	Ao matig mw VB	WMO	2827	verwijzen naar zorgverlener	AO3		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-828	Ao matig mw PSY	WMO	2828	tripleforms naar zorgned	AO3	PGB	stopzetten	stopzetten	Ok	C-02
-828	Ao matig mw PSY	WMO	2828	verwijzen naar zorgverlener	AO3	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-828	Ao matig mw PSY	WMO	2828	verwijzen naar zorgverlener	AO3		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-829	Ao matig mw LG	WMO	2829	tripleforms naar zorgned	AO3	PGB	stopzetten	stopzetten	Ok	C-02
-829	Ao matig mw LG	WMO	2829	verwijzen naar zorgverlener	AO3	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-829	Ao matig mw LG	WMO	2829	verwijzen naar zorgverlener	AO3		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-830	Ao matig mw ZG	WMO	2830	tripleforms naar zorgned	AO3	PGB	stopzetten	stopzetten	Ok	C-02
-830	Ao matig mw ZG	WMO	2830	verwijzen naar zorgverlener	AO3	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-830	Ao matig mw ZG	WMO	2830	verwijzen naar zorgverlener	AO3		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-831	Ao hoog mw SOM	WMO	2831	tripleforms naar zorgned	AO4	PGB	stopzetten	stopzetten	Ok	C-02
-831	Ao hoog mw SOM	WMO	2831	verwijzen naar zorgverlener	AO4	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-831	Ao hoog mw SOM	WMO	2831	verwijzen naar zorgverlener	AO4		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-832	Ao hoog mw VB	WMO	2832	tripleforms naar zorgned	AO4	PGB	stopzetten	stopzetten	Ok	C-02
-832	Ao hoog mw VB	WMO	2832	verwijzen naar zorgverlener	AO4	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-832	Ao hoog mw VB	WMO	2832	verwijzen naar zorgverlener	AO4		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-833	Ao hoog mw PSY	WMO	2833	tripleforms naar zorgned	AO4	PGB	stopzetten	stopzetten	Ok	C-02
-833	Ao hoog mw PSY	WMO	2833	verwijzen naar zorgverlener	AO4	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-833	Ao hoog mw PSY	WMO	2833	verwijzen naar zorgverlener	AO4		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-834	Ao hoog mw LG	WMO	2834	tripleforms naar zorgned	AO4	PGB	stopzetten	stopzetten	Ok	C-02
-834	Ao hoog mw LG	WMO	2834	verwijzen naar zorgverlener	AO4	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-834	Ao hoog mw LG	WMO	2834	verwijzen naar zorgverlener	AO4		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-835	Ao hoog mw ZG	WMO	2835	tripleforms naar zorgned	AO4	PGB	stopzetten	stopzetten	Ok	C-02
-835	Ao hoog mw ZG	WMO	2835	verwijzen naar zorgverlener	AO4	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-835	Ao hoog mw ZG	WMO	2835	verwijzen naar zorgverlener	AO4		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-901	Beschermd wonen	WMO	15901	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-901	Beschermd wonen	WMO	15901	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-901	Beschermd wonen	WMO	15901	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-903	BW 24 uurs opvang	WMO	15903	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-903	BW 24 uurs opvang	WMO	15903	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-903	BW 24 uurs opvang	WMO	15903	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-904	BW Groepswonen	WMO	15904	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-904	BW Groepswonen	WMO	15904	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-904	BW Groepswonen	WMO	15904	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-905	BW indiv. begeleid wonen	WMO	15905	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-905	BW indiv. begeleid wonen	WMO	15905	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-905	BW indiv. begeleid wonen	WMO	15905	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-906	BW meerzorg	WMO	15906	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-906	BW meerzorg	WMO	15906	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-906	BW meerzorg	WMO	15906	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-907	Bw lvb 24 uurs opvang	WMO	15907	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-907	Bw lvb 24 uurs opvang	WMO	15907	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-907	Bw lvb 24 uurs opvang	WMO	15907	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-908	Bw lvb indiv. beg. wonen	WMO	15908	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-908	Bw lvb indiv. beg. wonen	WMO	15908	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-908	Bw lvb indiv. beg. wonen	WMO	15908	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-909	Bw incidenteel 1ste tranche	WMO	15909	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-909	Bw incidenteel 1ste tranche	WMO	15909	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-909	Bw incidenteel 1ste tranche	WMO	15909	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-913	Bw incidenteel 2de tranche	WMO	15913	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-913	Bw incidenteel 2de tranche	WMO	15913	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-913	Bw incidenteel 2de tranche	WMO	15913	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-914	BW Omslag	WMO	15914	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-914	BW Omslag	WMO	15914	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-914	BW Omslag	WMO	15914	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-950	MO 24 uurs opvang	WMO	16950	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-950	MO 24 uurs opvang	WMO	16950	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-950	MO 24 uurs opvang	WMO	16950	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-951	MO Groepswonen	WMO	16951	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-951	MO Groepswonen	WMO	16951	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-951	MO Groepswonen	WMO	16951	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-952	MO Indiv. Beg. wonen	WMO	16952	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-952	MO Indiv. Beg. wonen	WMO	16952	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-952	MO Indiv. Beg. wonen	WMO	16952	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-953	MO meerzorg	WMO	16953	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-953	MO meerzorg	WMO	16953	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-953	MO meerzorg	WMO	16953	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-954	MO Omslag	WMO	16954	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-954	MO Omslag	WMO	16954	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-954	MO Omslag	WMO	16954	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-970	MOG 24 uurs opvang	WMO	16970	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-970	MOG 24 uurs opvang	WMO	16970	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-970	MOG 24 uurs opvang	WMO	16970	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-971	MOG Groepswonen	WMO	16971	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-971	MOG Groepswonen	WMO	16971	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-971	MOG Groepswonen	WMO	16971	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-972	MOG Indiv. Beg. wonen	WMO	16972	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-972	MOG Indiv. Beg. wonen	WMO	16972	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-972	MOG Indiv. Beg. wonen	WMO	16972	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-973	MOG Omslag	WMO	16973	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-973	MOG Omslag	WMO	16973	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-973	MOG Omslag	WMO	16973	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-15801	Beschermd Verblijf 24 uurs	WMO	15801	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-15801	Beschermd Verblijf 24 uurs	WMO	15801	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-15801	Beschermd Verblijf 24 uurs	WMO	15801	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-15802	Beschermd Verblijf Groepswonen	WMO	15802	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-15802	Beschermd Verblijf Groepswonen	WMO	15802	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-15802	Beschermd Verblijf Groepswonen	WMO	15802	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-15803	Beschermd Verblijf Groep Gezin	WMO	15803	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-15803	Beschermd Verblijf Groep Gezin	WMO	15803	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-15803	Beschermd Verblijf Groep Gezin	WMO	15803	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-15804	Beschermd Verblijf 24 uurs Gezin	WMO	15804	verwijzen naar zorgverlener	BSW		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-15804	Beschermd Verblijf 24 uurs Gezin	WMO	15804	tripleforms naar zorgned	BSW	PGB	stopzetten	stopzetten	Ok	C-02
-15804	Beschermd Verblijf 24 uurs Gezin	WMO	15804	verwijzen naar zorgverlener	BSW	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16801	16801 MOJ 24 uurs opvang / all-in	WMO	16801	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16801	16801 MOJ 24 uurs opvang / all-in	WMO	16801	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16801	16801 MOJ 24 uurs opvang / all-in	WMO	16801	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16802	16802 MOJ Groepswonen	WMO	16802	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16802	16802 MOJ Groepswonen	WMO	16802	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16802	16802 MOJ Groepswonen	WMO	16802	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16803	16803 MOJ Individueel wonen	WMO	16803	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16803	16803 MOJ Individueel wonen	WMO	16803	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16803	16803 MOJ Individueel wonen	WMO	16803	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16804	16804 MOJ Ambulant wonen	WMO	16804	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16804	16804 MOJ Ambulant wonen	WMO	16804	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16804	16804 MOJ Ambulant wonen	WMO	16804	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16805	16805 MOJ WLW	WMO	16805	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16805	16805 MOJ WLW	WMO	16805	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16805	16805 MOJ WLW	WMO	16805	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16806	16806 MOJ meerzorg / housing first	WMO	16806	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16806	16806 MOJ meerzorg / housing first	WMO	16806	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16806	16806 MOJ meerzorg / housing first	WMO	16806	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16807	16807 MOJ Toeleiding veldwerk	WMO	16807	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16807	16807 MOJ Toeleiding veldwerk	WMO	16807	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16807	16807 MOJ Toeleiding veldwerk	WMO	16807	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16808	16808 MOJ (dag)inloop	WMO	16808	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16808	16808 MOJ (dag)inloop	WMO	16808	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16808	16808 MOJ (dag)inloop	WMO	16808	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16809	16809 MOJ Dagbesteding	WMO	16809	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16809	16809 MOJ Dagbesteding	WMO	16809	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16809	16809 MOJ Dagbesteding	WMO	16809	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16810	16810 MOJ Preventie	WMO	16810	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16810	16810 MOJ Preventie	WMO	16810	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16810	16810 MOJ Preventie	WMO	16810	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16811	16811 MOJ Clientenbelang	WMO	16811	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16811	16811 MOJ Clientenbelang	WMO	16811	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16811	16811 MOJ Clientenbelang	WMO	16811	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16812	16812 MOJ Deskundigheidsbevordering	WMO	16812	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16812	16812 MOJ Deskundigheidsbevordering	WMO	16812	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16812	16812 MOJ Deskundigheidsbevordering	WMO	16812	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16813	16813 MOJ Veldwerk kort	WMO	16813	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16813	16813 MOJ Veldwerk kort	WMO	16813	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16813	16813 MOJ Veldwerk kort	WMO	16813	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16814	16814 MOJ Veldwerk midden	WMO	16814	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16814	16814 MOJ Veldwerk midden	WMO	16814	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16814	16814 MOJ Veldwerk midden	WMO	16814	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16815	16815 MOJ Veldwerk lang	WMO	16815	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16815	16815 MOJ Veldwerk lang	WMO	16815	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16815	16815 MOJ Veldwerk lang	WMO	16815	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16816	16816 MOJ Regie	WMO	16816	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16816	16816 MOJ Regie	WMO	16816	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16816	16816 MOJ Regie	WMO	16816	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16825	16825 MOJ Omslag	WMO	16825	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16825	16825 MOJ Omslag	WMO	16825	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16825	16825 MOJ Omslag	WMO	16825	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16835	16835 MOJ Gezin Omslag	WMO	16835	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16835	16835 MOJ Gezin Omslag	WMO	16835	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16835	16835 MOJ Gezin Omslag	WMO	16835	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16901	Begeleid Thuis Groep	WMO	16901	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16901	Begeleid Thuis Groep	WMO	16901	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16901	Begeleid Thuis Groep	WMO	16901	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16902	Begeleid Thuis Individueel	WMO	16902	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16902	Begeleid Thuis Individueel	WMO	16902	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16902	Begeleid Thuis Individueel	WMO	16902	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16903	Begeleid Thuis Omslag	WMO	16903	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16903	Begeleid Thuis Omslag	WMO	16903	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16903	Begeleid Thuis Omslag	WMO	16903	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16904	Begeleid Thuis Groep Gezin	WMO	16904	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16904	Begeleid Thuis Groep Gezin	WMO	16904	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16904	Begeleid Thuis Groep Gezin	WMO	16904	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16905	Begeleid Thuis Individueel Gezin	WMO	16905	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16905	Begeleid Thuis Individueel Gezin	WMO	16905	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16905	Begeleid Thuis Individueel Gezin	WMO	16905	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16906	Begeleid Thuis Omslag Gezin	WMO	16906	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16906	Begeleid Thuis Omslag Gezin	WMO	16906	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16906	Begeleid Thuis Omslag Gezin	WMO	16906	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16930	BV/BT-Wachtlijstbegeleiding	WMO	16930	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-16930	BV/BT-Wachtlijstbegeleiding	WMO	16930	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-16930	BV/BT-Wachtlijstbegeleiding	WMO	16930	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-02A13	Begeleid Thuis	WMO	02A13	tripleforms naar zorgned	AO5	PGB	stopzetten	stopzetten	Ok	C-02
-02A13	Begeleid Thuis	WMO	02A13	verwijzen naar zorgverlener	AO5	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-02A13	Begeleid Thuis	WMO	02A13	verwijzen naar zorgverlener	AO5		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-02L15	Specialistische begeleiding ZG	WMO	02L15	verwijzen naar zorgverlener	AO5	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-02L15	Specialistische begeleiding ZG	WMO	02L15	tripleforms naar zorgned	AO5	PGB	stopzetten	stopzetten	Ok	C-02
-02L15	Specialistische begeleiding ZG	WMO	02L15	verwijzen naar zorgverlener	AO5		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-04A00	Logeeropvang Respijt	WMO	04A00	verwijzen naar zorgverlener	KVB		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-04A00	Logeeropvang Respijt	WMO	04A00	tripleforms naar zorgned	KVB	PGB	stopzetten	stopzetten	Ok	C-02
-04A00	Logeeropvang Respijt	WMO	04A00	verwijzen naar zorgverlener	KVB	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-04A01	Logeeropvang Mantelzorg	WMO	04A01	tripleforms naar zorgned	LGO	PGB	stopzetten	stopzetten	Ok	C-02
-04A01	Logeeropvang Mantelzorg	WMO	04A01	verwijzen naar zorgverlener	LGO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-04A01	Logeeropvang Mantelzorg	WMO	04A01	verwijzen naar zorgverlener	LGO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-11H01	Rolst kortdurend via indicatie	WMO	11H01	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H01	Rolst kortdurend via indicatie	WMO	11H01	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H01	Rolst kortdurend via indicatie	WMO	11H01		ROL				Ok
-11H02	Rolst semi-p alg via indicatie	WMO	11H02	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H02	Rolst semi-p alg via indicatie	WMO	11H02	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H02	Rolst semi-p alg via indicatie	WMO	11H02		ROL				Ok
-11H04	Rolst vast frame	WMO	11H04	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H04	Rolst vast frame	WMO	11H04	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H04	Rolst vast frame	WMO	11H04		ROL				Ok
-11H06	Rolst perm/langd	WMO	11H06	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H06	Rolst perm/langd	WMO	11H06	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H06	Rolst perm/langd	WMO	11H06		ROL				Ok
-11H07	Rolst kortdurend	WMO	11H07	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H07	Rolst kortdurend	WMO	11H07	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H07	Rolst kortdurend	WMO	11H07		ROL				Ok
-11H08	Rolst semi-p alg	WMO	11H08	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H08	Rolst semi-p alg	WMO	11H08	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H08	Rolst semi-p alg	WMO	11H08		ROL				Ok
-11H11	Elektr rolst in/om	WMO	11H11	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H11	Elektr rolst in/om	WMO	11H11	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H11	Elektr rolst in/om	WMO	11H11		ROL				Ok
-11H12	Elektr rolst bin/bui	WMO	11H12	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H12	Elektr rolst bin/bui	WMO	11H12	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H12	Elektr rolst bin/bui	WMO	11H12		ROL				Ok
-11H21	Duwondersteuning, aankoppelbaar tbv begeleider	WMO	11H21	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H21	Duwondersteuning, aankoppelbaar tbv begeleider	WMO	11H21	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H21	Duwondersteuning, aankoppelbaar tbv begeleider	WMO	11H21		ROL				Ok
-11H22	Elektrische aandrijving handrolstoel tbv gebruiker	WMO	11H22	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H22	Elektrische aandrijving handrolstoel tbv gebruiker	WMO	11H22	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H22	Elektrische aandrijving handrolstoel tbv gebruiker	WMO	11H22		ROL				Ok
-11H30	Handbewogen kinderro	WMO	11H30	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H30	Handbewogen kinderro	WMO	11H30	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H30	Handbewogen kinderro	WMO	11H30		ROL				Ok
-11H31	Buggy	WMO	11H31	verwijzen naar zorgverlener	ORO	PGB	stopzetten-niet-via-formulier		Afwijking	Vraag bij klant
-11H31	Buggy	WMO	11H31	verwijzen naar zorgverlener	ORO	ZIN	stopzetten-niet-via-formulier		Afwijking	Vraag bij klant
-11H31	Buggy	WMO	11H31		ORO				Ok
-11H32	Kinderduwwandelwagen	WMO	11H32	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H32	Kinderduwwandelwagen	WMO	11H32	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H32	Kinderduwwandelwagen	WMO	11H32		ROL				Ok
-11H36	Duww perm/langd geb	WMO	11H36	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H36	Duww perm/langd geb	WMO	11H36	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H36	Duww perm/langd geb	WMO	11H36		ROL				Ok
-11H40	Elektr kinderrolstoel	WMO	11H40	tripleforms naar zorgned	ROL	PGB	stopzetten	stopzetten	Ok	D-02
-11H40	Elektr kinderrolstoel	WMO	11H40	tripleforms naar zorgned	ROL	ZIN	stopzetten	stopzetten	Ok	D-01
-11H40	Elektr kinderrolstoel	WMO	11H40		ROL				Ok
-11H98	Rolstoelen overig op offertebasis - BTW laag	WMO	11H98	verwijzen naar zorgverlener	ORO	PGB	stopzetten-niet-via-formulier		Afwijking	Vraag bij klant
-11H98	Rolstoelen overig op offertebasis - BTW laag	WMO	11H98	verwijzen naar zorgverlener	ORO	ZIN	stopzetten-niet-via-formulier		Afwijking	Vraag bij klant
-11H98	Rolstoelen overig op offertebasis - BTW laag	WMO	11H98		ORO				Ok
-11H99	Rolstoelen overig op offertebasis - BTW hoog	WMO	11H99	verwijzen naar zorgverlener	ORO	PGB	stopzetten-niet-via-formulier		Afwijking	Vraag bij klant
-11H99	Rolstoelen overig op offertebasis - BTW hoog	WMO	11H99	verwijzen naar zorgverlener	ORO	ZIN	stopzetten-niet-via-formulier		Afwijking	Vraag bij klant
-11H99	Rolstoelen overig op offertebasis - BTW hoog	WMO	11H99		ORO				Ok
-12H01	Scootmobiel woonomgeving	WMO	12H01	tripleforms naar zorgned	SCO	PGB	stopzetten	stopzetten	Ok	D-02
-12H01	Scootmobiel woonomgeving	WMO	12H01	tripleforms naar zorgned	SCO	ZIN	stopzetten	stopzetten	Ok	D-01
-12H01	Scootmobiel woonomgeving	WMO	12H01	verwijzen naar zorgverlener	SCO		stopzetten		Afwijking	Vraag bij klant
-12H02	Scootmobiel buitengebruik	WMO	12H02	tripleforms naar zorgned	SCO	PGB	stopzetten	stopzetten	Ok	D-02
-12H02	Scootmobiel buitengebruik	WMO	12H02	tripleforms naar zorgned	SCO	ZIN	stopzetten	stopzetten	Ok	D-01
-12H02	Scootmobiel buitengebruik	WMO	12H02	verwijzen naar zorgverlener	SCO		stopzetten		Afwijking	Vraag bij klant
-12H13	Driewielfiets	WMO	12H13	tripleforms naar zorgned	FIE	PGB	stopzetten	stopzetten	Ok	D-02
-12H13	Driewielfiets	WMO	12H13	tripleforms naar zorgned	FIE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H13	Driewielfiets	WMO	12H13		FIE				Ok
-12H21	Fietsdeel rolstoel	WMO	12H21	tripleforms naar zorgned	OVE	PGB	stopzetten	stopzetten	Ok	D-02
-12H21	Fietsdeel rolstoel	WMO	12H21	tripleforms naar zorgned	OVE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H21	Fietsdeel rolstoel	WMO	12H21		OVE				Ok
-12H22	Fietsdeel rolstoel elektr	WMO	12H22	tripleforms naar zorgned	OVE	PGB	stopzetten	stopzetten	Ok	D-02
-12H22	Fietsdeel rolstoel elektr	WMO	12H22	tripleforms naar zorgned	OVE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H22	Fietsdeel rolstoel elektr	WMO	12H22		OVE				Ok
-12H24	Driewielf 2-5 jr	WMO	12H24	tripleforms naar zorgned	FIE	PGB	stopzetten	stopzetten	Ok	D-02
-12H24	Driewielf 2-5 jr	WMO	12H24	tripleforms naar zorgned	FIE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H24	Driewielf 2-5 jr	WMO	12H24		FIE				Ok
-12H25	Driewielf 5-9 jr	WMO	12H25	tripleforms naar zorgned	FIE	PGB	stopzetten	stopzetten	Ok	D-02
-12H25	Driewielf 5-9 jr	WMO	12H25	tripleforms naar zorgned	FIE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H25	Driewielf 5-9 jr	WMO	12H25		FIE				Ok
-12H26	Driewielf 8-14 jr	WMO	12H26	tripleforms naar zorgned	FIE	PGB	stopzetten	stopzetten	Ok	D-02
-12H26	Driewielf 8-14 jr	WMO	12H26	tripleforms naar zorgned	FIE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H26	Driewielf 8-14 jr	WMO	12H26		FIE				Ok
-12H27	Fietszitje	WMO	12H27	tripleforms naar zorgned	OVE	PGB	stopzetten	stopzetten	Ok	D-02
-12H27	Fietszitje	WMO	12H27	tripleforms naar zorgned	OVE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H27	Fietszitje	WMO	12H27		OVE				Ok
-12H46	Drie-/vierwielf+moto	WMO	12H46	tripleforms naar zorgned	FIE	PGB	stopzetten	stopzetten	Ok	D-02
-12H46	Drie-/vierwielf+moto	WMO	12H46	tripleforms naar zorgned	FIE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H46	Drie-/vierwielf+moto	WMO	12H46		FIE				Ok
-12H47	Loopfiets	WMO	12H47	tripleforms naar zorgned	FIE	PGB	stopzetten	stopzetten	Ok	D-02
-12H47	Loopfiets	WMO	12H47	tripleforms naar zorgned	FIE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H47	Loopfiets	WMO	12H47		FIE				Ok
-12H50	Autozitje	WMO	12H50	tripleforms naar zorgned	OVE	PGB	stopzetten	stopzetten	Ok	D-02
-12H50	Autozitje	WMO	12H50	tripleforms naar zorgned	OVE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H50	Autozitje	WMO	12H50		OVE				Ok
-12H98	Vervoer overig op offertebasis - BTW laag	WMO	12H98	tripleforms naar zorgned	OVE	PGB	stopzetten	stopzetten	Ok	D-02
-12H98	Vervoer overig op offertebasis - BTW laag	WMO	12H98	tripleforms naar zorgned	OVE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H98	Vervoer overig op offertebasis - BTW laag	WMO	12H98		OVE				Ok
-12H99	Vervoer overig op offertebasis - BTW hoog	WMO	12H99	tripleforms naar zorgned	OVE	PGB	stopzetten	stopzetten	Ok	D-02
-12H99	Vervoer overig op offertebasis - BTW hoog	WMO	12H99	tripleforms naar zorgned	OVE	ZIN	stopzetten	stopzetten	Ok	D-01
-12H99	Vervoer overig op offertebasis - BTW hoog	WMO	12H99		OVE				Ok
-13H00	Transferhulpmiddel	WMO	13H00	tripleforms naar zorgned	RWT	PGB	stopzetten	stopzetten	Ok	D-02
-13H00	Transferhulpmiddel	WMO	13H00	tripleforms naar zorgned	RWT	ZIN	stopzetten	stopzetten	Ok	D-01
-13H00	Transferhulpmiddel	WMO	13H00		RWT				Ok
-13H01	Verrijdb tillift (actief)	WMO	13H01	tripleforms naar zorgned	RWT	PGB	stopzetten	stopzetten	Ok	D-02
-13H01	Verrijdb tillift (actief)	WMO	13H01	tripleforms naar zorgned	RWT	ZIN	stopzetten	stopzetten	Ok	D-01
-13H01	Verrijdb tillift (actief)	WMO	13H01		RWT				Ok
-13H02	Verrijdb tillift (passief)	WMO	13H02	tripleforms naar zorgned	RWT	PGB	stopzetten	stopzetten	Ok	D-02
-13H02	Verrijdb tillift (passief)	WMO	13H02	tripleforms naar zorgned	RWT	ZIN	stopzetten	stopzetten	Ok	D-01
-13H02	Verrijdb tillift (passief)	WMO	13H02		RWT				Ok
-13H03	Opstahulp	WMO	13H03	tripleforms naar zorgned	RWT	PGB	stopzetten	stopzetten	Ok	D-02
-13H03	Opstahulp	WMO	13H03	tripleforms naar zorgned	RWT	ZIN	stopzetten	stopzetten	Ok	D-01
-13H03	Opstahulp	WMO	13H03		RWT				Ok
-13H07	Tilband	WMO	13H07	tripleforms naar zorgned	RWT	PGB	stopzetten	stopzetten	Ok	D-02
-13H07	Tilband	WMO	13H07	tripleforms naar zorgned	RWT	ZIN	stopzetten	stopzetten	Ok	D-01
-13H07	Tilband	WMO	13H07	tripleforms naar zorgned	RWT		stopzetten		Afwijking	Vraag bij klant
-13H12	Douche-/toiletstoel zwenkwielen	WMO	13H12	tripleforms naar zorgned	RWD	PGB	stopzetten	stopzetten	Ok	D-02
-13H12	Douche-/toiletstoel zwenkwielen	WMO	13H12	tripleforms naar zorgned	RWD	ZIN	stopzetten	stopzetten	Ok	D-01
-13H12	Douche-/toiletstoel zwenkwielen	WMO	13H12		RWD				Ok
-13H13	Douchest kant/indiv	WMO	13H13	tripleforms naar zorgned	RWD	PGB	stopzetten	stopzetten	Ok	D-02
-13H13	Douchest kant/indiv	WMO	13H13	tripleforms naar zorgned	RWD	ZIN	stopzetten	stopzetten	Ok	D-01
-13H13	Douchest kant/indiv	WMO	13H13		RWD				Ok
-13H14	Douchest zelfrijder	WMO	13H14	tripleforms naar zorgned	RWD	PGB	stopzetten	stopzetten	Ok	D-02
-13H14	Douchest zelfrijder	WMO	13H14	tripleforms naar zorgned	RWD	ZIN	stopzetten	stopzetten	Ok	D-01
-13H14	Douchest zelfrijder	WMO	13H14		RWD				Ok
-13H17	Douchebrancard	WMO	13H17	tripleforms naar zorgned	RWD	PGB	stopzetten	stopzetten	Ok	D-02
-13H17	Douchebrancard	WMO	13H17	tripleforms naar zorgned	RWD	ZIN	stopzetten	stopzetten	Ok	D-01
-13H17	Douchebrancard	WMO	13H17		RWD				Ok
-13H98	Woonvoorziening overig op offertebasis - BTW laag	WMO	13H98	tripleforms naar zorgned	RWD	PGB	stopzetten	stopzetten	Ok	D-02
-13H98	Woonvoorziening overig op offertebasis - BTW laag	WMO	13H98	tripleforms naar zorgned	RWD	ZIN	stopzetten	stopzetten	Ok	D-01
-13H98	Woonvoorziening overig op offertebasis - BTW laag	WMO	13H98		RWD				Ok
-13H99	Woonvoorziening overig op offertebasis - BTW hoog	WMO	13H99	tripleforms naar zorgned	RWD	PGB	stopzetten	stopzetten	Ok	D-02
-13H99	Woonvoorziening overig op offertebasis - BTW hoog	WMO	13H99	tripleforms naar zorgned	RWD	ZIN	stopzetten	stopzetten	Ok	D-01
-13H99	Woonvoorziening overig op offertebasis - BTW hoog	WMO	13H99		RWD				Ok
-168BG	168BG MOJ 24 uurs begeleiding	WMO	168BG	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168BG	168BG MOJ 24 uurs begeleiding	WMO	168BG	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-168BG	168BG MOJ 24 uurs begeleiding	WMO	168BG	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168GA	168GA MOJ gezin ambulant wonen	WMO	168GA	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168GA	168GA MOJ gezin ambulant wonen	WMO	168GA	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-168GA	168GA MOJ gezin ambulant wonen	WMO	168GA	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168GG	168GG MOJ gezin groepswonen	WMO	168GG	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168GG	168GG MOJ gezin groepswonen	WMO	168GG	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-168GG	168GG MOJ gezin groepswonen	WMO	168GG	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168GO	168GO MOJ gezin 24 uurs opvang / all-in	WMO	168GO	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168GO	168GO MOJ gezin 24 uurs opvang / all-in	WMO	168GO	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-168GO	168GO MOJ gezin 24 uurs opvang / all-in	WMO	168GO	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168IB	168IB MOJ individueel wonen intensief	WMO	168IB	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168IB	168IB MOJ individueel wonen intensief	WMO	168IB	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-168IB	168IB MOJ individueel wonen intensief	WMO	168IB	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168TO	168TO MOJ 24 uurs time out	WMO	168TO	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168TO	168TO MOJ 24 uurs time out	WMO	168TO	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-168TO	168TO MOJ 24 uurs time out	WMO	168TO	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168WA	168WA MOJ WLW intensief	WMO	168WA	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168WA	168WA MOJ WLW intensief	WMO	168WA	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-168WA	168WA MOJ WLW intensief	WMO	168WA	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168WB	168WB MOJ WLW regulier	WMO	168WB	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168WB	168WB MOJ WLW regulier	WMO	168WB	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-168WB	168WB MOJ WLW regulier	WMO	168WB	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168WC	168WC MOJ WLW begeleiding	WMO	168WC	verwijzen naar zorgverlener	MAO		stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-168WC	168WC MOJ WLW begeleiding	WMO	168WC	tripleforms naar zorgned	MAO	PGB	stopzetten	stopzetten	Ok	C-02
-168WC	168WC MOJ WLW begeleiding	WMO	168WC	verwijzen naar zorgverlener	MAO	ZIN	stopzetten-niet-via-formulier	stopzetten-niet-via-formulier	Ok	B-WMO
-LLVEV	LLV eigen vervoer	Leerlingenvervoer	LLVEV	tripleforms naar zorgned	LLV		stopzetten	stopzetten	Ok	A-LLV
-LLVEV	LLV eigen vervoer	Leerlingenvervoer	LLVEV	tripleforms naar zorgned	LLV		stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-LLVEV	LLV eigen vervoer	Leerlingenvervoer	LLVEV	tripleforms naar zorgned	LLV	PGB	stopzetten	stopzetten	Ok	A-LLV
-LLVEV	LLV eigen vervoer	Leerlingenvervoer	LLVEV	tripleforms naar zorgned	LLV	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-LLVEV	LLV eigen vervoer	Leerlingenvervoer	LLVEV	tripleforms naar zorgned	LLV	ZIN	stopzetten	stopzetten	Ok	A-LLV
-LLVEV	LLV eigen vervoer	Leerlingenvervoer	LLVEV	tripleforms naar zorgned	LLV	ZIN	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-LLVFV	LLV fietsvergoeding	Leerlingenvervoer	LLVFV	tripleforms naar zorgned	LLV		stopzetten	stopzetten	Ok	A-LLV
-LLVFV	LLV fietsvergoeding	Leerlingenvervoer	LLVFV	tripleforms naar zorgned	LLV		stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-LLVFV	LLV fietsvergoeding	Leerlingenvervoer	LLVFV	tripleforms naar zorgned	LLV	PGB	stopzetten	stopzetten	Ok	A-LLV
-LLVFV	LLV fietsvergoeding	Leerlingenvervoer	LLVFV	tripleforms naar zorgned	LLV	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-LLVFV	LLV fietsvergoeding	Leerlingenvervoer	LLVFV	tripleforms naar zorgned	LLV	ZIN	stopzetten	stopzetten	Ok	A-LLV
-LLVFV	LLV fietsvergoeding	Leerlingenvervoer	LLVFV	tripleforms naar zorgned	LLV	ZIN	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-LLVOVA	LLV openbaar vervoer abonnement	Leerlingenvervoer	LLVOVA	tripleforms naar zorgned	LLV		stopzetten	stopzetten	Ok	A-LLV
-LLVOVA	LLV openbaar vervoer abonnement	Leerlingenvervoer	LLVOVA	tripleforms naar zorgned	LLV		stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-LLVOVA	LLV openbaar vervoer abonnement	Leerlingenvervoer	LLVOVA	tripleforms naar zorgned	LLV	PGB	stopzetten	stopzetten	Ok	A-LLV
-LLVOVA	LLV openbaar vervoer abonnement	Leerlingenvervoer	LLVOVA	tripleforms naar zorgned	LLV	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-LLVOVA	LLV openbaar vervoer abonnement	Leerlingenvervoer	LLVOVA	tripleforms naar zorgned	LLV	ZIN	stopzetten	stopzetten	Ok	A-LLV
-LLVOVA	LLV openbaar vervoer abonnement	Leerlingenvervoer	LLVOVA	tripleforms naar zorgned	LLV	ZIN	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-LLVOVV	LLV openbaar vervoer vergoeding	Leerlingenvervoer	LLVOVV	tripleforms naar zorgned	LLV		stopzetten	stopzetten	Ok	A-LLV
-LLVOVV	LLV openbaar vervoer vergoeding	Leerlingenvervoer	LLVOVV	tripleforms naar zorgned	LLV		stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-LLVOVV	LLV openbaar vervoer vergoeding	Leerlingenvervoer	LLVOVV	tripleforms naar zorgned	LLV	PGB	stopzetten	stopzetten	Ok	A-LLV
-LLVOVV	LLV openbaar vervoer vergoeding	Leerlingenvervoer	LLVOVV	tripleforms naar zorgned	LLV	PGB	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-LLVOVV	LLV openbaar vervoer vergoeding	Leerlingenvervoer	LLVOVV	tripleforms naar zorgned	LLV	ZIN	stopzetten	stopzetten	Ok	A-LLV
-LLVOVV	LLV openbaar vervoer vergoeding	Leerlingenvervoer	LLVOVV	tripleforms naar zorgned	LLV	ZIN	stopzetten-tijdelijk	stopzetten-tijdelijk	Ok	A-LLV
-W10	Traplift recht	WMO	13W10	tripleforms naar zorgned	WRA1	PGB	stopzetten	stopzetten	Ok	D-04
-W10	Traplift recht	WMO	13W10	tripleforms naar zorgned	WRA1	ZIN	stopzetten	stopzetten	Ok	D-05
-W10	Traplift recht	WMO	13W10	tripleforms naar zorgned	WRA1		stopzetten	stopzetten	Ok	D-05
-W11	Traplift met 1 bocht	WMO	13W11	tripleforms naar zorgned	WRA1	PGB	stopzetten	stopzetten	Ok	D-04
-W11	Traplift met 1 bocht	WMO	13W11	tripleforms naar zorgned	WRA1	ZIN	stopzetten	stopzetten	Ok	D-05
-W11	Traplift met 1 bocht	WMO	13W11	tripleforms naar zorgned	WRA1		stopzetten	stopzetten	Ok	D-05
-W12	Traplift met 2 bochten of meer	WMO	13W12	tripleforms naar zorgned	WRA1	PGB	stopzetten	stopzetten	Ok	D-04
-W12	Traplift met 2 bochten of meer	WMO	13W12	tripleforms naar zorgned	WRA1	ZIN	stopzetten	stopzetten	Ok	D-05
-W12	Traplift met 2 bochten of meer	WMO	13W12	tripleforms naar zorgned	WRA1		stopzetten	stopzetten	Ok	D-05
-W14	Niet standaard opdracht trapliften	WMO	13W14	tripleforms naar zorgned	WRA1	PGB	stopzetten	stopzetten	Ok	D-04
-W14	Niet standaard opdracht trapliften	WMO	13W14	tripleforms naar zorgned	WRA1	ZIN	stopzetten	stopzetten	Ok	D-05
-W14	Niet standaard opdracht trapliften	WMO	13W14	tripleforms naar zorgned	WRA1		stopzetten	stopzetten	Ok	D-05
-W16	Garantie opdracht Trapliften	WMO	13W16	tripleforms naar zorgned	WRA1	PGB	stopzetten	stopzetten	Ok	D-04
-W16	Garantie opdracht Trapliften	WMO	13W16	tripleforms naar zorgned	WRA1	ZIN	stopzetten	stopzetten	Ok	D-05
-W16	Garantie opdracht Trapliften	WMO	13W16	tripleforms naar zorgned	WRA1		stopzetten	stopzetten	Ok	D-05
-W18	Deurautomaat	WMO	13W18	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W18	Deurautomaat	WMO	13W18	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W18	Deurautomaat	WMO	13W18		WRA2				Ok
-W19	Motorslot	WMO	13W19	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W19	Motorslot	WMO	13W19	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W19	Motorslot	WMO	13W19		WRA2				Ok
-W20	Handzender(s) voor deurautomaat	WMO	13W20	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W20	Handzender(s) voor deurautomaat	WMO	13W20	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W20	Handzender(s) voor deurautomaat	WMO	13W20		WRA2				Ok
-W21	Drempelhulp buitenzijde v/d Drempel	WMO	13W21	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W21	Drempelhulp buitenzijde v/d Drempel	WMO	13W21	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W21	Drempelhulp buitenzijde v/d Drempel	WMO	13W21		WRA2				Ok
-W22	Toegankelijkheidsset galerij	WMO	13W22	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W22	Toegankelijkheidsset galerij	WMO	13W22	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W22	Toegankelijkheidsset galerij	WMO	13W22		WRA2				Ok
-W25	Tussentrede	WMO	13W25	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W25	Tussentrede	WMO	13W25	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W25	Tussentrede	WMO	13W25		WRA2				Ok
-W28	Drempelhulp binnenzijde v/d drempel	WMO	#N/B	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W28	Drempelhulp binnenzijde v/d drempel	WMO	#N/B	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W28	Drempelhulp binnenzijde v/d drempel	WMO	#N/B		WRA2				Ok
-W29	Halofoon	WMO	13W29	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W29	Halofoon	WMO	13W29	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W29	Halofoon	WMO	13W29		WRA2				Ok
-W30	Extra bedieningspunt op bestaande halofooninstalla	WMO	13W30	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W30	Extra bedieningspunt op bestaande halofooninstalla	WMO	13W30	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W30	Extra bedieningspunt op bestaande halofooninstalla	WMO	13W30		WRA2				Ok
-W31	Niet standaard opdracht toegang woonruimte	WMO	13W31	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W31	Niet standaard opdracht toegang woonruimte	WMO	13W31	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W31	Niet standaard opdracht toegang woonruimte	WMO	13W31		WRA2				Ok
-W40	Oplaadpunt in de eigen boxruimte	WMO	13W40	tripleforms naar zorgned	WRA4	PGB	stopzetten	stopzetten	Ok	D-08
-W40	Oplaadpunt in de eigen boxruimte	WMO	13W40	tripleforms naar zorgned	WRA4	ZIN	stopzetten	stopzetten	Ok	D-08
-W40	Oplaadpunt in de eigen boxruimte	WMO	13W40	tripleforms naar zorgned	WRA4		stopzetten	stopzetten	Ok	D-08
-W41	Oplaadpunt aan de muur	WMO	13W41	tripleforms naar zorgned	WRA4	PGB	stopzetten	stopzetten	Ok	D-08
-W41	Oplaadpunt aan de muur	WMO	13W41	tripleforms naar zorgned	WRA4	ZIN	stopzetten	stopzetten	Ok	D-08
-W41	Oplaadpunt aan de muur	WMO	13W41	tripleforms naar zorgned	WRA4		stopzetten	stopzetten	Ok	D-08
-W42	Oplaadpunt op paal	WMO	13W42	tripleforms naar zorgned	WRA4	PGB	stopzetten	stopzetten	Ok	D-08
-W42	Oplaadpunt op paal	WMO	13W42	tripleforms naar zorgned	WRA4	ZIN	stopzetten	stopzetten	Ok	D-08
-W42	Oplaadpunt op paal	WMO	13W42	tripleforms naar zorgned	WRA4		stopzetten	stopzetten	Ok	D-08
-W43	Niet standaard opdracht oplaadpunt	WMO	13W43	tripleforms naar zorgned	WRA4	PGB	stopzetten	stopzetten	Ok	D-08
-W43	Niet standaard opdracht oplaadpunt	WMO	13W43	tripleforms naar zorgned	WRA4	ZIN	stopzetten	stopzetten	Ok	D-08
-W43	Niet standaard opdracht oplaadpunt	WMO	13W43	tripleforms naar zorgned	WRA4		stopzetten	stopzetten	Ok	D-08
-W47	Extra ontvanger voor handzenders	WMO	13W47	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W47	Extra ontvanger voor handzenders	WMO	13W47	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W47	Extra ontvanger voor handzenders	WMO	13W47		WRA2				Ok
-W48	Deurvastzetter	WMO	#N/B	tripleforms naar zorgned	WRA2	PGB	stopzetten	stopzetten	Ok	D-04
-W48	Deurvastzetter	WMO	#N/B	tripleforms naar zorgned	WRA2	ZIN	stopzetten	stopzetten	Ok	D-03
-W48	Deurvastzetter	WMO	#N/B		WRA2				Ok
-W51	Ingeslepen op-/afrit in badkamervloer (granito)	WMO	#N/B	tripleforms naar zorgned	WRA3	PGB	stopzetten	stopzetten	Ok	D-04
-W51	Ingeslepen op-/afrit in badkamervloer (granito)	WMO	#N/B	tripleforms naar zorgned	WRA3	ZIN	stopzetten	stopzetten	Ok	D-03
-W51	Ingeslepen op-/afrit in badkamervloer (granito)	WMO	#N/B		WRA3				Ok
-W56	Periodiek onderhoud en keuring plafondlift	WMO	13W56	tripleforms naar zorgned	WRA5	PGB	stopzetten	stopzetten	Ok	D-04
-W56	Periodiek onderhoud en keuring plafondlift	WMO	13W56	tripleforms naar zorgned	WRA5	ZIN	stopzetten	stopzetten	Ok	D-03
-W56	Periodiek onderhoud en keuring plafondlift	WMO	13W56		WRA5				Ok
-W70	Douchezitje aan de wand (opklapbaar)	WMO	13W70	tripleforms naar zorgned	WRA3	PGB	stopzetten	stopzetten	Ok	D-04
-W70	Douchezitje aan de wand (opklapbaar)	WMO	13W70	tripleforms naar zorgned	WRA3	ZIN	stopzetten	stopzetten	Ok	D-03
-W70	Douchezitje aan de wand (opklapbaar)	WMO	13W70		WRA3				Ok
-W75	Onderrijdbare wastafel	WMO	13W75	tripleforms naar zorgned	WRA3	PGB	stopzetten	stopzetten	Ok	D-04
-W75	Onderrijdbare wastafel	WMO	13W75	tripleforms naar zorgned	WRA3	ZIN	stopzetten	stopzetten	Ok	D-03
-W75	Onderrijdbare wastafel	WMO	13W75		WRA3				Ok
-W76	Wastafelspiegel	WMO	13W76	tripleforms naar zorgned	WRA3	PGB	stopzetten	stopzetten	Ok	D-04
-W76	Wastafelspiegel	WMO	13W76	tripleforms naar zorgned	WRA3	ZIN	stopzetten	stopzetten	Ok	D-03
-W76	Wastafelspiegel	WMO	13W76		WRA3				Ok
-W77	Opklapbare wandbeugel	WMO	13W77	tripleforms naar zorgned	WRA3	PGB	stopzetten	stopzetten	Ok	D-04
-W77	Opklapbare wandbeugel	WMO	13W77	tripleforms naar zorgned	WRA3	ZIN	stopzetten	stopzetten	Ok	D-03
-W77	Opklapbare wandbeugel	WMO	13W77		WRA3				Ok
-W78	Wastafelbeugel	WMO	13W78	tripleforms naar zorgned	WRA3	PGB	stopzetten	stopzetten	Ok	D-04
-W78	Wastafelbeugel	WMO	13W78	tripleforms naar zorgned	WRA3	ZIN	stopzetten	stopzetten	Ok	D-03
-W78	Wastafelbeugel	WMO	13W78		WRA3				Ok
-W79	Douchefohninstallatie	WMO	13W79	tripleforms naar zorgned	WRA3	PGB	stopzetten	stopzetten	Ok	D-04
-W79	Douchefohninstallatie	WMO	13W79	tripleforms naar zorgned	WRA3	ZIN	stopzetten	stopzetten	Ok	D-03
-W79	Douchefohninstallatie	WMO	13W79		WRA3				Ok
-W80	Tweede toilet	WMO	13W80	tripleforms naar zorgned	WRA3	PGB	stopzetten	stopzetten	Ok	D-04
-W80	Tweede toilet	WMO	13W80	tripleforms naar zorgned	WRA3	ZIN	stopzetten	stopzetten	Ok	D-03
-W80	Tweede toilet	WMO	13W80		WRA3				Ok
-W81	Toiletbeugelset	WMO	13W81	tripleforms naar zorgned	WRA3	PGB	stopzetten	stopzetten	Ok	D-04
-W81	Toiletbeugelset	WMO	13W81	tripleforms naar zorgned	WRA3	ZIN	stopzetten	stopzetten	Ok	D-03
-W81	Toiletbeugelset	WMO	13W81		WRA3				Ok
-W84	Niet standaard opdracht natte cel en toilet	WMO	13W84	tripleforms naar zorgned	WRA3	PGB	stopzetten	stopzetten	Ok	D-04
-W84	Niet standaard opdracht natte cel en toilet	WMO	13W84	tripleforms naar zorgned	WRA3	ZIN	stopzetten	stopzetten	Ok	D-03
-W84	Niet standaard opdracht natte cel en toilet	WMO	13W84		WRA3				Ok
-W90	Onderrijdbare keuken, volledige vervanging	WMO	13W90	tripleforms naar zorgned	WRA5	PGB	stopzetten	stopzetten	Ok	D-04
-W90	Onderrijdbare keuken, volledige vervanging	WMO	13W90	tripleforms naar zorgned	WRA5	ZIN	stopzetten	stopzetten	Ok	D-03
-W90	Onderrijdbare keuken, volledige vervanging	WMO	13W90		WRA5				Ok
-W91	Onderkasten vervangen door ladeblokken	WMO	#N/B	tripleforms naar zorgned	WRA5	PGB	stopzetten	stopzetten	Ok	D-04
-W91	Onderkasten vervangen door ladeblokken	WMO	#N/B	tripleforms naar zorgned	WRA5	ZIN	stopzetten	stopzetten	Ok	D-03
-W91	Onderkasten vervangen door ladeblokken	WMO	#N/B		WRA5				Ok
-W92	Opstahulp (pak/grijppaal)	WMO	13W92	tripleforms naar zorgned	WRA5	PGB	stopzetten	stopzetten	Ok	D-04
-W92	Opstahulp (pak/grijppaal)	WMO	13W92	tripleforms naar zorgned	WRA5	ZIN	stopzetten	stopzetten	Ok	D-03
-W92	Opstahulp (pak/grijppaal)	WMO	13W92		WRA5				Ok
-W93	Trapleuning/beugel	WMO	13W93	tripleforms naar zorgned	WRA5	PGB	stopzetten	stopzetten	Ok	D-04
-W93	Trapleuning/beugel	WMO	13W93	tripleforms naar zorgned	WRA5	ZIN	stopzetten	stopzetten	Ok	D-03
-W93	Trapleuning/beugel	WMO	13W93		WRA5				Ok
-W96	Niet standaard opdracht overige WRA	WMO	13W96	tripleforms naar zorgned	WRA5	PGB	stopzetten	stopzetten	Ok	D-04
-W96	Niet standaard opdracht overige WRA	WMO	13W96	tripleforms naar zorgned	WRA5	ZIN	stopzetten	stopzetten	Ok	D-03
-W96	Niet standaard opdracht overige WRA	WMO	13W96		WRA5				Ok
-WRA	WRA	WMO	WRA	tripleforms naar zorgned	WRA	PGB	stopzetten	stopzetten	Ok	D-04
-WRA	WRA	WMO	WRA	tripleforms naar zorgned	WRA	ZIN	stopzetten	stopzetten	Ok	D-03
-WRA	WRA	WMO	WRA		WRA				Ok
-Z75	Traplift	WMO	#N/B	tripleforms naar zorgned	WRA	PGB	stopzetten	stopzetten	Ok	D-04
-Z75	Traplift	WMO	#N/B	tripleforms naar zorgned	WRA	ZIN	stopzetten	stopzetten	Ok	D-03
-Z75	Traplift	WMO	#N/B		WRA				Ok
+Identificatie	Voorzieningsoortcode	Leveringsvorm	maActies	maCategorie
+10	AUT	PGB	stopzetten	Vraag bij klant
+10	AUT	ZIN	stopzetten	D-01
+10	AUT
+1012	WMH	PGB	stopzetten	C-01
+1012	WMH	ZIN	stopzetten-niet-via-formulier	B-WMO
+1012	WMH		stopzetten-niet-via-formulier	B-WMO
+01A01	WMH	PGB	stopzetten	C-01
+01A01	WMH	ZIN	stopzetten-niet-via-formulier	B-WMO
+01A01	WMH		stopzetten-niet-via-formulier	B-WMO
+02A02	AWBG	PGB	stopzetten	C-02
+02A02	AWBG	ZIN	stopzetten-niet-via-formulier	B-WMO
+02A02	AWBG		stopzetten-niet-via-formulier	B-WMO
+31	PER	PGB	stopzetten-niet-via-formulier	Vraag bij klant
+31	PER	ZIN	stopzetten-niet-via-formulier	Vraag bij klant
+31	PER
+#N/B	DBS	PGB	stopzetten	C-02
+#N/B	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
+#N/B	DBS		stopzetten-niet-via-formulier	B-WMO
+07A08	DBS	PGB	stopzetten	C-02
+07A08	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
+07A08	DBS		stopzetten-niet-via-formulier	B-WMO
+07A09	DBS	PGB	stopzetten	C-02
+07A09	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
+07A09	DBS		stopzetten-niet-via-formulier	B-WMO
+07A10	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
+07A10	DBS	PGB	stopzetten	C-02
+07A10	DBS		stopzetten-niet-via-formulier	B-WMO
+12120	GBW	PGB	stopzetten	Vraag bij klant
+12120	GBW	ZIN	stopzetten	D-01
+12120	GBW
+1213	WMH		stopzetten-niet-via-formulier	B-WMO
+1213	WMH	PGB	stopzetten	C-01
+1213	WMH	ZIN	stopzetten-niet-via-formulier	B-WMO
+1214	WMH	PGB	stopzetten	C-01
+1214	WMH	ZIN	stopzetten-niet-via-formulier	B-WMO
+1214	WMH		stopzetten-niet-via-formulier	B-WMO
+1217	DT	PGB	stopzetten	C-02
+1217	DT	ZIN	stopzetten-niet-via-formulier	B-WMO
+1217	DT		stopzetten-niet-via-formulier	B-WMO
+12600	VVK		stopzetten	D-06
+12600	VVK	PGB	stopzetten	D-06
+12600	VVK	ZIN	stopzetten	D-06
+12601	VVK		stopzetten	D-06
+12601	VVK	PGB	stopzetten	D-06
+12601	VVK	ZIN	stopzetten	D-06
+12602	VVK		stopzetten	D-06
+12602	VVK	PGB	stopzetten	D-06
+12602	VVK	ZIN	stopzetten	D-06
+12603	VVK		stopzetten	D-06
+12603	VVK	PGB	stopzetten	D-06
+12603	VVK	ZIN	stopzetten	D-06
+12604	VVK		stopzetten	D-06
+12604	VVK	PGB	stopzetten	D-06
+12604	VVK	ZIN	stopzetten	D-06
+12605	VVK		stopzetten	D-06
+12605	VVK	PGB	stopzetten	D-06
+12605	VVK	ZIN	stopzetten	D-06
+12655	OVE	PGB	stopzetten	D-02
+12655	OVE	ZIN	stopzetten	D-01
+12655	OVE
+12661	MVV		stopzetten	D-06
+12661	MVV	PGB	stopzetten	D-06
+12661	MVV	ZIN	stopzetten	D-06
+12662	MVV		stopzetten	D-06
+12662	MVV	PGB	stopzetten	D-06
+12662	MVV	ZIN	stopzetten	D-06
+12663	MVV		stopzetten	D-06
+12663	MVV	PGB	stopzetten	D-06
+12663	MVV	ZIN	stopzetten	D-06
+12664	MVV		stopzetten	D-06
+12664	MVV	PGB	stopzetten	D-06
+12664	MVV	ZIN	stopzetten	D-06
+12665	MVV		stopzetten	D-06
+12665	MVV	PGB	stopzetten	D-06
+12665	MVV	ZIN	stopzetten	D-06
+12666	MVV		stopzetten	D-06
+12666	MVV	PGB	stopzetten	D-06
+12666	MVV	ZIN	stopzetten	D-06
+12667	MVV		stopzetten	D-06
+12667	MVV	PGB	stopzetten	D-06
+12667	MVV	ZIN	stopzetten	D-06
+5669	MVW		stopzetten	Vraag bij klant
+5669	MVW	PGB	stopzetten	Vraag bij klant
+5669	MVW	ZIN	stopzetten	Vraag bij klant
+12670	MVV		stopzetten	D-06
+12670	MVV	PGB	stopzetten	D-06
+12670	MVV	ZIN	stopzetten	D-06
+12671	MVV		stopzetten	D-06
+12671	MVV	PGB	stopzetten	D-06
+12671	MVV	ZIN	stopzetten	D-06
+12691	MVV		stopzetten	D-06
+12691	MVV	PGB	stopzetten	D-06
+12691	MVV	ZIN	stopzetten	D-06
+8700	VVD	PGB	stopzetten	C-03
+8700	VVD	PGB	stopzetten-tijdelijk	C-03
+8700	VVD	ZIN	stopzetten	C-03
+8700	VVD
+8701	VVD	PGB	stopzetten	C-03
+8701	VVD	PGB	stopzetten-tijdelijk	C-03
+8701	VVD	ZIN	stopzetten	C-03
+8701	VVD
+8702	VVD	PGB	stopzetten	C-03
+8702	VVD	PGB	stopzetten-tijdelijk	C-03
+8702	VVD	ZIN	stopzetten	C-03
+8702	VVD
+8703	VVD	PGB	stopzetten	C-03
+8703	VVD	PGB	stopzetten-tijdelijk	C-03
+8703	VVD	ZIN	stopzetten	C-03
+8703	VVD
+8705	VVD	PGB	stopzetten	C-03
+8705	VVD	PGB	stopzetten-tijdelijk	C-03
+8705	VVD	ZIN	stopzetten	C-03
+8705	VVD
+8706	VVD	PGB	stopzetten	C-03
+8706	VVD	PGB	stopzetten-tijdelijk	C-03
+8706	VVD	ZIN	stopzetten	C-03
+8706	VVD
+8707	VVD	PGB	stopzetten	C-03
+8707	VVD	PGB	stopzetten-tijdelijk	C-03
+8707	VVD	ZIN	stopzetten	C-03
+8707	VVD
+8708	VVD	PGB	stopzetten	C-03
+8708	VVD	PGB	stopzetten-tijdelijk	C-03
+8708	VVD	ZIN	stopzetten	C-03
+8708	VVD
+720	AOV		stopzetten	E-01
+720	AOV	PGB	stopzetten	E-01
+720	AOV	ZIN	stopzetten	E-01
+740	AOV		stopzetten	E-01
+740	AOV	PGB	stopzetten	E-01
+740	AOV	ZIN	stopzetten	E-01
+7761	DBH	PGB	stopzetten	C-02
+7761	DBH	ZIN	stopzetten-niet-via-formulier	B-WMO
+7761	DBH		stopzetten-niet-via-formulier	B-WMO
+7762	DBH	PGB	stopzetten	C-02
+7762	DBH	ZIN	stopzetten-niet-via-formulier	B-WMO
+7762	DBH		stopzetten-niet-via-formulier	B-WMO
+7763	DBH	PGB	stopzetten	C-02
+7763	DBH	ZIN	stopzetten-niet-via-formulier	B-WMO
+7763	DBH		stopzetten-niet-via-formulier	B-WMO
+7764	DBH	PGB	stopzetten	C-02
+7764	DBH	ZIN	stopzetten-niet-via-formulier	B-WMO
+7764	DBH		stopzetten-niet-via-formulier	B-WMO
+7765	DBH	PGB	stopzetten	C-02
+7765	DBH	ZIN	stopzetten-niet-via-formulier	B-WMO
+7765	DBH		stopzetten-niet-via-formulier	B-WMO
+7771	DBA	PGB	stopzetten	C-02
+7771	DBA	ZIN	stopzetten-niet-via-formulier	B-WMO
+7771	DBA		stopzetten-niet-via-formulier	B-WMO
+7772	DBA	PGB	stopzetten	C-02
+7772	DBA	ZIN	stopzetten-niet-via-formulier	B-WMO
+7772	DBA		stopzetten-niet-via-formulier	B-WMO
+7773	DBA	PGB	stopzetten	C-02
+7773	DBA	ZIN	stopzetten-niet-via-formulier	B-WMO
+7773	DBA		stopzetten-niet-via-formulier	B-WMO
+7774	DBA	PGB	stopzetten	C-02
+7774	DBA	ZIN	stopzetten-niet-via-formulier	B-WMO
+7774	DBA		stopzetten-niet-via-formulier	B-WMO
+7775	DBA	PGB	stopzetten	C-02
+7775	DBA	ZIN	stopzetten-niet-via-formulier	B-WMO
+7775	DBA		stopzetten-niet-via-formulier	B-WMO
+2816	AO1	PGB	stopzetten	C-02
+2816	AO1	ZIN	stopzetten-niet-via-formulier	B-WMO
+2816	AO1		stopzetten-niet-via-formulier	B-WMO
+2817	AO1	PGB	stopzetten	C-02
+2817	AO1	ZIN	stopzetten-niet-via-formulier	B-WMO
+2817	AO1		stopzetten-niet-via-formulier	B-WMO
+2818	AO1	PGB	stopzetten	C-02
+2818	AO1	ZIN	stopzetten-niet-via-formulier	B-WMO
+2818	AO1		stopzetten-niet-via-formulier	B-WMO
+2819	AO1	PGB	stopzetten	C-02
+2819	AO1	ZIN	stopzetten-niet-via-formulier	B-WMO
+2819	AO1		stopzetten-niet-via-formulier	B-WMO
+2820	AO1	PGB	stopzetten	C-02
+2820	AO1	ZIN	stopzetten-niet-via-formulier	B-WMO
+2820	AO1		stopzetten-niet-via-formulier	B-WMO
+2821	AO2	PGB	stopzetten	C-02
+2821	AO2	ZIN	stopzetten-niet-via-formulier	B-WMO
+2821	AO2		stopzetten-niet-via-formulier	B-WMO
+2822	AO2	PGB	stopzetten	C-02
+2822	AO2	ZIN	stopzetten-niet-via-formulier	B-WMO
+2822	AO2		stopzetten-niet-via-formulier	B-WMO
+2823	AO2	PGB	stopzetten	C-02
+2823	AO2	ZIN	stopzetten-niet-via-formulier	B-WMO
+2823	AO2		stopzetten-niet-via-formulier	B-WMO
+2824	AO2	PGB	stopzetten	C-02
+2824	AO2	ZIN	stopzetten-niet-via-formulier	B-WMO
+2824	AO2		stopzetten-niet-via-formulier	B-WMO
+2825	AO2	PGB	stopzetten	C-02
+2825	AO2	ZIN	stopzetten-niet-via-formulier	B-WMO
+2825	AO2		stopzetten-niet-via-formulier	B-WMO
+2826	AO3	PGB	stopzetten	C-02
+2826	AO3	ZIN	stopzetten-niet-via-formulier	B-WMO
+2826	AO3		stopzetten-niet-via-formulier	B-WMO
+2827	AO3	PGB	stopzetten	C-02
+2827	AO3	ZIN	stopzetten-niet-via-formulier	B-WMO
+2827	AO3		stopzetten-niet-via-formulier	B-WMO
+2828	AO3	PGB	stopzetten	C-02
+2828	AO3	ZIN	stopzetten-niet-via-formulier	B-WMO
+2828	AO3		stopzetten-niet-via-formulier	B-WMO
+2829	AO3	PGB	stopzetten	C-02
+2829	AO3	ZIN	stopzetten-niet-via-formulier	B-WMO
+2829	AO3		stopzetten-niet-via-formulier	B-WMO
+2830	AO3	PGB	stopzetten	C-02
+2830	AO3	ZIN	stopzetten-niet-via-formulier	B-WMO
+2830	AO3		stopzetten-niet-via-formulier	B-WMO
+2831	AO4	PGB	stopzetten	C-02
+2831	AO4	ZIN	stopzetten-niet-via-formulier	B-WMO
+2831	AO4		stopzetten-niet-via-formulier	B-WMO
+2832	AO4	PGB	stopzetten	C-02
+2832	AO4	ZIN	stopzetten-niet-via-formulier	B-WMO
+2832	AO4		stopzetten-niet-via-formulier	B-WMO
+2833	AO4	PGB	stopzetten	C-02
+2833	AO4	ZIN	stopzetten-niet-via-formulier	B-WMO
+2833	AO4		stopzetten-niet-via-formulier	B-WMO
+2834	AO4	PGB	stopzetten	C-02
+2834	AO4	ZIN	stopzetten-niet-via-formulier	B-WMO
+2834	AO4		stopzetten-niet-via-formulier	B-WMO
+2835	AO4	PGB	stopzetten	C-02
+2835	AO4	ZIN	stopzetten-niet-via-formulier	B-WMO
+2835	AO4		stopzetten-niet-via-formulier	B-WMO
+15901	BSW	PGB	stopzetten	C-02
+15901	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15901	BSW		stopzetten-niet-via-formulier	B-WMO
+15903	BSW		stopzetten-niet-via-formulier	B-WMO
+15903	BSW	PGB	stopzetten	C-02
+15903	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15904	BSW		stopzetten-niet-via-formulier	B-WMO
+15904	BSW	PGB	stopzetten	C-02
+15904	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15905	BSW		stopzetten-niet-via-formulier	B-WMO
+15905	BSW	PGB	stopzetten	C-02
+15905	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15906	BSW		stopzetten-niet-via-formulier	B-WMO
+15906	BSW	PGB	stopzetten	C-02
+15906	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15907	BSW		stopzetten-niet-via-formulier	B-WMO
+15907	BSW	PGB	stopzetten	C-02
+15907	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15908	BSW		stopzetten-niet-via-formulier	B-WMO
+15908	BSW	PGB	stopzetten	C-02
+15908	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15909	BSW		stopzetten-niet-via-formulier	B-WMO
+15909	BSW	PGB	stopzetten	C-02
+15909	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15913	BSW		stopzetten-niet-via-formulier	B-WMO
+15913	BSW	PGB	stopzetten	C-02
+15913	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15914	BSW		stopzetten-niet-via-formulier	B-WMO
+15914	BSW	PGB	stopzetten	C-02
+15914	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+16950	MAO		stopzetten-niet-via-formulier	B-WMO
+16950	MAO	PGB	stopzetten	C-02
+16950	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16951	MAO		stopzetten-niet-via-formulier	B-WMO
+16951	MAO	PGB	stopzetten	C-02
+16951	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16952	MAO		stopzetten-niet-via-formulier	B-WMO
+16952	MAO	PGB	stopzetten	C-02
+16952	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16953	MAO		stopzetten-niet-via-formulier	B-WMO
+16953	MAO	PGB	stopzetten	C-02
+16953	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16954	MAO		stopzetten-niet-via-formulier	B-WMO
+16954	MAO	PGB	stopzetten	C-02
+16954	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16970	MAO		stopzetten-niet-via-formulier	B-WMO
+16970	MAO	PGB	stopzetten	C-02
+16970	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16971	MAO		stopzetten-niet-via-formulier	B-WMO
+16971	MAO	PGB	stopzetten	C-02
+16971	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16972	MAO		stopzetten-niet-via-formulier	B-WMO
+16972	MAO	PGB	stopzetten	C-02
+16972	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16973	MAO		stopzetten-niet-via-formulier	B-WMO
+16973	MAO	PGB	stopzetten	C-02
+16973	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+15801	BSW		stopzetten-niet-via-formulier	B-WMO
+15801	BSW	PGB	stopzetten	C-02
+15801	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15802	BSW		stopzetten-niet-via-formulier	B-WMO
+15802	BSW	PGB	stopzetten	C-02
+15802	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15803	BSW		stopzetten-niet-via-formulier	B-WMO
+15803	BSW	PGB	stopzetten	C-02
+15803	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+15804	BSW		stopzetten-niet-via-formulier	B-WMO
+15804	BSW	PGB	stopzetten	C-02
+15804	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
+16801	MAO		stopzetten-niet-via-formulier	B-WMO
+16801	MAO	PGB	stopzetten	C-02
+16801	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16802	MAO		stopzetten-niet-via-formulier	B-WMO
+16802	MAO	PGB	stopzetten	C-02
+16802	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16803	MAO		stopzetten-niet-via-formulier	B-WMO
+16803	MAO	PGB	stopzetten	C-02
+16803	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16804	MAO		stopzetten-niet-via-formulier	B-WMO
+16804	MAO	PGB	stopzetten	C-02
+16804	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16805	MAO		stopzetten-niet-via-formulier	B-WMO
+16805	MAO	PGB	stopzetten	C-02
+16805	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16806	MAO		stopzetten-niet-via-formulier	B-WMO
+16806	MAO	PGB	stopzetten	C-02
+16806	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16807	MAO		stopzetten-niet-via-formulier	B-WMO
+16807	MAO	PGB	stopzetten	C-02
+16807	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16808	MAO		stopzetten-niet-via-formulier	B-WMO
+16808	MAO	PGB	stopzetten	C-02
+16808	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16809	MAO		stopzetten-niet-via-formulier	B-WMO
+16809	MAO	PGB	stopzetten	C-02
+16809	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16810	MAO		stopzetten-niet-via-formulier	B-WMO
+16810	MAO	PGB	stopzetten	C-02
+16810	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16811	MAO		stopzetten-niet-via-formulier	B-WMO
+16811	MAO	PGB	stopzetten	C-02
+16811	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16812	MAO		stopzetten-niet-via-formulier	B-WMO
+16812	MAO	PGB	stopzetten	C-02
+16812	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16813	MAO		stopzetten-niet-via-formulier	B-WMO
+16813	MAO	PGB	stopzetten	C-02
+16813	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16814	MAO		stopzetten-niet-via-formulier	B-WMO
+16814	MAO	PGB	stopzetten	C-02
+16814	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16815	MAO		stopzetten-niet-via-formulier	B-WMO
+16815	MAO	PGB	stopzetten	C-02
+16815	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16816	MAO		stopzetten-niet-via-formulier	B-WMO
+16816	MAO	PGB	stopzetten	C-02
+16816	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16825	MAO		stopzetten-niet-via-formulier	B-WMO
+16825	MAO	PGB	stopzetten	C-02
+16825	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16835	MAO		stopzetten-niet-via-formulier	B-WMO
+16835	MAO	PGB	stopzetten	C-02
+16835	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16901	MAO		stopzetten-niet-via-formulier	B-WMO
+16901	MAO	PGB	stopzetten	C-02
+16901	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16902	MAO		stopzetten-niet-via-formulier	B-WMO
+16902	MAO	PGB	stopzetten	C-02
+16902	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16903	MAO		stopzetten-niet-via-formulier	B-WMO
+16903	MAO	PGB	stopzetten	C-02
+16903	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16904	MAO		stopzetten-niet-via-formulier	B-WMO
+16904	MAO	PGB	stopzetten	C-02
+16904	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16905	MAO		stopzetten-niet-via-formulier	B-WMO
+16905	MAO	PGB	stopzetten	C-02
+16905	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16906	MAO		stopzetten-niet-via-formulier	B-WMO
+16906	MAO	PGB	stopzetten	C-02
+16906	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+16930	MAO		stopzetten-niet-via-formulier	B-WMO
+16930	MAO	PGB	stopzetten	C-02
+16930	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+02A13	AO5	PGB	stopzetten	C-02
+02A13	AO5	ZIN	stopzetten-niet-via-formulier	B-WMO
+02A13	AO5		stopzetten-niet-via-formulier	B-WMO
+02L15	AO5	ZIN	stopzetten-niet-via-formulier	B-WMO
+02L15	AO5	PGB	stopzetten	C-02
+02L15	AO5		stopzetten-niet-via-formulier	B-WMO
+04A00	KVB		stopzetten-niet-via-formulier	B-WMO
+04A00	KVB	PGB	stopzetten	C-02
+04A00	KVB	ZIN	stopzetten-niet-via-formulier	B-WMO
+04A01	LGO	PGB	stopzetten	C-02
+04A01	LGO	ZIN	stopzetten-niet-via-formulier	B-WMO
+04A01	LGO		stopzetten-niet-via-formulier	B-WMO
+11H01	ROL	PGB	stopzetten	D-02
+11H01	ROL	ZIN	stopzetten	D-01
+11H01	ROL
+11H02	ROL	PGB	stopzetten	D-02
+11H02	ROL	ZIN	stopzetten	D-01
+11H02	ROL
+11H04	ROL	PGB	stopzetten	D-02
+11H04	ROL	ZIN	stopzetten	D-01
+11H04	ROL
+11H06	ROL	PGB	stopzetten	D-02
+11H06	ROL	ZIN	stopzetten	D-01
+11H06	ROL
+11H07	ROL	PGB	stopzetten	D-02
+11H07	ROL	ZIN	stopzetten	D-01
+11H07	ROL
+11H08	ROL	PGB	stopzetten	D-02
+11H08	ROL	ZIN	stopzetten	D-01
+11H08	ROL
+11H11	ROL	PGB	stopzetten	D-02
+11H11	ROL	ZIN	stopzetten	D-01
+11H11	ROL
+11H12	ROL	PGB	stopzetten	D-02
+11H12	ROL	ZIN	stopzetten	D-01
+11H12	ROL
+11H21	ROL	PGB	stopzetten	D-02
+11H21	ROL	ZIN	stopzetten	D-01
+11H21	ROL
+11H22	ROL	PGB	stopzetten	D-02
+11H22	ROL	ZIN	stopzetten	D-01
+11H22	ROL
+11H30	ROL	PGB	stopzetten	D-02
+11H30	ROL	ZIN	stopzetten	D-01
+11H30	ROL
+11H31	ORO	PGB	stopzetten-niet-via-formulier	Vraag bij klant
+11H31	ORO	ZIN	stopzetten-niet-via-formulier	Vraag bij klant
+11H31	ORO
+11H32	ROL	PGB	stopzetten	D-02
+11H32	ROL	ZIN	stopzetten	D-01
+11H32	ROL
+11H36	ROL	PGB	stopzetten	D-02
+11H36	ROL	ZIN	stopzetten	D-01
+11H36	ROL
+11H40	ROL	PGB	stopzetten	D-02
+11H40	ROL	ZIN	stopzetten	D-01
+11H40	ROL
+11H98	ORO	PGB	stopzetten-niet-via-formulier	Vraag bij klant
+11H98	ORO	ZIN	stopzetten-niet-via-formulier	Vraag bij klant
+11H98	ORO
+11H99	ORO	PGB	stopzetten-niet-via-formulier	Vraag bij klant
+11H99	ORO	ZIN	stopzetten-niet-via-formulier	Vraag bij klant
+11H99	ORO
+12H01	SCO	PGB	stopzetten	D-02
+12H01	SCO	ZIN	stopzetten	D-01
+12H01	SCO		stopzetten	Vraag bij klant
+12H02	SCO	PGB	stopzetten	D-02
+12H02	SCO	ZIN	stopzetten	D-01
+12H02	SCO		stopzetten	Vraag bij klant
+12H13	FIE	PGB	stopzetten	D-02
+12H13	FIE	ZIN	stopzetten	D-01
+12H13	FIE
+12H21	OVE	PGB	stopzetten	D-02
+12H21	OVE	ZIN	stopzetten	D-01
+12H21	OVE
+12H22	OVE	PGB	stopzetten	D-02
+12H22	OVE	ZIN	stopzetten	D-01
+12H22	OVE
+12H24	FIE	PGB	stopzetten	D-02
+12H24	FIE	ZIN	stopzetten	D-01
+12H24	FIE
+12H25	FIE	PGB	stopzetten	D-02
+12H25	FIE	ZIN	stopzetten	D-01
+12H25	FIE
+12H26	FIE	PGB	stopzetten	D-02
+12H26	FIE	ZIN	stopzetten	D-01
+12H26	FIE
+12H27	OVE	PGB	stopzetten	D-02
+12H27	OVE	ZIN	stopzetten	D-01
+12H27	OVE
+12H46	FIE	PGB	stopzetten	D-02
+12H46	FIE	ZIN	stopzetten	D-01
+12H46	FIE
+12H47	FIE	PGB	stopzetten	D-02
+12H47	FIE	ZIN	stopzetten	D-01
+12H47	FIE
+12H50	OVE	PGB	stopzetten	D-02
+12H50	OVE	ZIN	stopzetten	D-01
+12H50	OVE
+12H98	OVE	PGB	stopzetten	D-02
+12H98	OVE	ZIN	stopzetten	D-01
+12H98	OVE
+12H99	OVE	PGB	stopzetten	D-02
+12H99	OVE	ZIN	stopzetten	D-01
+12H99	OVE
+13H00	RWT	PGB	stopzetten	D-02
+13H00	RWT	ZIN	stopzetten	D-01
+13H00	RWT
+13H01	RWT	PGB	stopzetten	D-02
+13H01	RWT	ZIN	stopzetten	D-01
+13H01	RWT
+13H02	RWT	PGB	stopzetten	D-02
+13H02	RWT	ZIN	stopzetten	D-01
+13H02	RWT
+13H03	RWT	PGB	stopzetten	D-02
+13H03	RWT	ZIN	stopzetten	D-01
+13H03	RWT
+13H07	RWT	PGB	stopzetten	D-02
+13H07	RWT	ZIN	stopzetten	D-01
+13H07	RWT		stopzetten	Vraag bij klant
+13H12	RWD	PGB	stopzetten	D-02
+13H12	RWD	ZIN	stopzetten	D-01
+13H12	RWD
+13H13	RWD	PGB	stopzetten	D-02
+13H13	RWD	ZIN	stopzetten	D-01
+13H13	RWD
+13H14	RWD	PGB	stopzetten	D-02
+13H14	RWD	ZIN	stopzetten	D-01
+13H14	RWD
+13H17	RWD	PGB	stopzetten	D-02
+13H17	RWD	ZIN	stopzetten	D-01
+13H17	RWD
+13H98	RWD	PGB	stopzetten	D-02
+13H98	RWD	ZIN	stopzetten	D-01
+13H98	RWD
+13H99	RWD	PGB	stopzetten	D-02
+13H99	RWD	ZIN	stopzetten	D-01
+13H99	RWD
+168BG	MAO		stopzetten-niet-via-formulier	B-WMO
+168BG	MAO	PGB	stopzetten	C-02
+168BG	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+168GA	MAO		stopzetten-niet-via-formulier	B-WMO
+168GA	MAO	PGB	stopzetten	C-02
+168GA	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+168GG	MAO		stopzetten-niet-via-formulier	B-WMO
+168GG	MAO	PGB	stopzetten	C-02
+168GG	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+168GO	MAO		stopzetten-niet-via-formulier	B-WMO
+168GO	MAO	PGB	stopzetten	C-02
+168GO	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+168IB	MAO		stopzetten-niet-via-formulier	B-WMO
+168IB	MAO	PGB	stopzetten	C-02
+168IB	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+168TO	MAO		stopzetten-niet-via-formulier	B-WMO
+168TO	MAO	PGB	stopzetten	C-02
+168TO	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+168WA	MAO		stopzetten-niet-via-formulier	B-WMO
+168WA	MAO	PGB	stopzetten	C-02
+168WA	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+168WB	MAO		stopzetten-niet-via-formulier	B-WMO
+168WB	MAO	PGB	stopzetten	C-02
+168WB	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+168WC	MAO		stopzetten-niet-via-formulier	B-WMO
+168WC	MAO	PGB	stopzetten	C-02
+168WC	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+LLVEV	LLV		stopzetten	A-LLV
+LLVEV	LLV		stopzetten-tijdelijk	A-LLV
+LLVEV	LLV	PGB	stopzetten	A-LLV
+LLVEV	LLV	PGB	stopzetten-tijdelijk	A-LLV
+LLVEV	LLV	ZIN	stopzetten	A-LLV
+LLVEV	LLV	ZIN	stopzetten-tijdelijk	A-LLV
+LLVFV	LLV		stopzetten	A-LLV
+LLVFV	LLV		stopzetten-tijdelijk	A-LLV
+LLVFV	LLV	PGB	stopzetten	A-LLV
+LLVFV	LLV	PGB	stopzetten-tijdelijk	A-LLV
+LLVFV	LLV	ZIN	stopzetten	A-LLV
+LLVFV	LLV	ZIN	stopzetten-tijdelijk	A-LLV
+LLVOVA	LLV		stopzetten	A-LLV
+LLVOVA	LLV		stopzetten-tijdelijk	A-LLV
+LLVOVA	LLV	PGB	stopzetten	A-LLV
+LLVOVA	LLV	PGB	stopzetten-tijdelijk	A-LLV
+LLVOVA	LLV	ZIN	stopzetten	A-LLV
+LLVOVA	LLV	ZIN	stopzetten-tijdelijk	A-LLV
+LLVOVV	LLV		stopzetten	A-LLV
+LLVOVV	LLV		stopzetten-tijdelijk	A-LLV
+LLVOVV	LLV	PGB	stopzetten	A-LLV
+LLVOVV	LLV	PGB	stopzetten-tijdelijk	A-LLV
+LLVOVV	LLV	ZIN	stopzetten	A-LLV
+LLVOVV	LLV	ZIN	stopzetten-tijdelijk	A-LLV
+13W10	WRA1	PGB	stopzetten	D-04
+13W10	WRA1	ZIN	stopzetten	D-05
+13W10	WRA1		stopzetten	D-05
+13W11	WRA1	PGB	stopzetten	D-04
+13W11	WRA1	ZIN	stopzetten	D-05
+13W11	WRA1		stopzetten	D-05
+13W12	WRA1	PGB	stopzetten	D-04
+13W12	WRA1	ZIN	stopzetten	D-05
+13W12	WRA1		stopzetten	D-05
+13W14	WRA1	PGB	stopzetten	D-04
+13W14	WRA1	ZIN	stopzetten	D-05
+13W14	WRA1		stopzetten	D-05
+13W16	WRA1	PGB	stopzetten	D-04
+13W16	WRA1	ZIN	stopzetten	D-05
+13W16	WRA1		stopzetten	D-05
+13W18	WRA2	PGB	stopzetten	D-04
+13W18	WRA2	ZIN	stopzetten	D-03
+13W18	WRA2
+13W19	WRA2	PGB	stopzetten	D-04
+13W19	WRA2	ZIN	stopzetten	D-03
+13W19	WRA2
+13W20	WRA2	PGB	stopzetten	D-04
+13W20	WRA2	ZIN	stopzetten	D-03
+13W20	WRA2
+13W21	WRA2	PGB	stopzetten	D-04
+13W21	WRA2	ZIN	stopzetten	D-03
+13W21	WRA2
+13W22	WRA2	PGB	stopzetten	D-04
+13W22	WRA2	ZIN	stopzetten	D-03
+13W22	WRA2
+13W25	WRA2	PGB	stopzetten	D-04
+13W25	WRA2	ZIN	stopzetten	D-03
+13W25	WRA2
+#N/B	WRA2	PGB	stopzetten	D-04
+#N/B	WRA2	ZIN	stopzetten	D-03
+#N/B	WRA2
+13W29	WRA2	PGB	stopzetten	D-04
+13W29	WRA2	ZIN	stopzetten	D-03
+13W29	WRA2
+13W30	WRA2	PGB	stopzetten	D-04
+13W30	WRA2	ZIN	stopzetten	D-03
+13W30	WRA2
+13W31	WRA2	PGB	stopzetten	D-04
+13W31	WRA2	ZIN	stopzetten	D-03
+13W31	WRA2
+13W40	WRA4	PGB	stopzetten	D-08
+13W40	WRA4	ZIN	stopzetten	D-08
+13W40	WRA4		stopzetten	D-08
+13W41	WRA4	PGB	stopzetten	D-08
+13W41	WRA4	ZIN	stopzetten	D-08
+13W41	WRA4		stopzetten	D-08
+13W42	WRA4	PGB	stopzetten	D-08
+13W42	WRA4	ZIN	stopzetten	D-08
+13W42	WRA4		stopzetten	D-08
+13W43	WRA4	PGB	stopzetten	D-08
+13W43	WRA4	ZIN	stopzetten	D-08
+13W43	WRA4		stopzetten	D-08
+13W47	WRA2	PGB	stopzetten	D-04
+13W47	WRA2	ZIN	stopzetten	D-03
+13W47	WRA2
+#N/B	WRA2	PGB	stopzetten	D-04
+#N/B	WRA2	ZIN	stopzetten	D-03
+#N/B	WRA2
+#N/B	WRA3	PGB	stopzetten	D-04
+#N/B	WRA3	ZIN	stopzetten	D-03
+#N/B	WRA3
+13W56	WRA5	PGB	stopzetten	D-04
+13W56	WRA5	ZIN	stopzetten	D-03
+13W56	WRA5
+13W70	WRA3	PGB	stopzetten	D-04
+13W70	WRA3	ZIN	stopzetten	D-03
+13W70	WRA3
+13W75	WRA3	PGB	stopzetten	D-04
+13W75	WRA3	ZIN	stopzetten	D-03
+13W75	WRA3
+13W76	WRA3	PGB	stopzetten	D-04
+13W76	WRA3	ZIN	stopzetten	D-03
+13W76	WRA3
+13W77	WRA3	PGB	stopzetten	D-04
+13W77	WRA3	ZIN	stopzetten	D-03
+13W77	WRA3
+13W78	WRA3	PGB	stopzetten	D-04
+13W78	WRA3	ZIN	stopzetten	D-03
+13W78	WRA3
+13W79	WRA3	PGB	stopzetten	D-04
+13W79	WRA3	ZIN	stopzetten	D-03
+13W79	WRA3
+13W80	WRA3	PGB	stopzetten	D-04
+13W80	WRA3	ZIN	stopzetten	D-03
+13W80	WRA3
+13W81	WRA3	PGB	stopzetten	D-04
+13W81	WRA3	ZIN	stopzetten	D-03
+13W81	WRA3
+13W84	WRA3	PGB	stopzetten	D-04
+13W84	WRA3	ZIN	stopzetten	D-03
+13W84	WRA3
+13W90	WRA5	PGB	stopzetten	D-04
+13W90	WRA5	ZIN	stopzetten	D-03
+13W90	WRA5
+#N/B	WRA5	PGB	stopzetten	D-04
+#N/B	WRA5	ZIN	stopzetten	D-03
+#N/B	WRA5
+13W92	WRA5	PGB	stopzetten	D-04
+13W92	WRA5	ZIN	stopzetten	D-03
+13W92	WRA5
+13W93	WRA5	PGB	stopzetten	D-04
+13W93	WRA5	ZIN	stopzetten	D-03
+13W93	WRA5
+13W96	WRA5	PGB	stopzetten	D-04
+13W96	WRA5	ZIN	stopzetten	D-03
+13W96	WRA5
+WRA	WRA	PGB	stopzetten	D-04
+WRA	WRA	ZIN	stopzetten	D-03
+WRA	WRA
+#N/B	WRA	PGB	stopzetten	D-04
+#N/B	WRA	ZIN	stopzetten	D-03
+#N/B	WRA

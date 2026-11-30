@@ -6,7 +6,7 @@ import {
 } from './generate-voorzieningen-acties-config.ts';
 
 const header =
-  'Identificatie\tVoorzieningsoortcode\tleveringsVorm\tgewenst\tmaCategorie';
+  'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie';
 
 describe('generate voorzieningen config', () => {
   test('maps columns, preserves identifiers and duplicates, and parses quoted cells', () => {
@@ -27,7 +27,7 @@ describe('generate voorzieningen config', () => {
   test('matches columns by name and allows empty actions and delivery forms', () => {
     expect(
       parseVoorzieningenCsv(
-        'gewenst\tmaCategorie\tleveringsVorm\tVoorzieningsoortcode\tIdentificatie\tUnused\n\tD-06\t\tFIN\t123\tignored'
+        'maActies\tmaCategorie\tLeveringsvorm\tVoorzieningsoortcode\tIdentificatie\tUnused\n\tD-06\t\tFIN\t123\tignored'
       )
     ).toEqual([
       {
@@ -50,7 +50,10 @@ describe('generate voorzieningen config', () => {
 
   test.each([
     ['missing column', 'Identificatie\n123'],
-    ['duplicate column', `${header}\tgewenst\n123\tAO1\tPGB\tstopzetten\tC-02\t`],
+    [
+      'duplicate column',
+      `${header}\tmaActies\n123\tAO1\tPGB\tstopzetten\tC-02\t`,
+    ],
     ['empty input', ''],
     ['header only', header],
   ])('rejects %s', (_description, csv) => {
