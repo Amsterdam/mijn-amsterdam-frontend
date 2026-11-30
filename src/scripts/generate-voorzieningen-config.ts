@@ -29,7 +29,7 @@ export function parseVoorzieningenCsv(csv: string): Voorziening[] {
   const workbook = XLSX.read(csv.replace(/^\uFEFF/, ''), {
     type: 'string',
     raw: true,
-    FS: ',',
+    FS: '\t',
   });
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
   const [header, ...rows] = XLSX.utils.sheet_to_json<string[]>(sheet, {
