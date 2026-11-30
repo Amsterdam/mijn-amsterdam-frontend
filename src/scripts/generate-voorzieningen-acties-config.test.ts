@@ -3,7 +3,7 @@ import ts from 'typescript';
 import {
   parseVoorzieningenCsv,
   renderVoorzieningenConfig,
-} from './generate-voorzieningen-config.ts';
+} from './generate-voorzieningen-acties-config.ts';
 
 const header =
   'Identificatie\tVoorzieningsoortcode\tleveringsVorm\tgewenst\tmaCategorie';
