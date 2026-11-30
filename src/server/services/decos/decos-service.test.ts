@@ -10,6 +10,7 @@ import {
   decosCaseToZaakTransformers,
   decosZaakTransformers,
 } from '../vergunningen/decos-zaken.ts';
+import { decosCaseToZaakTransformers as parkerenDecosCaseToZaakTransformers } from '../parkeren/decos-zaken.ts';
 import {
   fetchDecosDocumentList,
   fetchDecosLinkedField,
@@ -30,6 +31,16 @@ import type {
 } from './decos-types.ts';
 
 describe('decos-service (non-mutation regressions)', () => {
+  test('selects address fields for GPP permits', () => {
+    const selectFields = forTesting.getSelectFields([
+      parkerenDecosCaseToZaakTransformers.GPP,
+    ]);
+
+    expect(selectFields.split(',')).toEqual(
+      expect.arrayContaining(['mailaddress', 'zipcode', 'city'])
+    );
+  });
+
   test('transformIsPdfDocumentResponse should not mutate content array', () => {
     const responseDataSource = {
       content: [

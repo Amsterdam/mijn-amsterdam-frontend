@@ -6,7 +6,6 @@ import {
   dateStart,
   destination,
   kentekens,
-  location,
   SELECT_FIELDS_TRANSFORM_BASE,
   timeEnd,
   timeStart,
@@ -48,10 +47,12 @@ const GPP: DecosZaakTransformer<GPP> = {
       name: 'kentekenNieuw',
       transform: transformKenteken,
     },
-    text8: location,
   },
-  async afterTransform(vergunning) {
+  additionalSelectFields: ['mailaddress', 'zipcode', 'city'],
+  async afterTransform(vergunning, source) {
     vergunning.title = getCustomTitleForDecosZaakWithLicensePlates(vergunning);
+    vergunning.location =
+      `${source.fields.mailaddress || ''}, ${source.fields.zipcode || ''} ${source.fields.city || ''}`.trim();
     return vergunning;
   },
 };
