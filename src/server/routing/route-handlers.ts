@@ -79,7 +79,7 @@ export function apiKeyVerificationHandler(
   }
 
   if (!apiKey || !externalKeys.includes(apiKey)) {
-    return sendUnauthorized(res, 'Api key ongeldig');
+    return sendUnauthorized(res, 'Api key is invalid');
   }
 
   return next();
@@ -98,7 +98,7 @@ export function enableUToMamsApiKeyVerificationHandler(
   }
 
   if (typeof apiKey !== 'string' || apiKey !== expectedApiKey) {
-    return sendUnauthorized(res, 'Api key ongeldig');
+    return sendUnauthorized(res, 'Api key is invalid');
   }
 
   return next();
