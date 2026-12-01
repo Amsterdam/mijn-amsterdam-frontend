@@ -26,7 +26,6 @@ export const MA_CATEGORIE_VALUES = [
   'D-06',
   'D-08',
   'E-01',
-  'Vraag bij klant',
 ] as const;
 
 export type maActie = (typeof MA_ACTIE_VALUES)[number];
