@@ -12,7 +12,7 @@ parser.add_argument("latest_release_tag")
 parser.add_argument("behind_toggle_commits", nargs="*", default=[])
 
 args = parser.parse_args()
-    
+
 release_notes = sys.stdin.read()
 if not release_notes:
     raise Exception("Release notes read from the stdin are empty")
@@ -45,7 +45,7 @@ for line in release_notes.split('\n'):
     if commit_hash and any(
         commit.startswith(commit_hash) for commit in args.behind_toggle_commits
     ):
-        line += " (behind feature toggle)"
+        line += " - BEHIND TOGGLE"
 
     def identify(acc, category):
         if categories[category]["pattern"].search(line):
