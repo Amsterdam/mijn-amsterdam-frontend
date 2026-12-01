@@ -65,10 +65,10 @@ Antwoordnummer 9087<br />
   ],
 };
 
-const showLlvInBehandeling = featureToggle.service.llvInBehandeling;
+const llvInBehandelingIsEnabled = featureToggle.service.llvInBehandeling;
 
 const transformers: ZorgnedStatusLineItemTransformerConfig[] = [
-  ...(showLlvInBehandeling ? [ONTVANGEN, MELDING_IN_BEHANDELING] : []),
+  ...(llvInBehandelingIsEnabled ? [ONTVANGEN, MELDING_IN_BEHANDELING] : []),
   getTransformerConfigBesluit(isDecisionStatusActive, false),
   EINDE_RECHT,
 ];
