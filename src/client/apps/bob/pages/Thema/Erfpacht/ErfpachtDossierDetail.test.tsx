@@ -93,9 +93,10 @@ describe('<Erfpacht/DossierDetail />', () => {
         })
       ).toBeInTheDocument();
       expect(
-        screen
-          .getByText((_, element) => element?.textContent ===
-            'Dit en dat plein 22  H 1234HK Amsterdam')
+        screen.getByText(
+          (_, element) =>
+            element?.textContent === 'Dit en dat plein 22  H 1234HK Amsterdam'
+        )
       ).toBeInTheDocument();
       expect(screen.getByText('12132/345345/456757/ff')).toBeInTheDocument();
       expect(screen.getByText('H.J de Gruyter')).toBeInTheDocument();
