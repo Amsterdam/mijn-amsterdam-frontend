@@ -14,11 +14,12 @@ import {
   hasDecision,
   IN_BEHANDELING,
   isDecisionStatusActive,
+  isMeerInformatieOntvangenVisible,
+  isMeerInformatieVerzoekAfterDecision,
   MEER_INFORMATIE,
   MEER_INFORMATIE_ONTVANGEN,
 } from '../wmo/status-line-items/wmo-generic.ts';
 import {
-  ACTIE_IN_BEHANDELING,
   ACTIE_VERZOEK_MEER_INFORMATIE,
   STATUS_ONTVANGEN,
 } from '../wmo/wmo-config.ts';
@@ -42,11 +43,15 @@ const MELDING_IN_BEHANDELING = {
   substeps: [
     {
       ...MEER_INFORMATIE,
+      isVisible: (aanvraag: ZorgnedAanvraagTransformed) =>
+        hasAction(aanvraag, ACTIE_VERZOEK_MEER_INFORMATIE) &&
+        !isMeerInformatieVerzoekAfterDecision(aanvraag),
       datePublished: (aanvraag: ZorgnedAanvraagTransformed) =>
         getActionDate(aanvraag, ACTIE_VERZOEK_MEER_INFORMATIE) ?? '',
       isActive: (aanvraag: ZorgnedAanvraagTransformed) =>
         hasAction(aanvraag, ACTIE_VERZOEK_MEER_INFORMATIE) &&
-        !hasAction(aanvraag, ACTIE_IN_BEHANDELING),
+        !hasDecision(aanvraag) &&
+        !isMeerInformatieOntvangenVisible(aanvraag),
       description: `
 <p>Wij kunnen uw melding nog niet beoordelen. Het kan zijn dat u nog informatie moet aanleveren. Dat kan door het op te sturen naar ons gratis antwoordnummer:</p>
 <p>Gemeente Amsterdam<br />

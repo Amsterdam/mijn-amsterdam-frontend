@@ -113,7 +113,7 @@ export function hasAction(
   );
 }
 
-function isMeerInformatieVerzoekAfterDecision(
+export function isMeerInformatieVerzoekAfterDecision(
   aanvraag: ZorgnedAanvraagTransformed
 ) {
   const dateVerzoek = getActionDate(aanvraag, ACTIE_VERZOEK_MEER_INFORMATIE);
@@ -213,9 +213,7 @@ export const AANVRAAG: ZorgnedStatusLineItemTransformerConfig = {
 
 export const MEER_INFORMATIE: ZorgnedStatusLineItemTransformerConfig = {
   status: STATUS_MEER_INFORMATIE_NODIG,
-  isVisible: (aanvraag) =>
-    hasMeerInformatieNodig(aanvraag) &&
-    !isMeerInformatieVerzoekAfterDecision(aanvraag),
+  isVisible: (aanvraag) => hasMeerInformatieNodig(aanvraag),
   datePublished: (aanvraag) =>
     getDocumentMeerInformatieDate(aanvraag.documenten) ?? '',
   isChecked: () => true,

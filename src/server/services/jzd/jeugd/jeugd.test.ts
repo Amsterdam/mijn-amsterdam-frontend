@@ -426,7 +426,7 @@ describe('fetchLeerlingenvervoer', () => {
         {
           status: 'Meer informatie nodig',
           datePublished: '2026-10-08',
-          isActive: false,
+          isActive: true,
           isChecked: true,
         },
       ],
@@ -698,6 +698,7 @@ test('Shows "information received" when there is a decision but no more informat
     'Meer informatie nodig',
     'Meer informatie ontvangen',
   ]);
+  expect(behandeling?.substeps?.[0].isActive).toBe(false);
 });
 
 test('Does not show "information received" when the request is after the received date and there is no decision yet', async () => {
