@@ -294,7 +294,7 @@ describe('wmo-generic', () => {
       expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(true);
     });
 
-    it('hides both information steps when the request action is later than the decision', () => {
+    it('keeps the request document visible when its action is later than the decision', () => {
       const aanvraag = getAanvraagTransformed({
         documenten: [DOC_BESLUIT, DOC_MEER_INFORMATIE],
         procesAanvraagActieOmschrijvingen: [
@@ -313,7 +313,7 @@ describe('wmo-generic', () => {
         ],
       });
 
-      expect(isStepVisible(MEER_INFORMATIE, aanvraag)).toBe(false);
+      expect(isStepVisible(MEER_INFORMATIE, aanvraag)).toBe(true);
       expect(isStepVisible(MEER_INFORMATIE_ONTVANGEN, aanvraag)).toBe(false);
       expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(false);
     });
