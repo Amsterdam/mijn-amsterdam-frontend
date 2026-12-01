@@ -36,7 +36,9 @@ describe('<Profile />', () => {
 
   test.each([
     ['A', '01 januari 2030', 'A - geldig tot 01 januari 2030'],
-    [null, null, null],
+    [null, null, 'Onbekend'],
+    [undefined, '01 januari 2030', 'Onbekend'],
+    ['', null, 'Onbekend'],
     ['A', null, 'A'],
   ])(
     'displays energy class %s with validity date %s',
@@ -63,12 +65,9 @@ describe('<Profile />', () => {
         />
       );
 
-      if (expectedValue) {
-        expect(screen.getByText('Energielabel')).toBeInTheDocument();
-        expect(screen.getByText(expectedValue)).toBeInTheDocument();
-      } else {
-        expect(screen.queryByText('Energielabel')).not.toBeInTheDocument();
-      }
+      expect(
+        screen.getByText('Energielabel').nextElementSibling?.textContent
+      ).toBe(expectedValue);
     }
   );
 

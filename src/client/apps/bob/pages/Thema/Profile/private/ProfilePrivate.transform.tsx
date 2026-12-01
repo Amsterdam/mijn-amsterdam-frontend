@@ -177,7 +177,7 @@ const adres: ProfileLabels<
       const geldigTotDatum = adres?.energieLabel?.geldigTotDatum;
 
       if (!energieKlasse) {
-        return null;
+        return 'Onbekend';
       }
       return geldigTotDatum
         ? `${energieKlasse} - geldig tot ${geldigTotDatum}`
