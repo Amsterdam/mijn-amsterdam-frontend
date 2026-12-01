@@ -128,20 +128,18 @@ export function isMeerInformatieOntvangenVisible(
     ACTIES.VERZOEK_MEER_INFORMATIE
   );
   const hasInBehandeling = hasAction(aanvraag, ACTIES.IN_BEHANDELING);
+  const aanvraagHasDecision = hasDecision(aanvraag);
 
   if (
     !hasMeerInformatieVerzoek ||
-    isMeerInformatieVerzoekAfterDecision(aanvraag)
+    isMeerInformatieVerzoekAfterDecision(aanvraag) ||
+    (!hasInBehandeling && !aanvraagHasDecision)
   ) {
     return false;
   }
 
-  if (hasDecision(aanvraag)) {
+  if (aanvraagHasDecision) {
     return true;
-  }
-
-  if (!hasInBehandeling) {
-    return false;
   }
 
   const dateInBehandeling = getActionDate(aanvraag, ACTIES.IN_BEHANDELING);
