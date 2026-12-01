@@ -18,12 +18,7 @@ import {
   DOCUMENT_TITLE_MEER_INFORMATIE_STARTS_WITH,
   DOCUMENT_UPLOAD_LINK_MEER_INFORMATIE,
   MINIMUM_REQUEST_DATE_FOR_DOCUMENTS,
-  STATUS_AANVRAAG_ONTVANGEN,
-  STATUS_BESLUIT_GENOMEN,
-  STATUS_EINDE_RECHT,
-  STATUS_IN_BEHANDELING,
-  STATUS_MEER_INFORMATIE_NODIG,
-  STATUS_MEER_INFORMATIE_ONTVANGEN,
+  STATUSES,
 } from '../wmo-config.ts';
 
 export const FAKE_DECISION_DOCUMENT_ID = 'besluit-document-mist';
@@ -206,7 +201,7 @@ export function decisionParagraph(aanvraag: ZorgnedAanvraagTransformed) {
 }
 
 export const AANVRAAG: ZorgnedStatusLineItemTransformerConfig = {
-  status: STATUS_AANVRAAG_ONTVANGEN,
+  status: STATUSES.AANVRAAG_ONTVANGEN,
   datePublished: '',
   isChecked: () => true,
   isActive: () => false,
@@ -216,7 +211,7 @@ export const AANVRAAG: ZorgnedStatusLineItemTransformerConfig = {
 };
 
 export const MEER_INFORMATIE: ZorgnedStatusLineItemTransformerConfig = {
-  status: STATUS_MEER_INFORMATIE_NODIG,
+  status: STATUSES.MEER_INFORMATIE_NODIG,
   isVisible: (aanvraag) => hasMeerInformatieNodig(aanvraag),
   datePublished: (aanvraag) =>
     getDocumentMeerInformatieDate(aanvraag.documenten) ?? '',
@@ -236,7 +231,7 @@ export const MEER_INFORMATIE: ZorgnedStatusLineItemTransformerConfig = {
 // Currently only used for "Onderwijs en Jeugd (LLV)", later this can be used for "Zorg en Ondersteuning"
 export const MEER_INFORMATIE_ONTVANGEN: ZorgnedStatusLineItemTransformerConfig =
   {
-    status: STATUS_MEER_INFORMATIE_ONTVANGEN,
+    status: STATUSES.MEER_INFORMATIE_ONTVANGEN,
     isVisible: (aanvraag) => isMeerInformatieOntvangenVisible(aanvraag),
     datePublished: (aanvraag) =>
       getActionDate(aanvraag, ACTIES.IN_BEHANDELING) ?? '',
@@ -249,7 +244,7 @@ export const MEER_INFORMATIE_ONTVANGEN: ZorgnedStatusLineItemTransformerConfig =
   };
 
 export const IN_BEHANDELING: ZorgnedStatusLineItemTransformerConfig = {
-  status: STATUS_IN_BEHANDELING,
+  status: STATUSES.IN_BEHANDELING,
   datePublished: (aanvraag) => aanvraag.datumBesluit || '', // NOTE: Zorgneds datumAfgifte is used by OJZD to set status to  "In behandeling"
   isChecked: (aanvraag) => !!aanvraag.datumBesluit,
   isActive: (aanvraag) =>
@@ -266,7 +261,7 @@ export function getTransformerConfigBesluit(
   useAsProduct: boolean
 ): ZorgnedStatusLineItemTransformerConfig {
   return {
-    status: STATUS_BESLUIT_GENOMEN,
+    status: STATUSES.BESLUIT_GENOMEN,
     datePublished: (aanvraag) => getDecisionDate(aanvraag) ?? '',
     isChecked: (aanvraag) => hasDecision(aanvraag),
     isActive,
@@ -294,7 +289,7 @@ export function getTransformerConfigBesluit(
 }
 
 export const EINDE_RECHT: ZorgnedStatusLineItemTransformerConfig = {
-  status: STATUS_EINDE_RECHT,
+  status: STATUSES.EINDE_RECHT,
   datePublished: (aanvraag) =>
     (aanvraag.isActueel ? '' : aanvraag.datumEindeGeldigheid) || '',
   isVisible: (aanvraag) => {

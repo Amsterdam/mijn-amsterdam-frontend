@@ -8,14 +8,7 @@ import type {
   ProductSoortCode,
 } from '../../zorgned/zorgned-types.ts';
 import type { VoorzieningActiePropsFrontend } from '../jzd-types.ts';
-import type {
-  STATUS_BESLUIT_GENOMEN,
-  STATUS_EINDE_RECHT,
-  STATUS_IN_BEHANDELING,
-  STATUS_MEER_INFORMATIE_NODIG,
-  STATUS_MEER_INFORMATIE_ONTVANGEN,
-  STATUS_ONTVANGEN,
-} from './wmo-config.ts';
+import type { STATUSES } from './wmo-config.ts';
 
 export type WMOVoorzieningFrontend = ZaakAanvraagDetail &
   VoorzieningActiePropsFrontend & {
@@ -33,9 +26,9 @@ export type WMOVoorzieningFrontend = ZaakAanvraagDetail &
   };
 
 export type DisplayStatus =
-  | typeof STATUS_ONTVANGEN
-  | typeof STATUS_IN_BEHANDELING
-  | typeof STATUS_MEER_INFORMATIE_NODIG
-  | typeof STATUS_MEER_INFORMATIE_ONTVANGEN
-  | typeof STATUS_BESLUIT_GENOMEN
-  | typeof STATUS_EINDE_RECHT;
+  | typeof STATUSES.ONTVANGEN
+  | typeof STATUSES.IN_BEHANDELING
+  | typeof STATUSES.MEER_INFORMATIE_NODIG
+  | typeof STATUSES.MEER_INFORMATIE_ONTVANGEN
+  | typeof STATUSES.BESLUIT_GENOMEN
+  | typeof STATUSES.EINDE_RECHT;

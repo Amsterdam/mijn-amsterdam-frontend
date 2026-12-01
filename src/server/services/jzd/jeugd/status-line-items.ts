@@ -19,11 +19,11 @@ import {
   MEER_INFORMATIE,
   MEER_INFORMATIE_ONTVANGEN,
 } from '../wmo/status-line-items/wmo-generic.ts';
-import { ACTIES, STATUS_ONTVANGEN } from '../wmo/wmo-config.ts';
+import { ACTIES, STATUSES } from '../wmo/wmo-config.ts';
 
 const ONTVANGEN = {
   ...AANVRAAG,
-  status: STATUS_ONTVANGEN,
+  status: STATUSES.ONTVANGEN,
   datePublished: (aanvraag: ZorgnedAanvraagTransformed) =>
     aanvraag.datumAanvraag,
   hideDatePublished: true,

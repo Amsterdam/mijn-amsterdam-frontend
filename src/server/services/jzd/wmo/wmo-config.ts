@@ -11,19 +11,20 @@ export const ACTIES = {
 
 export const REDEN_AFSLUITEN_VERVALLEN = 'Vervallen' as const;
 
-export const STATUS_AANVRAAG_ONTVANGEN = 'Aanvraag ontvangen' as const;
-export const STATUS_ONTVANGEN = 'Ontvangen' as const;
-export const STATUS_MEER_INFORMATIE_NODIG = 'Meer informatie nodig' as const;
-export const STATUS_MEER_INFORMATIE_ONTVANGEN =
-  'Meer informatie ontvangen' as const;
-export const STATUS_IN_BEHANDELING = 'In behandeling' as const;
-export const STATUS_BESLUIT_GENOMEN = 'Besluit genomen' as const;
-export const STATUS_EINDE_RECHT = 'Einde recht' as const;
+export const STATUSES = {
+  AANVRAAG_ONTVANGEN: 'Aanvraag ontvangen',
+  ONTVANGEN: 'Ontvangen',
+  MEER_INFORMATIE_NODIG: 'Meer informatie nodig',
+  MEER_INFORMATIE_ONTVANGEN: 'Meer informatie ontvangen',
+  IN_BEHANDELING: 'In behandeling',
+  BESLUIT_GENOMEN: 'Besluit genomen',
+  EINDE_RECHT: 'Einde recht',
+} as const;
 
 // We display "Meer informatie ontvangen" as "In behandeling" on the theme page.
 export function toDisplayStatus(status: DisplayStatus) {
-  return status === STATUS_MEER_INFORMATIE_ONTVANGEN
-    ? STATUS_IN_BEHANDELING
+  return status === STATUSES.MEER_INFORMATIE_ONTVANGEN
+    ? STATUSES.IN_BEHANDELING
     : status;
 }
 

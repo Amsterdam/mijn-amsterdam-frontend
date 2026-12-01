@@ -4,7 +4,7 @@ import type {
   ZorgnedAanvraagTransformed,
   ZorgnedStatusLineItemTransformerConfig,
 } from '../../../zorgned/zorgned-types.ts';
-import { ACTIES, STATUS_BESLUIT_GENOMEN } from '../wmo-config.ts';
+import { ACTIES, STATUSES } from '../wmo-config.ts';
 import {
   EINDE_RECHT,
   EINDE_RECHT_PGB,
@@ -445,7 +445,7 @@ describe('wmo-generic', () => {
     const transformer = getTransformerConfigBesluit(() => true, true);
 
     it('has status Besluit genomen', () => {
-      expect(transformer.status).toBe(STATUS_BESLUIT_GENOMEN);
+      expect(transformer.status).toBe(STATUSES.BESLUIT_GENOMEN);
     });
 
     it('returns decision date as datePublished', () => {
