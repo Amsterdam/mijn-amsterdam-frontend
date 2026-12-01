@@ -52,6 +52,7 @@ export type VoorzieningActiePropsFrontend = {
   maActieUrls: Record<string, string>;
   maActies: maActie[];
   leverancier: string | null;
+  maCategorie: string[];
 };
 
 export type WithMaApiPropsAssignments<T> = {

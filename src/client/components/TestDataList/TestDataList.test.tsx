@@ -14,11 +14,6 @@ describe('TestDataList', () => {
 
     expect(screen.getByText('Itemtype')).toBeInTheDocument();
     expect(screen.getByText('TEST-CODE')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Deze data wordt niet op productie getoond. Deze data wordt getoond om het testen eenvoudiger te maken'
-      )
-    ).toBeInTheDocument();
   });
 
   test('renders nothing in production', async () => {

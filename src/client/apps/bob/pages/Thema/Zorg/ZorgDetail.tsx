@@ -51,6 +51,10 @@ function WMODetailContent({ voorziening }: WMODetailContentProps) {
               label: 'Productidentificatie',
               content: voorziening.productIndentificatie,
             },
+            {
+              label: 'maCategorie',
+              content: voorziening.maCategorie?.join(', '),
+            },
           ]}
         />
         <Datalist rows={rows} />

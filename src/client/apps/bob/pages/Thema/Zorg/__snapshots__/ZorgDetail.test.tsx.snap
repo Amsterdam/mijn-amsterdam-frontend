@@ -87,23 +87,43 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
         <div
           class="ams-grid__cell ams-grid__cell--span-4 ams-grid__cell--span-8-medium ams-grid__cell--span-12-wide ams-grid__cell--start-1 ams-grid__cell--start-1-medium ams-grid__cell--start-1-wide"
         >
-          <p
-            class="ams-paragraph ams-mb-m"
+          <div
+            class="_TestDataList_0bc803"
           >
-            Deze gegevens worden niet op productie getoond. Deze gegevens worden getoond om het testen eenvoudiger te maken.
-          </p>
-          <dl
-            class="_Datalist_240c86"
-          >
-            <dt
-              class="_Datalist__title_240c86"
+            <p
+              class="ams-paragraph ams-mb-m"
             >
-              Itemtypecode
-            </dt>
-            <dd
-              class="_Datalist__description_240c86"
-            />
-          </dl>
+              Deze gegevens worden niet op productie getoond. Deze gegevens worden getoond om het testen eenvoudiger te maken.
+            </p>
+            <dl
+              class="_Datalist_240c86"
+            >
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                Voorzieningsoortcode
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                Productidentificatie
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                maCategorie
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+            </dl>
+          </div>
           <dl
             class="_Datalist_240c86"
           >
@@ -158,7 +178,7 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                     <span
                       class="ams-visually-hidden"
                     >
-                      Klaar:
+                      Klaar: 
                     </span>
                     Besluit
                   </h3>
@@ -172,46 +192,46 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       15 januari 2022
                     </time>
                     <div>
-
-
+                      
+              
                       <p
                         class="ams-paragraph"
                       >
-
+                        
                 U heeft recht op hulp bij het huishouden (geleverd) per 15 december 2021.
-
+              
                       </p>
-
-
+                      
+              
                       <p
                         class="ams-paragraph"
                       >
-
-
+                        
+                
                     In de brief leest u ook hoe u bezwaar kunt maken, een klacht
-                    kan indienen of
+                    kan indienen of 
                         <u>
                           hoe u van aanbieder kunt wisselen.
                         </u>
-
-
-
+                        
+                  
+              
                       </p>
-
-
+                      
+            
                     </div>
                     <p
                       class="ams-paragraph"
                     >
-
-
+                      
+            
                       <strong>
-
+                        
               U krijgt dit besluit per post.
-
+            
                       </strong>
-
-
+                      
+          
                     </p>
                   </div>
                 </div>
@@ -261,7 +281,7 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                     <span
                       class="ams-visually-hidden"
                     >
-                      Bezig:
+                      Bezig: 
                     </span>
                     Levering gestart
                   </h3>
@@ -276,9 +296,9 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
+                        
             Emile Thuiszorg is gestart met het leveren van hulp bij het huishouden (geleverd).
-
+          
                       </p>
                     </div>
                   </div>
@@ -321,9 +341,9 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
+                        
             Niet van toepassing.
-
+          
                       </p>
                     </div>
                   </div>
@@ -365,9 +385,9 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
-            Uw recht op hulp bij het huishouden (geleverd) is beëindigd per
-
+                        
+            Uw recht op hulp bij het huishouden (geleverd) is beëindigd per 
+          
                       </p>
                     </div>
                   </div>
@@ -469,23 +489,43 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
         <div
           class="ams-grid__cell ams-grid__cell--span-4 ams-grid__cell--span-8-medium ams-grid__cell--span-12-wide ams-grid__cell--start-1 ams-grid__cell--start-1-medium ams-grid__cell--start-1-wide"
         >
-          <p
-            class="ams-paragraph ams-mb-m"
+          <div
+            class="_TestDataList_0bc803"
           >
-            Deze data wordt niet op productie getoond. Deze data wordt getoond om het testen eenvoudiger te maken
-          </p>
-          <dl
-            class="_Datalist_240c86"
-          >
-            <dt
-              class="_Datalist__title_240c86"
+            <p
+              class="ams-paragraph ams-mb-m"
             >
-              Itemtypecode
-            </dt>
-            <dd
-              class="_Datalist__description_240c86"
-            />
-          </dl>
+              Deze gegevens worden niet op productie getoond. Deze gegevens worden getoond om het testen eenvoudiger te maken.
+            </p>
+            <dl
+              class="_Datalist_240c86"
+            >
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                Voorzieningsoortcode
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                Productidentificatie
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                maCategorie
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+            </dl>
+          </div>
           <dl
             class="_Datalist_240c86"
           >
@@ -540,7 +580,7 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                     <span
                       class="ams-visually-hidden"
                     >
-                      Klaar:
+                      Klaar: 
                     </span>
                     Besluit
                   </h3>
@@ -554,40 +594,40 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       15 januari 2022
                     </time>
                     <div>
-
-
+                      
+              
                       <p
                         class="ams-paragraph"
                       >
-
+                        
                 U heeft recht op hulp bij het huishouden (gestopt) per 15 december 2021.
-
+              
                       </p>
-
-
+                      
+              
                       <p
                         class="ams-paragraph"
                       >
-
+                        
                 In de brief leest u ook hoe u bezwaar kunt maken of een klacht kan
               indienen.
-
+              
                       </p>
-
-
+                      
+            
                     </div>
                     <p
                       class="ams-paragraph"
                     >
-
-
+                      
+            
                       <strong>
-
+                        
               U heeft dit besluit per post ontvangen.
-
+            
                       </strong>
-
-
+                      
+          
                     </p>
                   </div>
                 </div>
@@ -619,7 +659,7 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                     <span
                       class="ams-visually-hidden"
                     >
-                      Klaar:
+                      Klaar: 
                     </span>
                     Levering gestart
                   </h3>
@@ -634,9 +674,9 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
+                        
             Emile Thuiszorg is gestart met het leveren van hulp bij het huishouden (gestopt).
-
+          
                       </p>
                     </div>
                   </div>
@@ -669,7 +709,7 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                     <span
                       class="ams-visually-hidden"
                     >
-                      Klaar:
+                      Klaar: 
                     </span>
                     Levering gestopt
                   </h3>
@@ -684,10 +724,10 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
+                        
             Emile Thuiszorg heeft aan ons doorgegeven dat u geen hulp bij het huishouden (gestopt)
             meer krijgt.
-
+          
                       </p>
                     </div>
                   </div>
@@ -738,7 +778,7 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                     <span
                       class="ams-visually-hidden"
                     >
-                      Bezig:
+                      Bezig: 
                     </span>
                     Einde recht
                   </h3>
@@ -755,9 +795,9 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
+                        
             Uw recht op hulp bij het huishouden (gestopt) is beëindigd per 22 januari 2022
-
+          
                       </p>
                     </div>
                   </div>
@@ -859,23 +899,43 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
         <div
           class="ams-grid__cell ams-grid__cell--span-4 ams-grid__cell--span-8-medium ams-grid__cell--span-12-wide ams-grid__cell--start-1 ams-grid__cell--start-1-medium ams-grid__cell--start-1-wide"
         >
-          <p
-            class="ams-paragraph ams-mb-m"
+          <div
+            class="_TestDataList_0bc803"
           >
-            Deze data wordt niet op productie getoond. Deze data wordt getoond om het testen eenvoudiger te maken
-          </p>
-          <dl
-            class="_Datalist_240c86"
-          >
-            <dt
-              class="_Datalist__title_240c86"
+            <p
+              class="ams-paragraph ams-mb-m"
             >
-              Itemtypecode
-            </dt>
-            <dd
-              class="_Datalist__description_240c86"
-            />
-          </dl>
+              Deze gegevens worden niet op productie getoond. Deze gegevens worden getoond om het testen eenvoudiger te maken.
+            </p>
+            <dl
+              class="_Datalist_240c86"
+            >
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                Voorzieningsoortcode
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                Productidentificatie
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                maCategorie
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+            </dl>
+          </div>
           <dl
             class="_Datalist_240c86"
           >
@@ -948,7 +1008,7 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                     <span
                       class="ams-visually-hidden"
                     >
-                      Bezig:
+                      Bezig: 
                     </span>
                     Besluit
                   </h3>
@@ -962,46 +1022,46 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       15 januari 2022
                     </time>
                     <div>
-
-
+                      
+              
                       <p
                         class="ams-paragraph"
                       >
-
+                        
                 U heeft recht op hulp bij het huishouden (nog niet geleverd) per 15 januari 2022.
-
+              
                       </p>
-
-
+                      
+              
                       <p
                         class="ams-paragraph"
                       >
-
-
+                        
+                
                     In de brief leest u ook hoe u bezwaar kunt maken, een klacht
-                    kan indienen of
+                    kan indienen of 
                         <u>
                           hoe u van aanbieder kunt wisselen.
                         </u>
-
-
-
+                        
+                  
+              
                       </p>
-
-
+                      
+            
                     </div>
                     <p
                       class="ams-paragraph"
                     >
-
-
+                      
+            
                       <strong>
-
+                        
               U krijgt dit besluit per post.
-
+            
                       </strong>
-
-
+                      
+          
                     </p>
                   </div>
                 </div>
@@ -1043,9 +1103,9 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
+                        
             Emile Thuiszorg is gestart met het leveren van hulp bij het huishouden (nog niet geleverd).
-
+          
                       </p>
                     </div>
                   </div>
@@ -1088,9 +1148,9 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
+                        
             Niet van toepassing.
-
+          
                       </p>
                     </div>
                   </div>
@@ -1132,9 +1192,9 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
-            Uw recht op hulp bij het huishouden (nog niet geleverd) is beëindigd per
-
+                        
+            Uw recht op hulp bij het huishouden (nog niet geleverd) is beëindigd per 
+          
                       </p>
                     </div>
                   </div>
@@ -1236,23 +1296,43 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
         <div
           class="ams-grid__cell ams-grid__cell--span-4 ams-grid__cell--span-8-medium ams-grid__cell--span-12-wide ams-grid__cell--start-1 ams-grid__cell--start-1-medium ams-grid__cell--start-1-wide"
         >
-          <p
-            class="ams-paragraph ams-mb-m"
+          <div
+            class="_TestDataList_0bc803"
           >
-            Deze data wordt niet op productie getoond. Deze data wordt getoond om het testen eenvoudiger te maken
-          </p>
-          <dl
-            class="_Datalist_240c86"
-          >
-            <dt
-              class="_Datalist__title_240c86"
+            <p
+              class="ams-paragraph ams-mb-m"
             >
-              Itemtypecode
-            </dt>
-            <dd
-              class="_Datalist__description_240c86"
-            />
-          </dl>
+              Deze gegevens worden niet op productie getoond. Deze gegevens worden getoond om het testen eenvoudiger te maken.
+            </p>
+            <dl
+              class="_Datalist_240c86"
+            >
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                Voorzieningsoortcode
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                Productidentificatie
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                maCategorie
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+            </dl>
+          </div>
           <dl
             class="_Datalist_240c86"
           >
@@ -1307,7 +1387,7 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                     <span
                       class="ams-visually-hidden"
                     >
-                      Klaar:
+                      Klaar: 
                     </span>
                     Besluit
                   </h3>
@@ -1321,46 +1401,46 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       15 januari 2022
                     </time>
                     <div>
-
-
+                      
+              
                       <p
                         class="ams-paragraph"
                       >
-
+                        
                 U heeft recht op hulp bij het huishouden (tijdelijk gestopt) per 15 december 2021.
-
+              
                       </p>
-
-
+                      
+              
                       <p
                         class="ams-paragraph"
                       >
-
-
+                        
+                
                     In de brief leest u ook hoe u bezwaar kunt maken, een klacht
-                    kan indienen of
+                    kan indienen of 
                         <u>
                           hoe u van aanbieder kunt wisselen.
                         </u>
-
-
-
+                        
+                  
+              
                       </p>
-
-
+                      
+            
                     </div>
                     <p
                       class="ams-paragraph"
                     >
-
-
+                      
+            
                       <strong>
-
+                        
               U krijgt dit besluit per post.
-
+            
                       </strong>
-
-
+                      
+          
                     </p>
                   </div>
                 </div>
@@ -1392,7 +1472,7 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                     <span
                       class="ams-visually-hidden"
                     >
-                      Klaar:
+                      Klaar: 
                     </span>
                     Levering gestart
                   </h3>
@@ -1407,9 +1487,9 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
+                        
             Emile Thuiszorg is gestart met het leveren van hulp bij het huishouden (tijdelijk gestopt).
-
+          
                       </p>
                     </div>
                   </div>
@@ -1460,7 +1540,7 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                     <span
                       class="ams-visually-hidden"
                     >
-                      Bezig:
+                      Bezig: 
                     </span>
                     Levering gestopt
                   </h3>
@@ -1475,9 +1555,9 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
+                        
             Niet van toepassing.
-
+          
                       </p>
                     </div>
                   </div>
@@ -1519,9 +1599,9 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Hulp bij het huishou
                       <p
                         class="ams-paragraph"
                       >
-
-            Uw recht op hulp bij het huishouden (tijdelijk gestopt) is beëindigd per
-
+                        
+            Uw recht op hulp bij het huishouden (tijdelijk gestopt) is beëindigd per 
+          
                       </p>
                     </div>
                   </div>
@@ -1623,23 +1703,43 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Wmo item 1 1`] = `
         <div
           class="ams-grid__cell ams-grid__cell--span-4 ams-grid__cell--span-8-medium ams-grid__cell--span-12-wide ams-grid__cell--start-1 ams-grid__cell--start-1-medium ams-grid__cell--start-1-wide"
         >
-          <p
-            class="ams-paragraph ams-mb-m"
+          <div
+            class="_TestDataList_0bc803"
           >
-            Deze data wordt niet op productie getoond. Deze data wordt getoond om het testen eenvoudiger te maken
-          </p>
-          <dl
-            class="_Datalist_240c86"
-          >
-            <dt
-              class="_Datalist__title_240c86"
+            <p
+              class="ams-paragraph ams-mb-m"
             >
-              Itemtypecode
-            </dt>
-            <dd
-              class="_Datalist__description_240c86"
-            />
-          </dl>
+              Deze gegevens worden niet op productie getoond. Deze gegevens worden getoond om het testen eenvoudiger te maken.
+            </p>
+            <dl
+              class="_Datalist_240c86"
+            >
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                Voorzieningsoortcode
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                Productidentificatie
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+              <dt
+                class="_Datalist__title_240c86"
+              >
+                maCategorie
+              </dt>
+              <dd
+                class="_Datalist__description_240c86"
+              />
+            </dl>
+          </div>
           <dl
             class="_Datalist_240c86"
           >
@@ -1712,7 +1812,7 @@ exports[`<Zorg /> > Matches the Full Page snapshot for item Wmo item 1 1`] = `
                     <span
                       class="ams-visually-hidden"
                     >
-                      Bezig:
+                      Bezig: 
                     </span>
                     Levering gestart
                   </h3>

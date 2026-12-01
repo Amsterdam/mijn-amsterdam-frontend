@@ -25,6 +25,17 @@ import type { HulpmiddelenDisclaimerConfig } from './status-line-items/wmo-hulpm
 import { getHulpmiddelenDisclaimer } from './status-line-items/wmo-hulpmiddelen.ts';
 import { fetchWmo, forTesting } from './wmo.ts';
 
+vi.mock('node:fs', () => ({
+  readFileSync: vi.fn(() =>
+    [
+      'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie',
+      '13W12\tWRA\tZIN\tstopzetten\tC-02',
+      '13W12\tWRA\t\tstopzetten\tB-WMO',
+      '13W12\tWRA\tPGB\tstopzetten\tC-02',
+    ].join('\n')
+  ),
+}));
+
 vi.mock(
   '../../../../server/helpers/encrypt-decrypt',
   async (importOriginal) => ({
@@ -152,6 +163,8 @@ describe('Transform api items', () => {
             },
             maActieUrls: {},
             maActies: [],
+            maCategorie: [],
+            productIndentificatie: '740',
             statusDate: '2022-10-18',
             statusDateFormatted: '18 oktober 2022',
             steps: [
@@ -252,6 +265,7 @@ describe('Transform api items', () => {
       expect(voorziening.maActies).toEqual(
         expect.arrayContaining(['reparatieverzoek', 'stopzetten'])
       );
+      expect(voorziening.maCategorie).toEqual(['C-02']);
       expect(voorziening.maActieUrls).toHaveProperty('stopzetten');
       expect(voorziening.maActieUrls).toHaveProperty('reparatieverzoek');
       expect(voorziening.maActieUrls?.stopzetten).toContain(
