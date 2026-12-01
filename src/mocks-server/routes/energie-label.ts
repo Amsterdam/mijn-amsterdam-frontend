@@ -7,7 +7,7 @@ import { MOCK_BASE_PATH } from '../settings.ts';
 export const routes = defineMockRoutes([
   {
     id: 'get-energie-label',
-    url: `${MOCK_BASE_PATH}/v1/duurzaamheid/energielabel`,
+    url: `${MOCK_BASE_PATH}/energielabel`,
     method: 'GET',
     handler: {
       type: 'json',

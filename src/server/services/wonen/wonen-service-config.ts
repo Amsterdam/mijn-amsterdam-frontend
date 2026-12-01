@@ -17,8 +17,6 @@ export const ZWDApiReqestConfig: DataRequestConfig = {
 } as const;
 
 export const EnergieLabelRequestConfig: DataRequestConfig = {
-  url:
-    getFromEnv('BFF_ENERGIE_LABEL_API_URL', false) ||
-    'https://api.data.amsterdam.nl/v1/duurzaamheid/energielabel',
-  headers: { 'X-Api-Key': getFromEnv('BFF_DATA_AMSTERDAM_API_KEY', false) },
+  url: getFromEnv('BFF_ENERGIE_LABEL_API_URL'),
+  headers: { 'X-Api-Key': getFromEnv('BFF_DATA_AMSTERDAM_API_KEY') },
 } as const;
