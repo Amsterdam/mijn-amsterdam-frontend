@@ -1,35 +1,9 @@
 import { render } from '@testing-library/react';
 import { describe, expect } from 'vitest';
 
-import { bffApi } from '../../../testing/utils.ts';
 import * as Erfpacht from '../../apps/bob/pages/Thema/Erfpacht/useErfpachtThemaData.hook.tsx';
+import { mockFooterRequest } from './MainFooter.test-utils.ts';
 import { MainFooter } from './MainFooter.tsx';
-
-export function mockFooterRequest(
-  sections = [
-    {
-      title: 'Test Section',
-      links: [{ label: 'Test Link', url: '/test' }],
-    },
-    {
-      title: 'Another Section',
-      links: [{ label: 'Test Link 2', url: '/test' }],
-    },
-  ]
-) {
-  bffApi.get('/services/footer').reply(200, {
-    content: {
-      sections,
-      bottomLinks: [
-        {
-          label: 'Test Link 3',
-          url: '/test',
-        },
-      ],
-    },
-    status: 'OK',
-  });
-}
 
 const useErfpachtThemaDataSpy = vi
   .spyOn(Erfpacht, 'useErfpachtThemaData')
