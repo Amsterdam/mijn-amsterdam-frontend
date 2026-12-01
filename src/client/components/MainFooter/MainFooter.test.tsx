@@ -2,8 +2,8 @@ import { render } from '@testing-library/react';
 import { describe, expect } from 'vitest';
 
 import * as Erfpacht from '../../apps/bob/pages/Thema/Erfpacht/useErfpachtThemaData.hook.tsx';
-import { MainFooter } from './MainFooter.tsx';
 import { mockFooterRequest } from './MainFooter.test-utils.ts';
+import { MainFooter } from './MainFooter.tsx';
 
 const useErfpachtThemaDataSpy = vi
   .spyOn(Erfpacht, 'useErfpachtThemaData')
