@@ -993,6 +993,118 @@
             "bestandsnaam": "BR4746610.pdf"
           }
         ]
+      },
+      {
+        "identificatie": "4139102",
+        "procesIdentificatie": "4139102",
+        "casusIdentificatie": "2456902",
+        "regeling": {
+          "identificatie": "LLV",
+          "omschrijving": "Leerlingenvervoer"
+        },
+        "hulpvraag": {
+          "datumRegistratie": "2026-11-01"
+        },
+        "datumAanmelding": "2026-11-01",
+        "datumAanvraag": "2026-11-01",
+        "procesAanvraag": {
+          "identificatie": "4139102",
+          "omschrijving": "Leerlingenvervoer",
+          "datumStart": "2026-11-01",
+          "soort": {
+            "identificatie": "3",
+            "omschrijving": "Beschikken"
+          },
+          "regeling": {
+            "identificatie": "LLV",
+            "omschrijving": "Leerlingenvervoer"
+          },
+          "datumBeschikking": "2026-11-10",
+          "acties": [
+            {
+              "omschrijving": "Melding ontvangen",
+              "status": {
+                "identificatie": "4",
+                "omschrijving": "Klaar"
+              },
+              "datum": "2026-11-01"
+            },
+            {
+              "omschrijving": "Verzoek om meer informatie",
+              "status": {
+                "identificatie": "4",
+                "omschrijving": "Klaar"
+              },
+              "datum": "2026-11-05"
+            }
+          ],
+          "documenten": [
+            {
+              "documentidentificatie": "4746620",
+              "procesIdentificatie": "4139102",
+              "casusIdentificatie": "2456902",
+              "omschrijving": "NV, V.o.i DTS met kmgrens",
+              "omschrijvingclientportaal": "Verzoek: extra info voor beoordelen aanvraag LLV",
+              "datumDefinitief": "2026-11-05T10:00:00.000",
+              "bestandsnaam": "BR4746620.pdf"
+            }
+          ]
+        },
+        "beschikking": {
+          "beschikkingNummer": 301373502,
+          "datumAfgifte": "2026-11-10",
+          "beschikteProducten": [
+            {
+              "identificatie": "2053952",
+              "product": {
+                "identificatie": "LLVEV",
+                "productsoortCode": "LLV",
+                "omschrijving": "eigen vervoer"
+              },
+              "productCategorie": {},
+              "resultaat": "toegewezen",
+              "toegewezenProduct": {
+                "datumIngangGeldigheid": "2026-11-01",
+                "datumEindeGeldigheid": "2026-11-30",
+                "actueel": true,
+                "omvang": {
+                  "volume": 1,
+                  "eenheid": {
+                    "code": "82",
+                    "omschrijving": "Stuks (output)"
+                  },
+                  "frequentie": {
+                    "code": "4",
+                    "omschrijving": "Per maand"
+                  },
+                  "omschrijving": "1 stuks (output) per maand"
+                },
+                "toewijzingen": [],
+                "betrokkenen": []
+              }
+            }
+          ]
+        },
+        "documenten": [
+          {
+            "documentidentificatie": "4746620",
+            "procesIdentificatie": "4139102",
+            "casusIdentificatie": "2456902",
+            "omschrijving": "NV, V.o.i DTS met kmgrens",
+            "omschrijvingclientportaal": "Verzoek: extra info voor beoordelen aanvraag LLV",
+            "datumDefinitief": "2026-11-05T10:00:00.000",
+            "bestandsnaam": "BR4746620.pdf"
+          },
+          {
+            "documentidentificatie": "4746621",
+            "procesIdentificatie": "4139102",
+            "casusIdentificatie": "2456902",
+            "omschrijving": "NV, Toekenning Eigen vervoer",
+            "omschrijvingclientportaal": "Besluit: toekenning Leerlingenvervoer (EV)",
+            "datumDefinitief": "2026-11-10T10:00:00.000",
+            "bestandsnaam": "BR4746621.pdf"
+          }
+        ]
       }
     ]
   }
