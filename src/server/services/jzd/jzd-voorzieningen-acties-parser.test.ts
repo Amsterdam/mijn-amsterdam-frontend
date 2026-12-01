@@ -1,14 +1,9 @@
-import ts from 'typescript';
-
-import {
-  parseVoorzieningenCsv,
-  renderVoorzieningenConfig,
-} from './generate-voorzieningen-acties-config.ts';
+import { parseVoorzieningenCsv } from './jzd-voorzieningen-acties-parser.ts';
 
 const header =
   'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie';
 
-describe('generate voorzieningen config', () => {
+describe('parseVoorzieningenCsv', () => {
   test('maps columns, preserves identifiers and duplicates, and parses quoted cells', () => {
     const row = '002816\tAO1\tPGB\tstopzetten\t"C-02"';
     const voorzieningen = parseVoorzieningenCsv(
@@ -51,9 +46,8 @@ describe('generate voorzieningen config', () => {
 
   test('allows an empty category', () => {
     expect(
-      parseVoorzieningenCsv(
-        `${header}\n123\tAO1\tPGB\tstopzetten\t`
-      )[0]?.maCategorie
+      parseVoorzieningenCsv(`${header}\n123\tAO1\tPGB\tstopzetten\t`)[0]
+        ?.maCategorie
     ).toBe('');
   });
 
@@ -67,18 +61,5 @@ describe('generate voorzieningen config', () => {
     ['header only', header],
   ])('rejects %s', (_description, csv) => {
     expect(() => parseVoorzieningenCsv(csv)).toThrow();
-  });
-
-  test('renders an importable TypeScript config array', () => {
-    const voorzieningen = parseVoorzieningenCsv(
-      `${header}\n123\tAO1\tPGB\tstopzetten\tVraag bij klant`
-    );
-    const source = renderVoorzieningenConfig(voorzieningen);
-    const { outputText } = ts.transpileModule(source, {
-      compilerOptions: { module: ts.ModuleKind.CommonJS },
-    });
-    const exports: Record<string, unknown> = {};
-    new Function('exports', outputText)(exports);
-    expect(exports.jzdVoorzieningActiesConfig).toEqual(voorzieningen);
   });
 });

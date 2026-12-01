@@ -29,7 +29,7 @@
     "db:studio": "drizzle-kit studio",
     "bff-api:serve-build": "node build-bff/server/app-start",
     "bff-api:serve-dev": "cross-env NODE_OPTIONS=\"$NODE_OPTIONS --inspect\" ts-node ./src/server/app-start.ts",
-    "bff-api:build": "tsc --project tsconfig.build-bff.json",
+    "bff-api:build": "tsc --project tsconfig.build-bff.json && mkdir -p build-bff/server/services/jzd/data && cp src/server/services/jzd/data/voorzieningen-acties.csv build-bff/server/services/jzd/data/voorzieningen-acties.csv",
     "bff-api:job:notifications": "ts-node ./src/jobs/fetch-notifications-amsapp.ts",
     "lint": "biome lint src --error-on-warnings",
     "lint:fix": "biome lint src --write",
@@ -37,8 +37,7 @@
     "format": "biome format .",
     "format:fix": "biome format . --write",
     "check": "biome check . --error-on-warnings",
-    "check:fix": "biome check . --fix --error-on-warnings",
-    "voorzieningen-config:generate": "pnpm ts-node src/scripts/generate-voorzieningen-acties-config.ts src/server/services/jzd/data/voorzieningen-acties.csv"
+    "check:fix": "biome check . --fix --error-on-warnings"
   },
   "browserslist": [">0.2%", "not dead", "not ie > 0", "not op_mini all"],
   "dependencies": {
