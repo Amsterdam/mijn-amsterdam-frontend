@@ -5,7 +5,7 @@ import { createBFFRouter } from './route-helpers.ts';
 
 export const router = createBFFRouter({
   id: 'router-integration',
-  isEnabled: isEnabled('ENABLEU.apiRoutes'),
+  isEnabled: isEnabled('ENABLEU.enableApiRoutesOverAGW'),
 });
 
 router.use(jzdRouter.integrations, afisRouter.integrations);
