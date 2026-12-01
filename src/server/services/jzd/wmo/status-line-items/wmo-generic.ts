@@ -129,11 +129,16 @@ export function isMeerInformatieVerzoekAfterDecision(
 export function isMeerInformatieOntvangenVisible(
   aanvraag: ZorgnedAanvraagTransformed
 ) {
-  if (!hasAction(aanvraag, ACTIE_VERZOEK_MEER_INFORMATIE)) {
-    return false;
-  }
+  const hasMeerInformatieVerzoek = hasAction(
+    aanvraag,
+    ACTIE_VERZOEK_MEER_INFORMATIE
+  );
+  const hasInBehandeling = hasAction(aanvraag, ACTIE_IN_BEHANDELING);
 
-  if (isMeerInformatieVerzoekAfterDecision(aanvraag)) {
+  if (
+    !hasMeerInformatieVerzoek ||
+    isMeerInformatieVerzoekAfterDecision(aanvraag)
+  ) {
     return false;
   }
 
@@ -141,7 +146,7 @@ export function isMeerInformatieOntvangenVisible(
     return true;
   }
 
-  if (!hasAction(aanvraag, ACTIE_IN_BEHANDELING)) {
+  if (!hasInBehandeling) {
     return false;
   }
 
