@@ -12,9 +12,10 @@ export function TestDataList(props: DatalistProps) {
   return (
     <div className={styles.TestDataList}>
       <Paragraph className="ams-mb-m">
-         Deze gegevens worden niet op productie getoond. Deze gegevens worden getoond om het testen eenvoudiger te maken.
+        Deze gegevens worden niet op productie getoond. Deze gegevens worden
+        getoond om het testen eenvoudiger te maken.
       </Paragraph>
-      <Datalist {...props} />
+      <Datalist {...props} rowVariant="horizontal" />
     </div>
   );
 }
