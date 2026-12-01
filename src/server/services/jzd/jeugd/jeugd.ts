@@ -33,7 +33,7 @@ import type {
 import { transformVoorzieningForFrontendWithMaApiProps } from '../jzd-voorzieningen-api-service.ts';
 import { hasDecision } from '../wmo/status-line-items/wmo-generic.ts';
 import { getDocuments } from '../wmo/wmo.ts';
-import { STATUSES, toDisplayStatus } from '../wmo/wmo-config.ts';
+import { STATUSES, transformDisplayStatus } from '../wmo/wmo-config.ts';
 import { jeugdStatusLineItemsConfig } from './status-line-items.ts';
 
 export async function fetchZorgnedAanvragenJeugd(
@@ -115,7 +115,7 @@ function transformVoorzieningenForFrontend(
         lineItems
       ) as LeerlingenvervoerVoorzieningFrontend['displayStatus'];
 
-      const displayStatus = toDisplayStatus(latestStatus);
+      const displayStatus = transformDisplayStatus(latestStatus);
 
       const voorzieningFrontend: LeerlingenvervoerVoorzieningFrontend = {
         id,

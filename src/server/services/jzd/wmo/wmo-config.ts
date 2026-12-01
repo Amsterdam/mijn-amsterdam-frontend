@@ -22,7 +22,7 @@ export const STATUSES = {
 } as const;
 
 // We display "Meer informatie ontvangen" as "In behandeling" on the theme page.
-export function toDisplayStatus(status: DisplayStatus) {
+export function transformDisplayStatus(status: DisplayStatus) {
   return status === STATUSES.MEER_INFORMATIE_ONTVANGEN
     ? STATUSES.IN_BEHANDELING
     : status;
