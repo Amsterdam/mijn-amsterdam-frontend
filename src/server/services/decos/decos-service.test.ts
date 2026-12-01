@@ -1,6 +1,7 @@
 import { getAuthProfileAndToken, remoteApi } from '../../../testing/utils.ts';
 import { jsonCopy, range } from '../../../universal/helpers/utils.ts';
 import * as sourceApiRequest from '../../helpers/source-api-request.ts';
+import { decosCaseToZaakTransformers as parkerenDecosCaseToZaakTransformers } from '../parkeren/decos-zaken.ts';
 import {
   VarenVergunningExploitatie,
   ZaakVergunningExploitatieWijzigingVervanging,
@@ -10,7 +11,6 @@ import {
   decosCaseToZaakTransformers,
   decosZaakTransformers,
 } from '../vergunningen/decos-zaken.ts';
-import { decosCaseToZaakTransformers as parkerenDecosCaseToZaakTransformers } from '../parkeren/decos-zaken.ts';
 import {
   fetchDecosDocumentList,
   fetchDecosLinkedField,
