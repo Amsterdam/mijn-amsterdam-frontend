@@ -1,13 +1,54 @@
+import { readFileSync } from 'node:fs';
+
 import { remoteApi } from '../../../testing/utils.ts';
 import type { ZorgnedAanvraagTransformed } from '../zorgned/zorgned-types.ts';
 import type { JzdApiConfig, JzdVoorzieningActiesConfig } from './jzd-types.ts';
-import { transformStopzettenConfig } from './jzd-voorzieningen-api-config.ts';
+import {
+  jzdVoorzieningenApiConfig,
+  transformStopzettenConfig,
+} from './jzd-voorzieningen-api-config.ts';
 import {
   fetchMaApiVoorzieningen,
   forTesting,
 } from './jzd-voorzieningen-api-service.ts';
 
+vi.mock('node:fs', () => ({
+  readFileSync: vi.fn(() =>
+    [
+      'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie',
+      '002816\tAO1\tPGB\tstopzetten\tC-02',
+      'TEST-WRA\tWRA\tZIN\tstopzetten\tC-02',
+    ].join('\n')
+  ),
+}));
+
 describe('jzd-voorzieningen-api-service', () => {
+  describe('jzdVoorzieningenApiConfig', () => {
+    it('loads CSV rows as action rules at module initialization', () => {
+      expect(readFileSync).toHaveBeenCalledWith(
+        new URL('./data/voorzieningen-acties.csv', import.meta.url),
+        'utf8'
+      );
+      expect(jzdVoorzieningenApiConfig).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            'include.every': {
+              isActueel: true,
+              productIdentificatie: '002816',
+              productsoortCode: 'AO1',
+              leveringsVorm: 'PGB',
+            },
+            assign: {
+              maActies: ['stopzetten'],
+              maCategorie: ['C-02'],
+              maActieUrls: { stopzetten: expect.any(Function) },
+            },
+          }),
+        ])
+      );
+    });
+  });
+
   describe('transformStopzettenConfig', () => {
     const voorziening: JzdVoorzieningActiesConfig = {
       productIdentificatie: '2816',
@@ -818,7 +859,7 @@ describe('jzd-voorzieningen-api-service', () => {
 
     describe('fetchMaApiVoorzieningById', () => {
       test('should fetch a single voorziening by ID and add MA API props based on config', async () => {
-        const aanvraag = getAanvraag();
+        const aanvraag = getAanvraag('WRA', 'ZIN', 'TEST-WRA');
         remoteApi
           .post('/zorgned/aanvragen')
           .reply(200, getZorgnedAanvragenResponse([aanvraag]));

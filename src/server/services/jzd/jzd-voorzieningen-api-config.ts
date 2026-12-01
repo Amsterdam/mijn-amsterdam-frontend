@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { parseISO } from 'date-fns/parseISO';
 import type z from 'zod';
 
@@ -11,7 +13,7 @@ import type {
   JzdVoorzieningActiesConfig,
   ZorgnedAanvraagTransformedWithMaApiProps,
 } from './jzd-types.ts';
-import { jzdVoorzieningActiesConfig } from './jzd-voorzieningen-acties-config.ts';
+import { parseVoorzieningenCsv } from './jzd-voorzieningen-acties-parser.ts';
 import {
   productGroep,
   wmoStatusLineItemsConfig,
@@ -68,6 +70,13 @@ function maActieUrlsStopzetten(zorgnedAanvraag: ZorgnedAanvraagTransformed) {
   const guid = encodeURIComponent(`ID:${zorgnedAanvraag.id}`);
   return `${FORMULIEREN_BASE_URL}/stopzettenvoorzieningen.aspx?GUID=${guid}`;
 }
+
+const jzdVoorzieningActiesConfig = parseVoorzieningenCsv(
+  readFileSync(
+    new URL('./data/voorzieningen-acties.csv', import.meta.url),
+    'utf8'
+  )
+);
 
 export function transformStopzettenConfig(
   voorziening: JzdVoorzieningActiesConfig
@@ -130,6 +139,12 @@ const REPARATIEVERZOEK_ACTIE_CONFIG_PGB: JzdApiConfig = {
   },
 };
 
+const STOPZETTEN_ACTIE_CONFIG: JzdApiConfig[] = jzdVoorzieningActiesConfig.map(
+  (voorziening) => transformStopzettenConfig(voorziening)
+);
+
+console.log(STOPZETTEN_ACTIE_CONFIG);
+
 export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
   // // // // // // // // // // // // // // // // // //
   // Reparatieverzoek action for WRA products  // // //
@@ -139,9 +154,7 @@ export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
   // // // // // // // // // //
   // Stopzetten actions // // //
   // // // // // // // // // //
-  ...jzdVoorzieningActiesConfig.map((voorziening) =>
-    transformStopzettenConfig(voorziening)
-  ),
+  ...STOPZETTEN_ACTIE_CONFIG,
   // // // // // // // // // // // // // // // // // // // // // // // // //
   // No specific actions assigned, but we still want to make these items available in the API for filtering based on productgroep.
   // // // // // // // // // // // // // // // // // // // // // // // // //
