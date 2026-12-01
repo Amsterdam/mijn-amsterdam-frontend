@@ -33,7 +33,10 @@ import type {
 import { transformVoorzieningForFrontendWithMaApiProps } from '../jzd-voorzieningen-api-service.ts';
 import { hasDecision } from '../wmo/status-line-items/wmo-generic.ts';
 import { getDocuments } from '../wmo/wmo.ts';
-import { STATUSES, transformDisplayStatus } from '../wmo/wmo-config.ts';
+import {
+  transformDisplayStatus,
+  WMO_DISPLAY_STATUS,
+} from '../wmo/wmo-config.ts';
 import { jeugdStatusLineItemsConfig } from './status-line-items.ts';
 
 export async function fetchZorgnedAanvragenJeugd(
@@ -79,12 +82,12 @@ export type LeerlingenvervoerVoorzieningFrontend = ZaakAanvraagDetail &
     isActual: boolean;
     itemTypeCode: ProductSoortCode;
     displayStatus:
-      | typeof STATUSES.ONTVANGEN
-      | typeof STATUSES.IN_BEHANDELING
-      | typeof STATUSES.MEER_INFORMATIE_NODIG
-      | typeof STATUSES.MEER_INFORMATIE_ONTVANGEN
-      | typeof STATUSES.BESLUIT_GENOMEN
-      | typeof STATUSES.EINDE_RECHT;
+      | typeof WMO_DISPLAY_STATUS.ONTVANGEN
+      | typeof WMO_DISPLAY_STATUS.IN_BEHANDELING
+      | typeof WMO_DISPLAY_STATUS.MEER_INFORMATIE_NODIG
+      | typeof WMO_DISPLAY_STATUS.MEER_INFORMATIE_ONTVANGEN
+      | typeof WMO_DISPLAY_STATUS.BESLUIT_GENOMEN
+      | typeof WMO_DISPLAY_STATUS.EINDE_RECHT;
     statusDate: string;
     statusDateFormatted: string;
   };
@@ -107,8 +110,9 @@ function transformVoorzieningenForFrontend(
 
     if (lineItems?.length) {
       const dateDecision =
-        lineItems.find((step) => step.status === STATUSES.BESLUIT_GENOMEN)
-          ?.datePublished ?? '';
+        lineItems.find(
+          (step) => step.status === WMO_DISPLAY_STATUS.BESLUIT_GENOMEN
+        )?.datePublished ?? '';
       const id = aanvraag.prettyID;
       const statusDate = getLatestStatusDate(lineItems);
       const latestStatus = getLatestStatus(

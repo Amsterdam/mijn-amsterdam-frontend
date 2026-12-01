@@ -3,15 +3,13 @@ import { parseISO } from 'date-fns';
 import type { BeschikkingsResultaat } from '../../zorgned/zorgned-types.ts';
 import type { DisplayStatus } from './wmo-types.ts';
 
-export const ACTIES = {
+export const WMO_ACTIONS = {
   VERZOEK_MEER_INFORMATIE: 'verzoek om meer informatie',
   // Action "In behandeling bij gemeente" means that the additional information has been received.
   IN_BEHANDELING: 'in behandeling bij gemeente',
 } as const;
 
-export const REDEN_AFSLUITEN_VERVALLEN = 'Vervallen' as const;
-
-export const STATUSES = {
+export const WMO_DISPLAY_STATUS = {
   AANVRAAG_ONTVANGEN: 'Aanvraag ontvangen',
   ONTVANGEN: 'Ontvangen',
   MEER_INFORMATIE_NODIG: 'Meer informatie nodig',
@@ -21,10 +19,12 @@ export const STATUSES = {
   EINDE_RECHT: 'Einde recht',
 } as const;
 
+export const REDEN_AFSLUITEN_VERVALLEN = 'Vervallen' as const;
+
 // We display "Meer informatie ontvangen" as "In behandeling" on the theme page.
 export function transformDisplayStatus(status: DisplayStatus) {
-  return status === STATUSES.MEER_INFORMATIE_ONTVANGEN
-    ? STATUSES.IN_BEHANDELING
+  return status === WMO_DISPLAY_STATUS.MEER_INFORMATIE_ONTVANGEN
+    ? WMO_DISPLAY_STATUS.IN_BEHANDELING
     : status;
 }
 

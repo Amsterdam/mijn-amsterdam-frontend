@@ -8,7 +8,7 @@ import type {
   ProductSoortCode,
 } from '../../zorgned/zorgned-types.ts';
 import type { VoorzieningActiePropsFrontend } from '../jzd-types.ts';
-import type { STATUSES } from './wmo-config.ts';
+import type { WMO_DISPLAY_STATUS } from './wmo-config.ts';
 
 export type WMOVoorzieningFrontend = ZaakAanvraagDetail &
   VoorzieningActiePropsFrontend & {
@@ -26,9 +26,9 @@ export type WMOVoorzieningFrontend = ZaakAanvraagDetail &
   };
 
 export type DisplayStatus =
-  | typeof STATUSES.ONTVANGEN
-  | typeof STATUSES.IN_BEHANDELING
-  | typeof STATUSES.MEER_INFORMATIE_NODIG
-  | typeof STATUSES.MEER_INFORMATIE_ONTVANGEN
-  | typeof STATUSES.BESLUIT_GENOMEN
-  | typeof STATUSES.EINDE_RECHT;
+  | typeof WMO_DISPLAY_STATUS.ONTVANGEN
+  | typeof WMO_DISPLAY_STATUS.IN_BEHANDELING
+  | typeof WMO_DISPLAY_STATUS.MEER_INFORMATIE_NODIG
+  | typeof WMO_DISPLAY_STATUS.MEER_INFORMATIE_ONTVANGEN
+  | typeof WMO_DISPLAY_STATUS.BESLUIT_GENOMEN
+  | typeof WMO_DISPLAY_STATUS.EINDE_RECHT;

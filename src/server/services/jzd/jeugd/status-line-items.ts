@@ -19,11 +19,11 @@ import {
   MEER_INFORMATIE,
   MEER_INFORMATIE_ONTVANGEN,
 } from '../wmo/status-line-items/wmo-generic.ts';
-import { ACTIES, STATUSES } from '../wmo/wmo-config.ts';
+import { WMO_ACTIONS, WMO_DISPLAY_STATUS } from '../wmo/wmo-config.ts';
 
 const ONTVANGEN = {
   ...AANVRAAG,
-  status: STATUSES.ONTVANGEN,
+  status: WMO_DISPLAY_STATUS.ONTVANGEN,
   datePublished: (aanvraag: ZorgnedAanvraagTransformed) =>
     aanvraag.datumAanvraag,
   hideDatePublished: true,
@@ -41,12 +41,12 @@ const MELDING_IN_BEHANDELING = {
     {
       ...MEER_INFORMATIE,
       isVisible: (aanvraag: ZorgnedAanvraagTransformed) =>
-        hasAction(aanvraag, ACTIES.VERZOEK_MEER_INFORMATIE) &&
+        hasAction(aanvraag, WMO_ACTIONS.VERZOEK_MEER_INFORMATIE) &&
         !isMeerInformatieVerzoekAfterDecision(aanvraag),
       datePublished: (aanvraag: ZorgnedAanvraagTransformed) =>
-        getActionDate(aanvraag, ACTIES.VERZOEK_MEER_INFORMATIE) ?? '',
+        getActionDate(aanvraag, WMO_ACTIONS.VERZOEK_MEER_INFORMATIE) ?? '',
       isActive: (aanvraag: ZorgnedAanvraagTransformed) =>
-        hasAction(aanvraag, ACTIES.VERZOEK_MEER_INFORMATIE) &&
+        hasAction(aanvraag, WMO_ACTIONS.VERZOEK_MEER_INFORMATIE) &&
         !hasDecision(aanvraag) &&
         !isMeerInformatieOntvangenVisible(aanvraag),
       description: `

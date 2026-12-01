@@ -12,13 +12,13 @@ import type {
   ZorgnedStatusLineItemTransformerConfig,
 } from '../../../zorgned/zorgned-types.ts';
 import {
-  ACTIES,
   DOCUMENT_PGB_BESLUIT,
   DOCUMENT_TITLE_BESLUIT_STARTS_WITH,
   DOCUMENT_TITLE_MEER_INFORMATIE_STARTS_WITH,
   DOCUMENT_UPLOAD_LINK_MEER_INFORMATIE,
   MINIMUM_REQUEST_DATE_FOR_DOCUMENTS,
-  STATUSES,
+  WMO_ACTIONS,
+  WMO_DISPLAY_STATUS,
 } from '../wmo-config.ts';
 
 export const FAKE_DECISION_DOCUMENT_ID = 'besluit-document-mist';
@@ -110,7 +110,10 @@ export function hasAction(
 export function isMeerInformatieVerzoekAfterDecision(
   aanvraag: ZorgnedAanvraagTransformed
 ) {
-  const dateVerzoek = getActionDate(aanvraag, ACTIES.VERZOEK_MEER_INFORMATIE);
+  const dateVerzoek = getActionDate(
+    aanvraag,
+    WMO_ACTIONS.VERZOEK_MEER_INFORMATIE
+  );
   const dateBesluit = getDecisionDate(aanvraag);
 
   return (
@@ -125,9 +128,9 @@ export function isMeerInformatieOntvangenVisible(
 ) {
   const hasMeerInformatieVerzoek = hasAction(
     aanvraag,
-    ACTIES.VERZOEK_MEER_INFORMATIE
+    WMO_ACTIONS.VERZOEK_MEER_INFORMATIE
   );
-  const hasInBehandeling = hasAction(aanvraag, ACTIES.IN_BEHANDELING);
+  const hasInBehandeling = hasAction(aanvraag, WMO_ACTIONS.IN_BEHANDELING);
   const aanvraagHasDecision = hasDecision(aanvraag);
 
   if (
@@ -142,8 +145,11 @@ export function isMeerInformatieOntvangenVisible(
     return true;
   }
 
-  const dateInBehandeling = getActionDate(aanvraag, ACTIES.IN_BEHANDELING);
-  const dateVerzoek = getActionDate(aanvraag, ACTIES.VERZOEK_MEER_INFORMATIE);
+  const dateInBehandeling = getActionDate(aanvraag, WMO_ACTIONS.IN_BEHANDELING);
+  const dateVerzoek = getActionDate(
+    aanvraag,
+    WMO_ACTIONS.VERZOEK_MEER_INFORMATIE
+  );
 
   return !(
     dateInBehandeling &&
@@ -199,7 +205,7 @@ export function decisionParagraph(aanvraag: ZorgnedAanvraagTransformed) {
 }
 
 export const AANVRAAG: ZorgnedStatusLineItemTransformerConfig = {
-  status: STATUSES.AANVRAAG_ONTVANGEN,
+  status: WMO_DISPLAY_STATUS.AANVRAAG_ONTVANGEN,
   datePublished: '',
   isChecked: () => true,
   isActive: () => false,
@@ -209,7 +215,7 @@ export const AANVRAAG: ZorgnedStatusLineItemTransformerConfig = {
 };
 
 export const MEER_INFORMATIE: ZorgnedStatusLineItemTransformerConfig = {
-  status: STATUSES.MEER_INFORMATIE_NODIG,
+  status: WMO_DISPLAY_STATUS.MEER_INFORMATIE_NODIG,
   isVisible: (aanvraag) => hasMeerInformatieNodig(aanvraag),
   datePublished: (aanvraag) =>
     getDocumentMeerInformatieDate(aanvraag.documenten) ?? '',
@@ -229,20 +235,21 @@ export const MEER_INFORMATIE: ZorgnedStatusLineItemTransformerConfig = {
 // Currently only used for "Onderwijs en Jeugd (LLV)", later this can be used for "Zorg en Ondersteuning"
 export const MEER_INFORMATIE_ONTVANGEN: ZorgnedStatusLineItemTransformerConfig =
   {
-    status: STATUSES.MEER_INFORMATIE_ONTVANGEN,
+    status: WMO_DISPLAY_STATUS.MEER_INFORMATIE_ONTVANGEN,
     isVisible: (aanvraag) => isMeerInformatieOntvangenVisible(aanvraag),
     datePublished: (aanvraag) =>
-      getActionDate(aanvraag, ACTIES.IN_BEHANDELING) ?? '',
+      getActionDate(aanvraag, WMO_ACTIONS.IN_BEHANDELING) ?? '',
     isChecked: () => true,
     isActive: (aanvraag) =>
-      !hasDecision(aanvraag) && !hasAction(aanvraag, ACTIES.IN_BEHANDELING),
+      !hasDecision(aanvraag) &&
+      !hasAction(aanvraag, WMO_ACTIONS.IN_BEHANDELING),
     description: () => {
       return '<p>Bedankt voor de aanvullende gegevens. Uw melding wordt nu behandeld.</p>';
     },
   };
 
 export const IN_BEHANDELING: ZorgnedStatusLineItemTransformerConfig = {
-  status: STATUSES.IN_BEHANDELING,
+  status: WMO_DISPLAY_STATUS.IN_BEHANDELING,
   datePublished: (aanvraag) => aanvraag.datumBesluit || '', // NOTE: Zorgneds datumAfgifte is used by OJZD to set status to  "In behandeling"
   isChecked: (aanvraag) => !!aanvraag.datumBesluit,
   isActive: (aanvraag) =>
@@ -259,7 +266,7 @@ export function getTransformerConfigBesluit(
   useAsProduct: boolean
 ): ZorgnedStatusLineItemTransformerConfig {
   return {
-    status: STATUSES.BESLUIT_GENOMEN,
+    status: WMO_DISPLAY_STATUS.BESLUIT_GENOMEN,
     datePublished: (aanvraag) => getDecisionDate(aanvraag) ?? '',
     isChecked: (aanvraag) => hasDecision(aanvraag),
     isActive,
@@ -287,7 +294,7 @@ export function getTransformerConfigBesluit(
 }
 
 export const EINDE_RECHT: ZorgnedStatusLineItemTransformerConfig = {
-  status: STATUSES.EINDE_RECHT,
+  status: WMO_DISPLAY_STATUS.EINDE_RECHT,
   datePublished: (aanvraag) =>
     (aanvraag.isActueel ? '' : aanvraag.datumEindeGeldigheid) || '',
   isVisible: (aanvraag) => {

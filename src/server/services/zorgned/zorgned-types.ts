@@ -1,7 +1,7 @@
 import type { GenericDocument } from '../../../universal/types/App.types.ts';
 import type { AuthProfile } from '../../auth/auth-types.ts';
 import { GEMEENTE_CODE_AMSTERDAM } from '../brp/brp-config.ts';
-import type { ACTIES } from '../jzd/wmo/wmo-config.ts';
+import type { WMO_ACTIONS } from '../jzd/wmo/wmo-config.ts';
 
 export const ZORGNED_GEMEENTE_CODE = GEMEENTE_CODE_AMSTERDAM;
 
@@ -78,8 +78,8 @@ export type ProductIdentificatie = string;
 export type CasusIdentificatie = string;
 
 export type ActieOmschrijvingen =
-  | typeof ACTIES.VERZOEK_MEER_INFORMATIE
-  | typeof ACTIES.IN_BEHANDELING;
+  | typeof WMO_ACTIONS.VERZOEK_MEER_INFORMATIE
+  | typeof WMO_ACTIONS.IN_BEHANDELING;
 
 export interface Levering {
   begindatum: string | null;

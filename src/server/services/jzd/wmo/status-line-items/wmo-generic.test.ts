@@ -4,7 +4,7 @@ import type {
   ZorgnedAanvraagTransformed,
   ZorgnedStatusLineItemTransformerConfig,
 } from '../../../zorgned/zorgned-types.ts';
-import { ACTIES, STATUSES } from '../wmo-config.ts';
+import { WMO_ACTIONS, WMO_DISPLAY_STATUS } from '../wmo-config.ts';
 import {
   EINDE_RECHT,
   EINDE_RECHT_PGB,
@@ -114,30 +114,32 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         procesAanvraagActies: [
           {
-            omschrijving: ACTIES.VERZOEK_MEER_INFORMATIE,
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-09',
           },
           {
-            omschrijving: ACTIES.IN_BEHANDELING,
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
             datum: '2024-06-12',
           },
         ],
       });
 
-      expect(getActionDate(aanvraag, ACTIES.IN_BEHANDELING)).toBe('2024-06-12');
+      expect(getActionDate(aanvraag, WMO_ACTIONS.IN_BEHANDELING)).toBe(
+        '2024-06-12'
+      );
     });
 
     it('getActionDate matches action descriptions case-insensitively', () => {
       const aanvraag = getAanvraagTransformed({
         procesAanvraagActies: [
           {
-            omschrijving: ACTIES.VERZOEK_MEER_INFORMATIE.toUpperCase(),
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE.toUpperCase(),
             datum: '2024-06-09',
           },
         ],
       });
 
-      expect(getActionDate(aanvraag, ACTIES.VERZOEK_MEER_INFORMATIE)).toBe(
+      expect(getActionDate(aanvraag, WMO_ACTIONS.VERZOEK_MEER_INFORMATIE)).toBe(
         '2024-06-09'
       );
     });
@@ -146,7 +148,7 @@ describe('wmo-generic', () => {
       const withoutAction = getAanvraagTransformed({
         procesAanvraagActies: [
           {
-            omschrijving: ACTIES.VERZOEK_MEER_INFORMATIE,
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-09',
           },
         ],
@@ -154,19 +156,21 @@ describe('wmo-generic', () => {
       const withoutDate = getAanvraagTransformed({
         procesAanvraagActies: [
           {
-            omschrijving: ACTIES.IN_BEHANDELING,
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
           },
         ],
       });
 
       expect(
-        getActionDate(withoutAction, ACTIES.IN_BEHANDELING)
+        getActionDate(withoutAction, WMO_ACTIONS.IN_BEHANDELING)
       ).toBeUndefined();
-      expect(getActionDate(withoutDate, ACTIES.IN_BEHANDELING)).toBeUndefined();
+      expect(
+        getActionDate(withoutDate, WMO_ACTIONS.IN_BEHANDELING)
+      ).toBeUndefined();
       expect(
         getActionDate(
           getAanvraagTransformed({ procesAanvraagActies: undefined }),
-          ACTIES.VERZOEK_MEER_INFORMATIE
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE
         )
       ).toBeUndefined();
     });
@@ -175,11 +179,13 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         procesAanvraagActieOmschrijvingen: [
           'Melding ontvangen',
-          ACTIES.VERZOEK_MEER_INFORMATIE,
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
         ],
       });
 
-      expect(hasAction(aanvraag, ACTIES.VERZOEK_MEER_INFORMATIE)).toBe(true);
+      expect(hasAction(aanvraag, WMO_ACTIONS.VERZOEK_MEER_INFORMATIE)).toBe(
+        true
+      );
     });
 
     it('hasAction is false when no matching action or action list exists', () => {
@@ -190,26 +196,26 @@ describe('wmo-generic', () => {
         procesAanvraagActieOmschrijvingen: undefined,
       });
 
-      expect(hasAction(withoutAction, ACTIES.IN_BEHANDELING)).toBe(false);
-      expect(hasAction(withoutActions, ACTIES.VERZOEK_MEER_INFORMATIE)).toBe(
-        false
-      );
+      expect(hasAction(withoutAction, WMO_ACTIONS.IN_BEHANDELING)).toBe(false);
+      expect(
+        hasAction(withoutActions, WMO_ACTIONS.VERZOEK_MEER_INFORMATIE)
+      ).toBe(false);
     });
 
     it('isMeerInformatieOntvangen is false when In behandeling predates Verzoek without a decision', () => {
       const aanvraag = getAanvraagTransformed({
         resultaat: null,
         procesAanvraagActieOmschrijvingen: [
-          ACTIES.IN_BEHANDELING,
-          ACTIES.VERZOEK_MEER_INFORMATIE,
+          WMO_ACTIONS.IN_BEHANDELING,
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
         ],
         procesAanvraagActies: [
           {
-            omschrijving: ACTIES.IN_BEHANDELING,
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
             datum: '2024-06-08',
           },
           {
-            omschrijving: ACTIES.VERZOEK_MEER_INFORMATIE,
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-09',
           },
         ],
@@ -222,16 +228,16 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         resultaat: null,
         procesAanvraagActieOmschrijvingen: [
-          ACTIES.IN_BEHANDELING,
-          ACTIES.VERZOEK_MEER_INFORMATIE,
+          WMO_ACTIONS.IN_BEHANDELING,
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
         ],
         procesAanvraagActies: [
           {
-            omschrijving: ACTIES.VERZOEK_MEER_INFORMATIE,
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-09',
           },
           {
-            omschrijving: ACTIES.IN_BEHANDELING,
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
             datum: '2024-06-12',
           },
         ],
@@ -244,16 +250,16 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         resultaat: null,
         procesAanvraagActieOmschrijvingen: [
-          ACTIES.IN_BEHANDELING,
-          ACTIES.VERZOEK_MEER_INFORMATIE,
+          WMO_ACTIONS.IN_BEHANDELING,
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
         ],
         procesAanvraagActies: [
           {
-            omschrijving: ACTIES.VERZOEK_MEER_INFORMATIE,
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-09',
           },
           {
-            omschrijving: ACTIES.IN_BEHANDELING,
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
             datum: '2024-06-09',
           },
         ],
@@ -266,12 +272,12 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         resultaat: null,
         procesAanvraagActieOmschrijvingen: [
-          ACTIES.IN_BEHANDELING,
-          ACTIES.VERZOEK_MEER_INFORMATIE,
+          WMO_ACTIONS.IN_BEHANDELING,
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
         ],
         procesAanvraagActies: [
           {
-            omschrijving: ACTIES.IN_BEHANDELING,
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
             datum: '2024-06-12',
           },
         ],
@@ -283,7 +289,9 @@ describe('wmo-generic', () => {
     it('isMeerInformatieOntvangen is true when a decision exists and Verzoek is present', () => {
       const aanvraag = getAanvraagTransformed({
         documenten: [DOC_BESLUIT],
-        procesAanvraagActieOmschrijvingen: [ACTIES.VERZOEK_MEER_INFORMATIE],
+        procesAanvraagActieOmschrijvingen: [
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+        ],
       });
 
       expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(true);
@@ -293,16 +301,16 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         documenten: [DOC_BESLUIT, DOC_MEER_INFORMATIE],
         procesAanvraagActieOmschrijvingen: [
-          ACTIES.VERZOEK_MEER_INFORMATIE,
-          ACTIES.IN_BEHANDELING,
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+          WMO_ACTIONS.IN_BEHANDELING,
         ],
         procesAanvraagActies: [
           {
-            omschrijving: ACTIES.VERZOEK_MEER_INFORMATIE,
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-11',
           },
           {
-            omschrijving: ACTIES.IN_BEHANDELING,
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
             datum: '2024-06-12',
           },
         ],
@@ -315,10 +323,10 @@ describe('wmo-generic', () => {
 
     it('isMeerInformatieOntvangen is false when Verzoek is missing', () => {
       const aanvraag = getAanvraagTransformed({
-        procesAanvraagActieOmschrijvingen: [ACTIES.IN_BEHANDELING],
+        procesAanvraagActieOmschrijvingen: [WMO_ACTIONS.IN_BEHANDELING],
         procesAanvraagActies: [
           {
-            omschrijving: ACTIES.IN_BEHANDELING,
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
             datum: '2024-06-12',
           },
         ],
@@ -330,7 +338,9 @@ describe('wmo-generic', () => {
     it('isMeerInformatieOntvangen is false when In behandeling is missing and there is no decision', () => {
       const aanvraag = getAanvraagTransformed({
         resultaat: null,
-        procesAanvraagActieOmschrijvingen: [ACTIES.VERZOEK_MEER_INFORMATIE],
+        procesAanvraagActieOmschrijvingen: [
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+        ],
       });
 
       expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(false);
@@ -445,7 +455,7 @@ describe('wmo-generic', () => {
     const transformer = getTransformerConfigBesluit(() => true, true);
 
     it('has status Besluit genomen', () => {
-      expect(transformer.status).toBe(STATUSES.BESLUIT_GENOMEN);
+      expect(transformer.status).toBe(WMO_DISPLAY_STATUS.BESLUIT_GENOMEN);
     });
 
     it('returns decision date as datePublished', () => {
