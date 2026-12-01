@@ -5,6 +5,11 @@ import type {
   ZorgnedStatusLineItemTransformerConfig,
 } from '../../../zorgned/zorgned-types.ts';
 import {
+  ACTIE_IN_BEHANDELING,
+  ACTIE_VERZOEK_MEER_INFORMATIE,
+  STATUS_BESLUIT_GENOMEN,
+} from '../wmo-config.ts';
+import {
   EINDE_RECHT,
   EINDE_RECHT_PGB,
   FAKE_DECISION_DOCUMENT_ID,
@@ -113,32 +118,30 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         procesAanvraagActies: [
           {
-            omschrijving: 'Verzoek om meer informatie',
+            omschrijving: ACTIE_VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-09',
           },
           {
-            omschrijving: 'In behandeling bij gemeente',
+            omschrijving: ACTIE_IN_BEHANDELING,
             datum: '2024-06-12',
           },
         ],
       });
 
-      expect(getActionDate(aanvraag, 'in behandeling bij gemeente')).toBe(
-        '2024-06-12'
-      );
+      expect(getActionDate(aanvraag, ACTIE_IN_BEHANDELING)).toBe('2024-06-12');
     });
 
     it('getActionDate matches action descriptions case-insensitively', () => {
       const aanvraag = getAanvraagTransformed({
         procesAanvraagActies: [
           {
-            omschrijving: 'VERZOEK OM MEER INFORMATIE',
+            omschrijving: ACTIE_VERZOEK_MEER_INFORMATIE.toUpperCase(),
             datum: '2024-06-09',
           },
         ],
       });
 
-      expect(getActionDate(aanvraag, 'verzoek om meer informatie')).toBe(
+      expect(getActionDate(aanvraag, ACTIE_VERZOEK_MEER_INFORMATIE)).toBe(
         '2024-06-09'
       );
     });
@@ -147,7 +150,7 @@ describe('wmo-generic', () => {
       const withoutAction = getAanvraagTransformed({
         procesAanvraagActies: [
           {
-            omschrijving: 'Verzoek om meer informatie',
+            omschrijving: ACTIE_VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-09',
           },
         ],
@@ -155,21 +158,19 @@ describe('wmo-generic', () => {
       const withoutDate = getAanvraagTransformed({
         procesAanvraagActies: [
           {
-            omschrijving: 'In behandeling bij gemeente',
+            omschrijving: ACTIE_IN_BEHANDELING,
           },
         ],
       });
 
       expect(
-        getActionDate(withoutAction, 'in behandeling bij gemeente')
+        getActionDate(withoutAction, ACTIE_IN_BEHANDELING)
       ).toBeUndefined();
-      expect(
-        getActionDate(withoutDate, 'in behandeling bij gemeente')
-      ).toBeUndefined();
+      expect(getActionDate(withoutDate, ACTIE_IN_BEHANDELING)).toBeUndefined();
       expect(
         getActionDate(
           getAanvraagTransformed({ procesAanvraagActies: undefined }),
-          'verzoek om meer informatie'
+          ACTIE_VERZOEK_MEER_INFORMATIE
         )
       ).toBeUndefined();
     });
@@ -178,11 +179,11 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         procesAanvraagActieOmschrijvingen: [
           'Melding ontvangen',
-          'Verzoek om meer informatie',
+          ACTIE_VERZOEK_MEER_INFORMATIE,
         ],
       });
 
-      expect(hasAction(aanvraag, 'verzoek om meer informatie')).toBe(true);
+      expect(hasAction(aanvraag, ACTIE_VERZOEK_MEER_INFORMATIE)).toBe(true);
     });
 
     it('hasAction is false when no matching action or action list exists', () => {
@@ -193,10 +194,8 @@ describe('wmo-generic', () => {
         procesAanvraagActieOmschrijvingen: undefined,
       });
 
-      expect(hasAction(withoutAction, 'in behandeling bij gemeente')).toBe(
-        false
-      );
-      expect(hasAction(withoutActions, 'verzoek om meer informatie')).toBe(
+      expect(hasAction(withoutAction, ACTIE_IN_BEHANDELING)).toBe(false);
+      expect(hasAction(withoutActions, ACTIE_VERZOEK_MEER_INFORMATIE)).toBe(
         false
       );
     });
@@ -205,16 +204,16 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         resultaat: null,
         procesAanvraagActieOmschrijvingen: [
-          'In behandeling bij gemeente',
-          'Verzoek om meer informatie',
+          ACTIE_IN_BEHANDELING,
+          ACTIE_VERZOEK_MEER_INFORMATIE,
         ],
         procesAanvraagActies: [
           {
-            omschrijving: 'In behandeling bij gemeente',
+            omschrijving: ACTIE_IN_BEHANDELING,
             datum: '2024-06-08',
           },
           {
-            omschrijving: 'Verzoek om meer informatie',
+            omschrijving: ACTIE_VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-09',
           },
         ],
@@ -227,16 +226,16 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         resultaat: null,
         procesAanvraagActieOmschrijvingen: [
-          'In behandeling bij gemeente',
-          'Verzoek om meer informatie',
+          ACTIE_IN_BEHANDELING,
+          ACTIE_VERZOEK_MEER_INFORMATIE,
         ],
         procesAanvraagActies: [
           {
-            omschrijving: 'Verzoek om meer informatie',
+            omschrijving: ACTIE_VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-09',
           },
           {
-            omschrijving: 'In behandeling bij gemeente',
+            omschrijving: ACTIE_IN_BEHANDELING,
             datum: '2024-06-12',
           },
         ],
@@ -249,16 +248,16 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         resultaat: null,
         procesAanvraagActieOmschrijvingen: [
-          'In behandeling bij gemeente',
-          'Verzoek om meer informatie',
+          ACTIE_IN_BEHANDELING,
+          ACTIE_VERZOEK_MEER_INFORMATIE,
         ],
         procesAanvraagActies: [
           {
-            omschrijving: 'Verzoek om meer informatie',
+            omschrijving: ACTIE_VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-09',
           },
           {
-            omschrijving: 'In behandeling bij gemeente',
+            omschrijving: ACTIE_IN_BEHANDELING,
             datum: '2024-06-09',
           },
         ],
@@ -271,12 +270,12 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         resultaat: null,
         procesAanvraagActieOmschrijvingen: [
-          'In behandeling bij gemeente',
-          'Verzoek om meer informatie',
+          ACTIE_IN_BEHANDELING,
+          ACTIE_VERZOEK_MEER_INFORMATIE,
         ],
         procesAanvraagActies: [
           {
-            omschrijving: 'In behandeling bij gemeente',
+            omschrijving: ACTIE_IN_BEHANDELING,
             datum: '2024-06-12',
           },
         ],
@@ -288,7 +287,7 @@ describe('wmo-generic', () => {
     it('isMeerInformatieOntvangen is true when a decision exists and Verzoek is present', () => {
       const aanvraag = getAanvraagTransformed({
         documenten: [DOC_BESLUIT],
-        procesAanvraagActieOmschrijvingen: ['Verzoek om meer informatie'],
+        procesAanvraagActieOmschrijvingen: [ACTIE_VERZOEK_MEER_INFORMATIE],
       });
 
       expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(true);
@@ -298,16 +297,16 @@ describe('wmo-generic', () => {
       const aanvraag = getAanvraagTransformed({
         documenten: [DOC_BESLUIT, DOC_MEER_INFORMATIE],
         procesAanvraagActieOmschrijvingen: [
-          'Verzoek om meer informatie',
-          'In behandeling bij gemeente',
+          ACTIE_VERZOEK_MEER_INFORMATIE,
+          ACTIE_IN_BEHANDELING,
         ],
         procesAanvraagActies: [
           {
-            omschrijving: 'Verzoek om meer informatie',
+            omschrijving: ACTIE_VERZOEK_MEER_INFORMATIE,
             datum: '2024-06-11',
           },
           {
-            omschrijving: 'In behandeling bij gemeente',
+            omschrijving: ACTIE_IN_BEHANDELING,
             datum: '2024-06-12',
           },
         ],
@@ -320,10 +319,10 @@ describe('wmo-generic', () => {
 
     it('isMeerInformatieOntvangen is false when Verzoek is missing', () => {
       const aanvraag = getAanvraagTransformed({
-        procesAanvraagActieOmschrijvingen: ['In behandeling bij gemeente'],
+        procesAanvraagActieOmschrijvingen: [ACTIE_IN_BEHANDELING],
         procesAanvraagActies: [
           {
-            omschrijving: 'In behandeling bij gemeente',
+            omschrijving: ACTIE_IN_BEHANDELING,
             datum: '2024-06-12',
           },
         ],
@@ -335,7 +334,7 @@ describe('wmo-generic', () => {
     it('isMeerInformatieOntvangen is false when In behandeling is missing and there is no decision', () => {
       const aanvraag = getAanvraagTransformed({
         resultaat: null,
-        procesAanvraagActieOmschrijvingen: ['Verzoek om meer informatie'],
+        procesAanvraagActieOmschrijvingen: [ACTIE_VERZOEK_MEER_INFORMATIE],
       });
 
       expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(false);
@@ -450,7 +449,7 @@ describe('wmo-generic', () => {
     const transformer = getTransformerConfigBesluit(() => true, true);
 
     it('has status Besluit genomen', () => {
-      expect(transformer.status).toBe('Besluit genomen');
+      expect(transformer.status).toBe(STATUS_BESLUIT_GENOMEN);
     });
 
     it('returns decision date as datePublished', () => {
