@@ -155,6 +155,7 @@ function transformVoorzieningenForFrontend(
         statusDateFormatted: defaultDateFormat(statusDate),
         maActieUrls: (aanvraag.maActieUrls as Record<string, string>) ?? {},
         maActies: aanvraag.maActies ?? [],
+        maCategorie: aanvraag.maCategorie ?? [],
         leverancier: aanvraag.leverancier,
       };
 

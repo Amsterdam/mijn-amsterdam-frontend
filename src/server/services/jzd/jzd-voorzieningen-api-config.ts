@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { parseISO } from 'date-fns/parseISO';
 import type z from 'zod';
 
@@ -8,8 +10,10 @@ import type { ZorgnedAanvraagTransformed } from '../zorgned/zorgned-types.ts';
 import { voorzieningenRequestInput } from './jzd-service-config.ts';
 import type {
   JzdApiConfig,
+  JzdVoorzieningActiesConfig,
   ZorgnedAanvraagTransformedWithMaApiProps,
 } from './jzd-types.ts';
+import { parseVoorzieningenCsv } from './jzd-voorzieningen-acties-parser.ts';
 import {
   productGroep,
   wmoStatusLineItemsConfig,
@@ -67,6 +71,36 @@ function maActieUrlsStopzetten(zorgnedAanvraag: ZorgnedAanvraagTransformed) {
   return `${FORMULIEREN_BASE_URL}/stopzettenvoorzieningen.aspx?GUID=${guid}`;
 }
 
+const jzdVoorzieningActiesConfig = parseVoorzieningenCsv(
+  readFileSync(
+    new URL('./data/voorzieningen-acties.csv', import.meta.url),
+    'utf8'
+  )
+);
+
+export function transformStopzettenConfig(
+  voorziening: JzdVoorzieningActiesConfig
+): JzdApiConfig {
+  return {
+    'include.every': {
+      isActueel: true,
+      productIdentificatie: voorziening.productIdentificatie,
+      productsoortCode: voorziening.voorzieningsoortCode,
+      leveringsVorm: voorziening.leveringsVorm,
+    },
+    'exclude.some': {
+      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
+    },
+    assign: {
+      maCategorie: [voorziening.maCategorie],
+      maActies: voorziening.maActies,
+      ...(voorziening.maActies.includes('stopzetten') && {
+        maActieUrls: { stopzetten: maActieUrlsStopzetten },
+      }),
+    },
+  };
+}
+
 const REPARATIEVERZOEK_ACTIE_CONFIG: JzdApiConfig = {
   'include.every': {
     isActueel: true,
@@ -105,6 +139,10 @@ const REPARATIEVERZOEK_ACTIE_CONFIG_PGB: JzdApiConfig = {
   },
 };
 
+const STOPZETTEN_ACTIE_CONFIG: JzdApiConfig[] = jzdVoorzieningActiesConfig.map(
+  (voorziening) => transformStopzettenConfig(voorziening)
+);
+
 export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
   // // // // // // // // // // // // // // // // // //
   // Reparatieverzoek action for WRA products  // // //
@@ -114,307 +152,7 @@ export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
   // // // // // // // // // //
   // Stopzetten actions // // //
   // // // // // // // // // //
-
-  /////////////////////////////
-  // Leerlingenvervoer ////////
-  /////////////////////////////
-  {
-    assign: {
-      maCategorie: ['A-LLV'],
-      maActies: ['stopzetten', 'stopzetten-tijdelijk'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      isActueel: true,
-      productIdentificatie: [
-        'LLVFV',
-        'LLVOVA',
-        'LLVOVV',
-        'LLVEV',
-        'LLVAV',
-        'LLVAVG',
-      ],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  //////////////////////////////////////////////////////
-  // Stopzetten via content pagina verwijzingen ////////
-  //////////////////////////////////////////////////////
-  {
-    assign: {
-      maCategorie: ['B-WMO'],
-      maActies: ['stopzetten-niet-via-formulier'],
-    },
-    'include.every': {
-      leveringsVorm: (voorziening) => voorziening.leveringsVorm !== 'PGB',
-      isActueel: true,
-      productsoortCode: [
-        'AO1',
-        'AO2',
-        'AO3',
-        'AO4',
-        'AO5',
-        'AO6',
-        'AO7',
-        'AO8',
-        'AWBG',
-        'BSW',
-        'DBA',
-        'DBH',
-        'DBL',
-        'DBS',
-        'DT',
-        'KVB',
-        'LGO',
-        'MAO',
-        'WMH',
-      ],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  /////////////////////////////
-  // PGB HBH //////////////////
-  /////////////////////////////
-  {
-    assign: {
-      maCategorie: ['C-01'],
-      maActies: ['stopzetten'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      leveringsVorm: 'PGB',
-      isActueel: true,
-      productsoortCode: ['WMH'],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  /////////////////////////////
-  // Pgb DB/LO/BV/AIO /////////
-  /////////////////////////////
-  {
-    assign: {
-      maCategorie: ['C-02'],
-      maActies: ['stopzetten'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      leveringsVorm: 'PGB',
-      isActueel: true,
-      productsoortCode: [
-        'AO1',
-        'AO2',
-        'AO3',
-        'AO4',
-        'AO5',
-        'AO6',
-        'AO7',
-        'AO8',
-        'AWBG',
-        'BSW',
-        'DBA',
-        'DBH',
-        'DBL',
-        'DBS',
-        'DT',
-        'KVB',
-        'LGO',
-        'MAO',
-      ],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  /////////////////////////////////////////
-  // PGB Vervoer naar dagbesteding ////////
-  /////////////////////////////////////////
-  {
-    assign: {
-      maCategorie: ['C-03'],
-      maActies: ['stopzetten', 'stopzetten-tijdelijk'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      leveringsVorm: 'PGB',
-      isActueel: true,
-      productsoortCode: ['VVD'],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  /////////////////////////////
-  // Hulpmiddelen (ZIN) ///////
-  /////////////////////////////
-  {
-    assign: {
-      maCategorie: ['D-01'],
-      maActies: ['stopzetten'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      leveringsVorm: 'ZIN',
-      isActueel: true,
-      productsoortCode: [
-        'AAN',
-        'AUT',
-        'GBW',
-        'FIE',
-        'ROL',
-        'SCO',
-        'OVE',
-        'RWD',
-        'RWT',
-      ],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  /////////////////////////////
-  // Hulpmiddelen (PGB) ///////
-  /////////////////////////////
-  {
-    assign: {
-      maCategorie: ['D-02'],
-      maActies: ['stopzetten'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      leveringsVorm: 'PGB',
-      isActueel: true,
-      productsoortCode: ['AAN', 'FIE', 'ROL', 'SCO', 'OVE', 'RWD', 'RWT'],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  ////////////////////////////////////////
-  // Woonruimte aanpassingen (ZIN) ///////
-  ////////////////////////////////////////
-  {
-    assign: {
-      maCategorie: ['D-03'],
-      maActies: ['stopzetten'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      leveringsVorm: 'ZIN',
-      isActueel: true,
-      productsoortCode: ['WGW', 'WRA', 'WRA2', 'WRA3', 'WRA5', 'OVW'],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  //////////////////////////////////////////////////////
-  // Woonruimte aanpassingen en trapliften (PGB) ///////
-  //////////////////////////////////////////////////////
-  {
-    assign: {
-      maCategorie: ['D-04'],
-      maActies: ['stopzetten'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      leveringsVorm: 'PGB',
-      isActueel: true,
-      productsoortCode: ['WGW', 'WRA', 'WRA2', 'WRA3', 'WRA5', 'OVW', 'WRA1'],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  /////////////////////
-  // Trapliften ///////
-  /////////////////////
-  {
-    assign: {
-      maCategorie: ['D-05'],
-      maActies: ['stopzetten'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      isActueel: true,
-      productsoortCode: ['WRA1'],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  /////////////////////////
-  // Vervoerskosten ///////
-  /////////////////////////
-  {
-    assign: {
-      maCategorie: ['D-06'],
-      maActies: ['stopzetten'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      isActueel: true,
-      productsoortCode: ['FIN', 'MVV', 'VVK'],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  //////////////////////////////////
-  // Verhuiskostenvergoeding ///////
-  //////////////////////////////////
-  {
-    assign: {
-      maCategorie: ['D-07'],
-      maActies: ['stopzetten-niet-via-formulier'],
-    },
-    'include.every': {
-      isActueel: true,
-      productsoortCode: ['VHK'],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  /////////////////////
-  // Oplaadpunt ///////
-  /////////////////////
-  {
-    assign: {
-      maCategorie: ['D-08'],
-      maActies: ['stopzetten'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      isActueel: true,
-      productsoortCode: ['WRA4'],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
-  //////////////////////////////////////////
-  // AOV aanvullend openbaar vervoer ///////
-  //////////////////////////////////////////
-  {
-    assign: {
-      maCategorie: ['E-01'],
-      maActies: ['stopzetten'],
-      maActieUrls: { stopzetten: maActieUrlsStopzetten },
-    },
-    'include.every': {
-      isActueel: true,
-      productsoortCode: ['AOV'],
-    },
-    'exclude.some': {
-      productIdentificatie: PRODUCT_IDS_EXCLUDED_FROM_ACTIONS,
-    },
-  },
+  ...STOPZETTEN_ACTIE_CONFIG,
   // // // // // // // // // // // // // // // // // // // // // // // // //
   // No specific actions assigned, but we still want to make these items available in the API for filtering based on productgroep.
   // // // // // // // // // // // // // // // // // // // // // // // // //

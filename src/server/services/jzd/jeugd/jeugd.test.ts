@@ -148,6 +148,15 @@ const LLV_STATUS_SCENARIOS = [
   },
 ];
 
+vi.mock('node:fs', () => ({
+  readFileSync: vi.fn(() =>
+    [
+      'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie',
+      'TEST-LLV\tLLV\t\t\t',
+    ].join('\n')
+  ),
+}));
+
 vi.mock('../../zorgned/zorgned-service', async (importOriginal) => ({
   ...(await importOriginal()),
   fetchAanvragen: vi.fn(),
@@ -177,6 +186,7 @@ describe('fetchLeerlingenvervoer', () => {
       content: [
         {
           id: VOORZIENING_ID,
+          maCategorie: ['C-02'],
           prettyID: VOORZIENING_ID,
           datumAanvraag: '2025-03-27',
           datumBeginLevering: null,
@@ -275,6 +285,14 @@ describe('fetchLeerlingenvervoer', () => {
     });
 
     const response = await fetchLeerlingenvervoer(AUTH_PROFILE_AND_TOKEN);
+    expect(
+      response.content?.find((voorziening) => voorziening.id === VOORZIENING_ID)
+        ?.maCategorie
+    ).toEqual(['C-02']);
+    expect(
+      response.content?.find((voorziening) => voorziening.id === '2735835706')
+        ?.maCategorie
+    ).toEqual([]);
     expect(fetchAanvragen).toHaveBeenCalledWith(
       AUTH_PROFILE_AND_TOKEN.profile.id,
       {

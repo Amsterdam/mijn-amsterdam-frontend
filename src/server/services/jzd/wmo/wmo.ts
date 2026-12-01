@@ -115,6 +115,7 @@ function transformVoorzieningForFrontend(
     steps,
     // NOTE: Keep! This field is added specifically for the Tips api.
     itemTypeCode: aanvraag.productsoortCode ?? '',
+    productIndentificatie: aanvraag.productIdentificatie ?? '',
     decision:
       hasDecision(aanvraag) && aanvraag.resultaat
         ? capitalizeFirstLetter(aanvraag.resultaat)
@@ -126,6 +127,7 @@ function transformVoorzieningForFrontend(
     statusDateFormatted: getLatestStatusDate(steps, true),
     maActieUrls: {},
     maActies: [],
+    maCategorie: [],
   };
 
   if (disclaimer) {
@@ -181,6 +183,7 @@ export async function fetchWmo(
         if (aanvraag.maActies) {
           return Object.assign(voorzieningTransformedBase, {
             maActies: aanvraag.maActies,
+            maCategorie: aanvraag.maCategorie ?? [],
             ...(aanvraag.maActieUrls
               ? { maActieUrls: aanvraag.maActieUrls }
               : {}),
