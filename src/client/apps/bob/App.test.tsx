@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { bffApi } from '../../../testing/utils.ts';
 import { MIJN_AMSTERDAM } from '../../../universal/config/app.ts';
-import { mockFooterRequest } from '../../components/MainFooter/MainFooter.test.tsx';
+import { mockFooterRequest } from '../../components/MainFooter/MainFooter.test-utils.ts';
 import { App } from './App.tsx';
 
 const mocks = vi.hoisted(() => {
@@ -57,7 +57,7 @@ describe('App', () => {
   });
 
   it('Renders Landing Page', async () => {
-    bffApi.get('/services/cms/footer').reply(200);
+    bffApi.get('/services/footer').reply(200);
     bffApi
       .get('/services/cms/maintenance-notifications?page=landingspagina')
       .reply(200);
@@ -77,7 +77,7 @@ describe('App', () => {
   });
 
   it('Renders Dashboard', async () => {
-    bffApi.get('/services/cms/footer').reply(200);
+    bffApi.get('/services/footer').reply(200);
     bffApi.get('/services/all').reply(200);
     bffApi.get('/services/search-config').reply(200);
 

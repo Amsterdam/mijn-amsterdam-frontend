@@ -1,4 +1,3 @@
-import FOOTER from '../fixtures/cms-footer.json' with { type: 'json' };
 import DETAIL_RESPONSE from '../fixtures/cms-maintenance-notifications-item.json' with {
   type: 'json',
 };
@@ -6,14 +5,14 @@ import PRODUCTEN_OP_MA from '../fixtures/cms-producten.json' with {
   type: 'json',
 };
 import { loadFixtureAndReplaceBaseUrl } from '../helpers/load-fixture-and-replace-base-url.ts';
+import { defineMockRoutes } from '../route-registry.ts';
 import { MOCK_BASE_PATH } from '../settings.ts';
-import type { MockRouteDefinition } from '../types.ts';
 
 const ALLE_RESPONSE = loadFixtureAndReplaceBaseUrl(
   'cms-maintenance-notifications-alle.json'
 );
 
-export const routes: MockRouteDefinition[] = [
+export const routes = defineMockRoutes([
   {
     id: 'get-cms-maintainance-notifications-alle',
     url: `${MOCK_BASE_PATH}/cms/storingsmeldingen/alle-meldingen-mijn-amsterdam`,
@@ -59,14 +58,4 @@ export const routes: MockRouteDefinition[] = [
       },
     },
   },
-  {
-    id: 'get-cms-footer',
-    url: `${MOCK_BASE_PATH}/cms/algemene_onderdelen/xxv/footer-xxv/`,
-    method: 'GET',
-    handler: {
-      type: 'json',
-      status: 200,
-      body: FOOTER,
-    },
-  },
-];
+]);
