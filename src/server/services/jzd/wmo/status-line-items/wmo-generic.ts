@@ -12,8 +12,7 @@ import type {
   ZorgnedStatusLineItemTransformerConfig,
 } from '../../../zorgned/zorgned-types.ts';
 import {
-  ACTIE_IN_BEHANDELING,
-  ACTIE_VERZOEK_MEER_INFORMATIE,
+  ACTIES,
   DOCUMENT_PGB_BESLUIT,
   DOCUMENT_TITLE_BESLUIT_STARTS_WITH,
   DOCUMENT_TITLE_MEER_INFORMATIE_STARTS_WITH,
@@ -116,7 +115,7 @@ export function hasAction(
 export function isMeerInformatieVerzoekAfterDecision(
   aanvraag: ZorgnedAanvraagTransformed
 ) {
-  const dateVerzoek = getActionDate(aanvraag, ACTIE_VERZOEK_MEER_INFORMATIE);
+  const dateVerzoek = getActionDate(aanvraag, ACTIES.VERZOEK_MEER_INFORMATIE);
   const dateBesluit = getDecisionDate(aanvraag);
 
   return (
@@ -131,9 +130,9 @@ export function isMeerInformatieOntvangenVisible(
 ) {
   const hasMeerInformatieVerzoek = hasAction(
     aanvraag,
-    ACTIE_VERZOEK_MEER_INFORMATIE
+    ACTIES.VERZOEK_MEER_INFORMATIE
   );
-  const hasInBehandeling = hasAction(aanvraag, ACTIE_IN_BEHANDELING);
+  const hasInBehandeling = hasAction(aanvraag, ACTIES.IN_BEHANDELING);
 
   if (
     !hasMeerInformatieVerzoek ||
@@ -150,8 +149,8 @@ export function isMeerInformatieOntvangenVisible(
     return false;
   }
 
-  const dateInBehandeling = getActionDate(aanvraag, ACTIE_IN_BEHANDELING);
-  const dateVerzoek = getActionDate(aanvraag, ACTIE_VERZOEK_MEER_INFORMATIE);
+  const dateInBehandeling = getActionDate(aanvraag, ACTIES.IN_BEHANDELING);
+  const dateVerzoek = getActionDate(aanvraag, ACTIES.VERZOEK_MEER_INFORMATIE);
 
   return !(
     dateInBehandeling &&
@@ -240,10 +239,10 @@ export const MEER_INFORMATIE_ONTVANGEN: ZorgnedStatusLineItemTransformerConfig =
     status: STATUS_MEER_INFORMATIE_ONTVANGEN,
     isVisible: (aanvraag) => isMeerInformatieOntvangenVisible(aanvraag),
     datePublished: (aanvraag) =>
-      getActionDate(aanvraag, ACTIE_IN_BEHANDELING) ?? '',
+      getActionDate(aanvraag, ACTIES.IN_BEHANDELING) ?? '',
     isChecked: () => true,
     isActive: (aanvraag) =>
-      !hasDecision(aanvraag) && !hasAction(aanvraag, ACTIE_IN_BEHANDELING),
+      !hasDecision(aanvraag) && !hasAction(aanvraag, ACTIES.IN_BEHANDELING),
     description: () => {
       return '<p>Bedankt voor de aanvullende gegevens. Uw melding wordt nu behandeld.</p>';
     },

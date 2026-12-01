@@ -3,9 +3,11 @@ import { parseISO } from 'date-fns';
 import type { BeschikkingsResultaat } from '../../zorgned/zorgned-types.ts';
 import type { DisplayStatus } from './wmo-types.ts';
 
-export const ACTIE_VERZOEK_MEER_INFORMATIE = 'verzoek om meer informatie';
-// Action "In behandeling bij gemeente" means that the additional information been received
-export const ACTIE_IN_BEHANDELING = 'in behandeling bij gemeente';
+export const ACTIES = {
+  VERZOEK_MEER_INFORMATIE: 'verzoek om meer informatie',
+  // Action "In behandeling bij gemeente" means that the additional information has been received.
+  IN_BEHANDELING: 'in behandeling bij gemeente',
+} as const;
 
 export const REDEN_AFSLUITEN_VERVALLEN = 'Vervallen' as const;
 
