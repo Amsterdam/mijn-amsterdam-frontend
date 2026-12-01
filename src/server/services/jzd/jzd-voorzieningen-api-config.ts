@@ -143,8 +143,6 @@ const STOPZETTEN_ACTIE_CONFIG: JzdApiConfig[] = jzdVoorzieningActiesConfig.map(
   (voorziening) => transformStopzettenConfig(voorziening)
 );
 
-console.log(STOPZETTEN_ACTIE_CONFIG);
-
 export const jzdVoorzieningenApiConfig: JzdApiConfig[] = [
   // // // // // // // // // // // // // // // // // //
   // Reparatieverzoek action for WRA products  // // //
