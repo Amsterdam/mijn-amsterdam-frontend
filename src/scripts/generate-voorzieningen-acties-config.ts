@@ -7,6 +7,7 @@ import { z } from 'zod';
 import {
   type JzdVoorzieningActiesConfig,
   MA_ACTIE_VALUES,
+  MA_CATEGORIE_VALUES,
 } from '../server/services/jzd/jzd-types.ts';
 
 const columns = [
@@ -22,7 +23,7 @@ const rowSchema = z.object({
   Voorzieningsoortcode: z.string().min(1),
   Leveringsvorm: z.enum(['ZIN', 'PGB', '']),
   maActies: z.union([z.enum(MA_ACTIE_VALUES), z.literal('')]),
-  maCategorie: z.string(),
+  maCategorie: z.enum(MA_CATEGORIE_VALUES),
 });
 
 export function parseVoorzieningenCsv(

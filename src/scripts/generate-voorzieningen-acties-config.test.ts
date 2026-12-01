@@ -10,7 +10,7 @@ const header =
 
 describe('generate voorzieningen config', () => {
   test('maps columns, preserves identifiers and duplicates, and parses quoted cells', () => {
-    const row = '002816\tAO1\tPGB\tstopzetten\t"C-02, extra"';
+    const row = '002816\tAO1\tPGB\tstopzetten\t"C-02"';
     const voorzieningen = parseVoorzieningenCsv(
       `\uFEFF${header}\r\n${row}\r\n${row}\r\n`
     );
@@ -19,7 +19,7 @@ describe('generate voorzieningen config', () => {
       voorzieningsoortCode: 'AO1',
       leveringsVorm: 'PGB',
       maActies: ['stopzetten'],
-      maCategorie: 'C-02, extra',
+      maCategorie: 'C-02',
     };
     expect(voorzieningen).toEqual([expected, expected]);
   });
@@ -43,9 +43,18 @@ describe('generate voorzieningen config', () => {
   test.each([
     ['unknown action', `${header}\n123\tAO1\tPGB\tunknown\tC-02`],
     ['invalid delivery form', `${header}\n123\tAO1\tunknown\tstopzetten\tC-02`],
+    ['unknown category', `${header}\n123\tAO1\tPGB\tstopzetten\tUNKNOWN`],
     ['missing identifier', `${header}\n\tAO1\tPGB\tstopzetten\tC-02`],
   ])('rejects %s with record context', (_description, csv) => {
     expect(() => parseVoorzieningenCsv(csv)).toThrow('Invalid CSV record 1');
+  });
+
+  test('allows an empty category', () => {
+    expect(
+      parseVoorzieningenCsv(
+        `${header}\n123\tAO1\tPGB\tstopzetten\t`
+      )[0]?.maCategorie
+    ).toBe('');
   });
 
   test.each([
@@ -60,9 +69,9 @@ describe('generate voorzieningen config', () => {
     expect(() => parseVoorzieningenCsv(csv)).toThrow();
   });
 
-  test('renders an importable TypeScript array with escaped strings', () => {
+  test('renders an importable TypeScript config array', () => {
     const voorzieningen = parseVoorzieningenCsv(
-      `${header}\n123\tAO1\tPGB\tstopzetten\t"C-02\\extra"`
+      `${header}\n123\tAO1\tPGB\tstopzetten\tVraag bij klant`
     );
     const source = renderVoorzieningenConfig(voorzieningen);
     const { outputText } = ts.transpileModule(source, {
@@ -70,6 +79,6 @@ describe('generate voorzieningen config', () => {
     });
     const exports: Record<string, unknown> = {};
     new Function('exports', outputText)(exports);
-    expect(exports.example).toEqual(voorzieningen);
+    expect(exports.jzdVoorzieningActiesConfig).toEqual(voorzieningen);
   });
 });

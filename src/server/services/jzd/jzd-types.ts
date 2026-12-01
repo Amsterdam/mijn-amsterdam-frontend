@@ -11,6 +11,24 @@ export const MA_ACTIE_VALUES = [
   'stopzetten-niet-via-formulier',
 ] as const;
 
+export const MA_CATEGORIE_VALUES = [
+  '',
+  'A-LLV',
+  'B-WMO',
+  'C-01',
+  'C-02',
+  'C-03',
+  'D-01',
+  'D-02',
+  'D-03',
+  'D-04',
+  'D-05',
+  'D-06',
+  'D-08',
+  'E-01',
+  'Vraag bij klant',
+] as const;
+
 export type maActie = (typeof MA_ACTIE_VALUES)[number];
 
 export type JzdVoorzieningActiesConfig = {
