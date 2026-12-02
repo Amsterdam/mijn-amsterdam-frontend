@@ -21,10 +21,15 @@
  * Command options
  * ---------------
  *
- * --out-file-digid-test-accounts=<filepath> (-f) to decide where to -
- * save the test account json overview this will overwrite the local file by default.
+ * --out-file-name-digid-test-accounts-json=<filename> sets the test account overview filename.
  *
- * --out-excel-dir (-e) Decide in which directory the excel will be placed for e.q 'artifact'.
+ * --out-file-name-user-data-excel=<filename> sets the Excel overview filename.
+ *
+ * --out-file-name-user-data-json=<filename> sets the full service results JSON filename.
+ * The JSON is keyed by test-account usernames, with the collected
+ * service results as values.
+ *
+ * --out-artifact-dir=<directory> sets the output directory for all three files.
  *
  * Tips
  * =========
@@ -40,7 +45,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { differenceInYears, parseISO } from 'date-fns';
+import { differenceInYears, format, parseISO } from 'date-fns';
 import * as XLSX from 'xlsx';
 
 import { themaConfig as themaAfis } from '../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
@@ -148,6 +153,10 @@ const { values: args } = parseArgs({
       type: 'string',
       default: `userdata-overview_${day}-${month}-${year}.xlsx`,
     },
+    'out-file-name-user-data-json': {
+      type: 'string',
+      default: `userdata_${day}-${month}-${year}.json`,
+    },
     'out-artifact-dir': {
       type: 'string',
       default: '.',
@@ -241,7 +250,15 @@ function createDigidTestAccountsOverviewFile(resultsByUser: ResultsByUser) {
   try {
     fs.writeFileSync(
       fileName,
-      JSON.stringify({ tableHeaders, accounts }, null, 2)
+      JSON.stringify(
+        {
+          lastUpdatedAt: format(now, 'yyyy MMM dd').toLowerCase(),
+          tableHeaders,
+          accounts,
+        },
+        null,
+        2
+      )
     );
   } catch (error) {
     console.error('Error writing digid test accounts overview file:', error);
@@ -250,11 +267,23 @@ function createDigidTestAccountsOverviewFile(resultsByUser: ResultsByUser) {
   return fileName;
 }
 
+function createUserDataFile(resultsByUser: ResultsByUser, fileName: string) {
+  fs.writeFileSync(fileName, JSON.stringify(resultsByUser, null, 2));
+  return fileName;
+}
+
 async function generateOverview() {
   return getServiceResults().then((resultsByUser) => {
     return {
       excelFile: createDigidTestAccountsExcelFile(resultsByUser),
       overviewFile: createDigidTestAccountsOverviewFile(resultsByUser),
+      userDataFile: createUserDataFile(
+        resultsByUser,
+        path.join(
+          args['out-artifact-dir'],
+          args['out-file-name-user-data-json']
+        )
+      ),
     };
   });
 }
@@ -264,7 +293,9 @@ function getDigidTestAccountSelectionProps(serviceResults: ServiceResults) {
   return {
     ...brpBasedProperties,
     heeftStadspas:
-      (serviceResults.HLI?.content?.stadspas?.stadspassen?.length ?? 0) > 0,
+      (serviceResults.HLI?.content?.stadspas?.stadspassen?.length ?? 0) > 0
+        ? 'Ja'
+        : 'Nee',
     availableThemas: Object.values(getAvailableUserThemas(serviceResults))
       .filter(Boolean)
       .join(', '),
@@ -1079,7 +1110,7 @@ async function main() {
   const result = await generateOverview();
 
   process.stdout.write(
-    `Generated files:\n${result.excelFile}\n${result.overviewFile}\n`
+    `Generated files:\n${result.excelFile}\n${result.overviewFile}\n${result.userDataFile}\n`
   );
 }
 
@@ -1088,5 +1119,8 @@ if (import.meta.main) {
 }
 
 export const forTesting = {
+  createUserDataFile,
+  getDigidTestAccountSelectionProps,
   getAvailableUserThemas,
+  formatOverviewUpdateDate,
 };

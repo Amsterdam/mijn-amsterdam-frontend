@@ -219,7 +219,9 @@ async function sendRenderedTestAccountTable(
   );
 
   const renderProps = {
-    title: 'Selecteer een testaccount',
+    title: testAccountsOverview?.lastUpdatedAt
+      ? `Selecteer een testaccount | Laatste update op: ${testAccountsOverview.lastUpdatedAt}`
+      : 'Selecteer een testaccount',
     tableHeaders: testAccountsData.tableHeaders,
     tableRows: accountsWithLoginLink,
   };
