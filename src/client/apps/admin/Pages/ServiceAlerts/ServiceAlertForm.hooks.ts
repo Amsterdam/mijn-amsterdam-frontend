@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from 'react';
 
+import { htmlToDOM } from 'html-react-parser';
 import { useNavigate } from 'react-router';
 
 import type {
@@ -7,6 +8,7 @@ import type {
   ServiceAlertsOverview,
 } from '../../../../../server/services/service-alerts/service-alerts.types.ts';
 import { dateFormat } from '../../../../../universal/helpers/date.ts';
+import { sanitizeToPlainText } from '../../../../../universal/helpers/sanitize-to-plain-text.ts';
 import {
   sendJSONPostRequest,
   useBffApi,
@@ -26,12 +28,21 @@ function getTime(date: string | undefined) {
   return dateFormat(date ?? new Date(), 'HH:mm');
 }
 
-function getInitialValues(
+function getBodyForForm(body: string) {
+  const sanitizedBody = sanitizeToPlainText(body);
+  const textNodes = htmlToDOM(sanitizedBody);
+
+  return textNodes
+    .map((node) => (node.type === 'text' ? node.data : ''))
+    .join('');
+}
+
+export function getServiceAlertFormInitialValues(
   serviceAlert?: ServiceAlertsOverview[number]
 ): ServiceAlertFormState {
   return {
     title: serviceAlert?.title ?? '',
-    body: serviceAlert?.body ?? '',
+    body: getBodyForForm(serviceAlert?.body ?? ''),
     type: serviceAlert?.type,
     displayLocation: serviceAlert?.displayLocation,
     themaId: serviceAlert?.themaId ?? '',
@@ -49,7 +60,9 @@ export function useServiceAlertForm(
 ) {
   const navigate = useNavigate();
   const [hasSubmitted, setHasSubmitted] = useState(false);
-  const [values, setValues] = useState(() => getInitialValues(serviceAlert));
+  const [values, setValues] = useState(() =>
+    getServiceAlertFormInitialValues(serviceAlert)
+  );
   const linkControls = useServiceAlertLinks(serviceAlert?.links);
   const [errors, setErrors] = useState<ServiceAlertFormErrors>({});
   const upsertServiceAlert = useBffApi<{ success: boolean }, ServiceAlertInput>(
