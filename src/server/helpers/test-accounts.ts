@@ -6,6 +6,7 @@ import { getFromEnv, getValueMapFromEnv } from './env.ts';
 export type TestUserData<TAccount = TestUserAccount> = {
   tableHeaders: TableHeader[];
   accounts: TAccount[];
+  lastUpdatedAt?: string;
 };
 type TableHeader = {
   displayName: string;
