@@ -1,5 +1,3 @@
-import { Fragment } from 'react';
-
 import {
   Button,
   DataList,
@@ -54,39 +52,33 @@ export function ServiceAlertFormLinks({
       <FieldError errors={errors} field="links" />
       <DataList>
         {links.map((link, index) => (
-          <Fragment key={index}>
-            <DataList.Item>
-              <DataList.Key>Label</DataList.Key>
-              <DataList.Value>{link.label}</DataList.Value>
-            </DataList.Item>
-            <DataList.Item>
-              <DataList.Key>URL</DataList.Key>
-              <DataList.Value>
-                <Link href={link.url} target="_blank" rel="noreferrer">
-                  {link.url}
-                </Link>
-              </DataList.Value>
-              <DataList.Actions>
-                <IconButton
-                  label={`Verplaats link ${index + 1} omhoog`}
-                  svg={ChevronUpIcon}
-                  disabled={index === 0}
-                  onClick={() => moveLink(index, 'up')}
-                />
-                <IconButton
-                  label={`Verplaats link ${index + 1} omlaag`}
-                  svg={ChevronDownIcon}
-                  disabled={index === links.length - 1}
-                  onClick={() => moveLink(index, 'down')}
-                />
-                <IconButton
-                  label={`Verwijder link ${index + 1}`}
-                  svg={CloseIcon}
-                  onClick={() => removeLink(index)}
-                />
-              </DataList.Actions>
-            </DataList.Item>
-          </Fragment>
+          <DataList.Item key={index}>
+            <DataList.Key>{link.label}</DataList.Key>
+            <DataList.Value>
+              <Link href={link.url} target="_blank" rel="noreferrer">
+                {link.url}
+              </Link>
+            </DataList.Value>
+            <DataList.Actions>
+              <IconButton
+                label={`Verplaats link ${index + 1} omhoog`}
+                svg={ChevronUpIcon}
+                disabled={index === 0}
+                onClick={() => moveLink(index, 'up')}
+              />
+              <IconButton
+                label={`Verplaats link ${index + 1} omlaag`}
+                svg={ChevronDownIcon}
+                disabled={index === links.length - 1}
+                onClick={() => moveLink(index, 'down')}
+              />
+              <IconButton
+                label={`Verwijder link ${index + 1}`}
+                svg={CloseIcon}
+                onClick={() => removeLink(index)}
+              />
+            </DataList.Actions>
+          </DataList.Item>
         ))}
       </DataList>
       {linkValidationMessage && (
@@ -132,7 +124,7 @@ export function ServiceAlertFormLinks({
         variant="secondary"
         onClick={addLink}
       >
-        Voeg nog een link toe
+        Link toevoegen
       </Button>
     </FieldSet>
   );
