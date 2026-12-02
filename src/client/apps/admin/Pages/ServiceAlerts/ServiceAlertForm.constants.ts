@@ -1,14 +1,20 @@
 import type { ServiceAlertInput } from '../../../../../server/services/service-alerts/service-alerts.types.ts';
-import {
-  themaId as myAreaThemaId,
-  themaTitle as myAreaThemaTitle,
-} from '../../../../components/MyArea/MyArea-thema-config.ts';
-import {
-  SERVICE_ALERT_THEMA_IDS,
-  type ServiceAlertThemaID,
-} from '../../../bob/config/service-alert-themas.ts';
+import type { ServiceAlertThemaID } from '../../../../../universal/helpers/service-alerts.ts';
+import { categoryMenuItems } from '../../../../components/MainMenu/MainMenu.constants.ts';
 import { myThemasMenuItems } from '../../../bob/config/thema.ts';
 import type { ServiceAlertSelectOption } from './ServiceAlertForm.types.ts';
+
+// These themes link to external services and have no in-app page for alerts.
+export const EXTERNAL_ONLY_THEMA_IDS = [
+  'BELASTINGEN',
+  'MILIEUZONE',
+  'OVERTREDINGEN',
+  'SUBSIDIES',
+  'SVWI',
+] as const;
+
+export type ServiceAlertThemaOption =
+  ServiceAlertSelectOption<ServiceAlertThemaID>;
 
 export const serviceAlertTypes = [
   { value: 'info', label: 'Informatie' },
@@ -35,21 +41,32 @@ export const serviceAlertDisplayLocations = [
   ServiceAlertInput['displayLocation']
 >[];
 
-// Mijn buurt is no thema menu item, so its title comes from its own config.
-function getServiceAlertThemaLabel(themaId: ServiceAlertThemaID) {
-  if (themaId === myAreaThemaId) {
-    return myAreaThemaTitle;
-  }
+const themaMenuItemsWithPages = [
+  ...myThemasMenuItems,
+  // Only profile-specific categories like Mijn buurt can show thema alerts.
+  ...categoryMenuItems.filter(
+    (item) => 'profileTypes' in item && !!item.profileTypes?.length
+  ),
+];
 
-  const title = myThemasMenuItems.find(({ id }) => id === themaId)?.title;
-  return typeof title === 'string' ? title : themaId;
-}
+const serviceAlertMenuItems = themaMenuItemsWithPages
+  .filter(
+    ({ id }) =>
+      !EXTERNAL_ONLY_THEMA_IDS.some((externalThemaID) => externalThemaID === id)
+  )
+  // Some themes have multiple menu entries with the same ID, such as Erfpacht.
+  .filter(
+    (menuItem, index, menuItems) =>
+      menuItems.findIndex((item) => item.id === menuItem.id) === index
+  );
 
-export const serviceAlertThemas: ServiceAlertSelectOption<ServiceAlertThemaID>[] =
-  SERVICE_ALERT_THEMA_IDS.map((themaId) => ({
-    value: themaId,
-    label: getServiceAlertThemaLabel(themaId),
-  })).toSorted((a, b) => a.label.localeCompare(b.label, 'nl'));
+export const serviceAlertThemas: ServiceAlertThemaOption[] =
+  serviceAlertMenuItems
+    .map(({ id, title }) => ({
+      value: id,
+      label: typeof title === 'string' ? title : id,
+    }))
+    .toSorted((a, b) => a.label.localeCompare(b.label, 'nl'));
 
 export const serviceAlertFormFieldIds = {
   title: 'service-alert-title',

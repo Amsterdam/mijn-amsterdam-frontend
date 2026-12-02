@@ -1,6 +1,5 @@
 import z from 'zod';
 
-import { SERVICE_ALERT_THEMA_IDS } from '../../../client/apps/bob/config/service-alert-themas.ts';
 import { sanitizeToPlainText } from '../../../universal/helpers/sanitize-to-plain-text.ts';
 import type {
   LinkProps,
@@ -34,7 +33,7 @@ export const serviceAlertInput = z
       .pipe(z.string().trim().min(1)),
     type: z.enum(SERVICE_ALERT_TYPES),
     displayLocation: z.enum(SERVICE_ALERT_DISPLAY_LOCATIONS),
-    themaId: z.enum(SERVICE_ALERT_THEMA_IDS).nullable().optional(),
+    themaId: z.string().nullable().optional(),
     links: z.array(serviceAlertLinkInput).default([]),
     dateStart: z.iso.datetime(),
     dateEnd: z.iso.datetime(),

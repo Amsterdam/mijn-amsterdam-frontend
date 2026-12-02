@@ -1,9 +1,11 @@
-import type { ServiceAlertThemaID } from '../../client/apps/bob/config/service-alert-themas.ts';
+import type { ServiceAlertInput } from '../../server/services/service-alerts/service-alerts.types.ts';
 
 type FilterableServiceAlert = {
   displayLocation?: string;
   themaID: string;
 };
+
+export type ServiceAlertThemaID = NonNullable<ServiceAlertInput['themaId']>;
 
 export const SERVICE_ALERTS_PAGES = ['landingspagina'] as const;
 export type ServiceAlertsPage = (typeof SERVICE_ALERTS_PAGES)[number];

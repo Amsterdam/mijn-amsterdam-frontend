@@ -4,7 +4,6 @@ import { LinkList } from '@amsterdam/design-system-react';
 
 import type { LinkProps } from '../../../universal/types/App.types.ts';
 import type { LinkConfig } from '../../../universal/types/thema-types.ts';
-import { isServiceAlertThemaID } from '../../apps/bob/config/service-alert-themas.ts';
 import { useProfileTypeValue } from '../../hooks/useProfileType.ts';
 import { ErrorAlert } from '../Alert/Alert.tsx';
 import {
@@ -79,7 +78,7 @@ export function ThemaPagina({
       showUserFeedback
       userFeedbackDetails={userFeedbackDetails}
     >
-      {isServiceAlertThemaID(id) && <ServiceAlerts themaID={id} />}
+      <ServiceAlerts themaID={id} />
       {pageContentTop}
       {!!visiblePageLinks.length && (
         <PageContentCell className={pageContentTop ? styles.PullUp : ''}>
