@@ -137,25 +137,21 @@ const themaIDtoTitle: Record<string, string> = themas.reduce(
 );
 
 const now = new Date();
-const [day, month, year] = [
-  now.getDate(),
-  now.getMonth() + 1,
-  now.getFullYear(),
-].map((d) => d.toString());
+const date = format(now, 'yyyy-MM-dd');
 
 const { values: args } = parseArgs({
   options: {
     'out-file-name-digid-test-accounts-json': {
       type: 'string',
-      default: `digid-test-accounts-overview_${day}-${month}-${year}.json`,
+      default: `digid-test-accounts-overview_${date}.json`,
     },
     'out-file-name-user-data-excel': {
       type: 'string',
-      default: `userdata-overview_${day}-${month}-${year}.xlsx`,
+      default: `userdata-overview_${date}.xlsx`,
     },
     'out-file-name-user-data-json': {
       type: 'string',
-      default: `userdata_${day}-${month}-${year}.json`,
+      default: `userdata_${date}.json`,
     },
     'out-artifact-dir': {
       type: 'string',
