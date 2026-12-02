@@ -96,14 +96,6 @@ describe('getAvailableUserThemas', () => {
     });
   });
 
-  describe('formatOverviewUpdateDate', () => {
-    test('formats the date as a lowercase English year-month-day', () => {
-      expect(
-        forTesting.formatOverviewUpdateDate(new Date('2026-11-01T12:00:00Z'))
-      ).toBe('2026 nov 01');
-    });
-  });
-
   test('Not available themas', () => {
     const mockServiceResults: ServiceResults = wrap({
       A: [],

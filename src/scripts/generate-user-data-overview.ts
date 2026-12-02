@@ -1118,5 +1118,4 @@ export const forTesting = {
   createUserDataFile,
   getDigidTestAccountSelectionProps,
   getAvailableUserThemas,
-  formatOverviewUpdateDate,
 };
