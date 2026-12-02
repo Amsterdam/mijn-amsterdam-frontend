@@ -17,6 +17,7 @@ import {
   TEXT_NO_CONTENT,
   TITLE_ADD_STORINGSMELDING_LINK,
 } from './ServiceAlerts-thema-config.ts';
+import { ServiceAlertTimezoneWarning } from './ServiceAlertTimezoneWarning.tsx';
 
 function ServiceAlertsTable({
   overview,
@@ -69,6 +70,7 @@ export function ServiceAlertsPageContent({
   return (
     <>
       <PageContentCell>
+        <ServiceAlertTimezoneWarning />
         <StandaloneLink href={routePathToevoegen} linkComponent={MaRouterLink}>
           {TITLE_ADD_STORINGSMELDING_LINK}
         </StandaloneLink>
