@@ -5,6 +5,7 @@ import { CloseIcon, SearchIcon } from '@amsterdam/design-system-react-icons';
 import classNames from 'classnames';
 import { useLocation, useNavigate } from 'react-router';
 
+import { IS_PRODUCTION } from '../../../universal/config/env.ts';
 import { LOGOUT_URL } from '../../apps/bob/config/api.ts';
 import { DashboardRoute } from '../../apps/bob/pages/Dashboard/Dashboard-routes.ts';
 import { SearchPageRoute } from '../../apps/bob/pages/Search/Search-routes.ts';
@@ -19,6 +20,7 @@ import {
   useSearchOnPage,
   useSearchStore,
 } from '../Search/useSearch.tsx';
+import { TestDataToggle } from '../TestDataList/TestDataToggle.tsx';
 import { EnvLabel } from './EnvLabel.tsx';
 import styles from './MainHeader.module.scss';
 import { useMainHeaderControl } from './useMainHeaderControl.hook.ts';
@@ -177,6 +179,7 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
   } = useMainHeaderControl();
   const navigate = useNavigate();
   const location = useLocation();
+  const isPhoneScreen = useSmallScreen();
   return (
     <>
       <PageHeader
@@ -187,32 +190,39 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
         logoLinkTitle="Ga naar de homepage van Mijn Amsterdam"
         logoLinkComponent={function LogoLinkComponent({ children, ...props }) {
           return (
-            <a
-              {...props}
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                navigate(DashboardRoute.route);
-                if (
-                  (isSearchActive || isMainMenuOpen) &&
-                  location.pathname === DashboardRoute.route
-                ) {
-                  closeMenuAndSearch();
-                }
-              }}
-            >
-              {children}
-            </a>
+            <div className={styles.Branding}>
+              <a
+                {...props}
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  navigate(DashboardRoute.route);
+                  if (
+                    (isSearchActive || isMainMenuOpen) &&
+                    location.pathname === DashboardRoute.route
+                  ) {
+                    closeMenuAndSearch();
+                  }
+                }}
+              >
+                {children}
+              </a>
+              {!IS_PRODUCTION && (
+                <div
+                  className={styles.EnvironmentTools}
+                  role="group"
+                  aria-label="Testomgeving"
+                >
+                  <EnvLabel showProfileName={isAuthenticated} />
+                  {isAuthenticated && !isPhoneScreen && (
+                    <TestDataToggle className={styles.TestDataToggle} />
+                  )}
+                </div>
+              )}
+            </div>
           );
         }}
-        brandName={
-          (
-            <>
-              Mijn Amsterdam
-              <EnvLabel showProfileName={isAuthenticated} />
-            </>
-          ) as unknown as string // Hack because brandName is not typed as ReactNode
-        }
+        brandName="Mijn Amsterdam"
         menuItems={isAuthenticated && <MainHeaderLinks />}
         menuButtonText="Menu"
       >
