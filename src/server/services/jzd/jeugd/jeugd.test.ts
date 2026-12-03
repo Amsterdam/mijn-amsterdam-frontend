@@ -4,18 +4,22 @@ import type { Mock } from 'vitest';
 import { getAuthProfileAndToken } from '../../../../testing/utils.ts';
 import { apiErrorResult } from '../../../../universal/helpers/api.ts';
 import { fetchAanvragen } from '../../zorgned/zorgned-service.ts';
+import type { JzdVoorzieningActiesConfig } from '../jzd-types.ts';
 import { fetchLeerlingenvervoer } from './jeugd.ts';
 
 const AUTH_PROFILE_AND_TOKEN = getAuthProfileAndToken();
 const VOORZIENING_ID = '1610585298';
 
-vi.mock('node:fs', () => ({
-  readFileSync: vi.fn(() =>
-    [
-      'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie',
-      'TEST-LLV\tLLV\t\t\t',
-    ].join('\n')
-  ),
+vi.mock('../data/voorzieningen-acties.ts', () => ({
+  jzdVoorzieningActiesConfig: [
+    {
+      productIdentificatie: 'TEST-LLV',
+      voorzieningsoortCode: 'LLV',
+      leveringsVorm: '',
+      maActies: [],
+      maCategorie: '',
+    },
+  ] satisfies JzdVoorzieningActiesConfig[],
 }));
 
 vi.mock('../../zorgned/zorgned-service', async (importOriginal) => ({

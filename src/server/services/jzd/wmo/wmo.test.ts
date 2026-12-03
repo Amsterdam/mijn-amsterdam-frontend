@@ -21,19 +21,35 @@ import type {
   ZorgnedAanvraagTransformed,
 } from '../../zorgned/zorgned-types.ts';
 import { routes } from '../jzd-service-config.ts';
+import type { JzdVoorzieningActiesConfig } from '../jzd-types.ts';
 import type { HulpmiddelenDisclaimerConfig } from './status-line-items/wmo-hulpmiddelen.ts';
 import { getHulpmiddelenDisclaimer } from './status-line-items/wmo-hulpmiddelen.ts';
 import { fetchWmo, forTesting } from './wmo.ts';
 
-vi.mock('node:fs', () => ({
-  readFileSync: vi.fn(() =>
-    [
-      'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie',
-      '13W12\tWRA\tZIN\tstopzetten\tC-02',
-      '13W12\tWRA\t\tstopzetten\tB-WMO',
-      '13W12\tWRA\tPGB\tstopzetten\tC-02',
-    ].join('\n')
-  ),
+vi.mock('../data/voorzieningen-acties.ts', () => ({
+  jzdVoorzieningActiesConfig: [
+    {
+      productIdentificatie: '13W12',
+      voorzieningsoortCode: 'WRA',
+      leveringsVorm: 'ZIN',
+      maActies: ['stopzetten'],
+      maCategorie: 'C-02',
+    },
+    {
+      productIdentificatie: '13W12',
+      voorzieningsoortCode: 'WRA',
+      leveringsVorm: '',
+      maActies: ['stopzetten'],
+      maCategorie: 'B-WMO',
+    },
+    {
+      productIdentificatie: '13W12',
+      voorzieningsoortCode: 'WRA',
+      leveringsVorm: 'PGB',
+      maActies: ['stopzetten'],
+      maCategorie: 'C-02',
+    },
+  ] satisfies JzdVoorzieningActiesConfig[],
 }));
 
 vi.mock(

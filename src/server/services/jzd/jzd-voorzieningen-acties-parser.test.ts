@@ -1,9 +1,33 @@
+import {
+  jzdVoorzieningActiesConfig,
+  jzdVoorzieningenActiesCsvData,
+} from './data/voorzieningen-acties.ts';
 import { parseVoorzieningenCsv } from './jzd-voorzieningen-acties-parser.ts';
 
 const header =
   'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie';
 
 describe('parseVoorzieningenCsv', () => {
+  test('validates every bundled row and preserves empty trailing fields', () => {
+    expect(jzdVoorzieningActiesConfig).toHaveLength(
+      jzdVoorzieningenActiesCsvData.split('\n').length - 1
+    );
+    expect(jzdVoorzieningActiesConfig[0]).toEqual({
+      productIdentificatie: '10',
+      voorzieningsoortCode: 'AUT',
+      leveringsVorm: 'PGB',
+      maActies: ['stopzetten'],
+      maCategorie: '',
+    });
+    expect(jzdVoorzieningActiesConfig.at(-1)).toEqual({
+      productIdentificatie: '#N/B',
+      voorzieningsoortCode: 'WRA',
+      leveringsVorm: '',
+      maActies: [],
+      maCategorie: '',
+    });
+  });
+
   test('maps columns, preserves identifiers and duplicates, and parses quoted cells', () => {
     const row = '002816\tAO1\tPGB\tstopzetten\t"C-02"';
     const voorzieningen = parseVoorzieningenCsv(

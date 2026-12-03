@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-
 import { remoteApi } from '../../../testing/utils.ts';
 import type { ZorgnedAanvraagTransformed } from '../zorgned/zorgned-types.ts';
 import type { JzdApiConfig, JzdVoorzieningActiesConfig } from './jzd-types.ts';
@@ -12,23 +10,28 @@ import {
   forTesting,
 } from './jzd-voorzieningen-api-service.ts';
 
-vi.mock('node:fs', () => ({
-  readFileSync: vi.fn(() =>
-    [
-      'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie',
-      '002816\tAO1\tPGB\tstopzetten\tC-02',
-      'TEST-WRA\tWRA\tZIN\tstopzetten\tC-02',
-    ].join('\n')
-  ),
+vi.mock('./data/voorzieningen-acties.ts', () => ({
+  jzdVoorzieningActiesConfig: [
+    {
+      productIdentificatie: '002816',
+      voorzieningsoortCode: 'AO1',
+      leveringsVorm: 'PGB',
+      maActies: ['stopzetten'],
+      maCategorie: 'C-02',
+    },
+    {
+      productIdentificatie: 'TEST-WRA',
+      voorzieningsoortCode: 'WRA',
+      leveringsVorm: 'ZIN',
+      maActies: ['stopzetten'],
+      maCategorie: 'C-02',
+    },
+  ] satisfies JzdVoorzieningActiesConfig[],
 }));
 
 describe('jzd-voorzieningen-api-service', () => {
   describe('jzdVoorzieningenApiConfig', () => {
-    it('loads CSV rows as action rules at module initialization', () => {
-      expect(readFileSync).toHaveBeenCalledWith(
-        new URL('./data/voorzieningen-acties.csv', import.meta.url),
-        'utf8'
-      );
+    it('uses the typed voorzieningen data as action rules', () => {
       expect(jzdVoorzieningenApiConfig).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
