@@ -19,8 +19,8 @@ function BodemDetailContent({ meting }: { meting: LoodMetingFrontend }) {
         label: 'Locatie',
         content: (
           <AddressDisplayAndModal
-            address={meting.adresVolledig}
-            label={meting.adresVolledig}
+            address={meting.adresFull}
+            label={meting.adresFull}
           />
         ),
       });

@@ -118,7 +118,7 @@ function transformLood365Response(
           id: location.Reference,
           title: 'Lood in de bodem-check',
           adres,
-          adresVolledig: [adres, location?.Postalcode, location?.City]
+          adresFull: [adres, location?.Postalcode, location?.City]
             .filter(Boolean)
             .join(' '),
           datumAanvraag: request.RequestedOn,
