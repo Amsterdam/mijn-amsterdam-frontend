@@ -118,8 +118,6 @@ function transformLood365Response(
           id: location.Reference,
           title: 'Lood in de bodem-check',
           adres,
-          // Include postcode and city so the address can be located correctly on the map.
-          // The same street name can exist in both Amsterdam and Weesp.
           adresVolledig: [adres, location?.Postalcode, location?.City]
             .filter(Boolean)
             .join(' '),
