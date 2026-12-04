@@ -31,14 +31,12 @@ import type {
 } from './decos-types.ts';
 
 describe('decos-service (non-mutation regressions)', () => {
-  test('selects address fields for GPP permits', () => {
+  test('selects the GPP location field', () => {
     const selectFields = forTesting.getSelectFields([
       parkerenDecosCaseToZaakTransformers.GPP,
     ]);
 
-    expect(selectFields.split(',')).toEqual(
-      expect.arrayContaining(['mailaddress', 'zipcode', 'city'])
-    );
+    expect(selectFields.split(',')).toEqual(expect.arrayContaining(['text8']));
   });
 
   test('transformIsPdfDocumentResponse should not mutate content array', () => {

@@ -31,11 +31,7 @@ const GPPbaseVergunning: ParkeerVergunningFrontend = {
     to: `/vergunningen/gpp/${ID}`,
     title: 'Bekijk hoe het met uw aanvraag staat',
   },
-  location: {
-    mailaddress: null,
-    zipcode: '1234AB',
-    city: 'Amsterdam',
-  },
+  location: 'Ravenstein',
   processed: false,
   title: 'Vergunning 1',
   isVerleend: true,
@@ -74,6 +70,14 @@ describe('Kenteken tests', () => {
     }),
     routePath: themaConfig.detailPage.route.path,
   });
+  const createEigenParkeerplaatsDetail = componentCreator({
+    component: ParkerenDetail,
+    routeEntry: generatePath(themaConfig.detailPage.route.path, {
+      caseType: 'eigen-parkeerplaats',
+      id: ID,
+    }),
+    routePath: themaConfig.detailPage.route.path,
+  });
 
   const nieuwKentekenLabelName = 'Nieuw kenteken';
 
@@ -94,7 +98,10 @@ describe('Kenteken tests', () => {
     const ParkerenDetailComponent = createParkerenDetail(state);
 
     const screen = render(<ParkerenDetailComponent />);
-    screen.getByText('1234AB Amsterdam');
+    screen.getByText('Ravenstein');
+    expect(
+      screen.queryByRole('button', { name: 'Bekijk op de kaart' })
+    ).toBeNull();
     screen.getByText('KO123');
 
     screen.getByText(nieuwKentekenLabelName);
@@ -119,5 +126,40 @@ describe('Kenteken tests', () => {
 
     const screen = render(<ParkerenDetailComponent />);
     expect(screen.queryByText(nieuwKentekenLabelName)).toBeNull();
+  });
+
+  test('Eigen parkeerplaats displays the address without a map button', () => {
+    bffApi.get(DOC_API_PATH).reply(200, {
+      content: [],
+      status: 'OK',
+    });
+
+    const vergunningen: ParkeerVergunningFrontend[] = [
+      {
+        ...GPPbaseVergunning,
+        caseType: 'Eigen parkeerplaats',
+        dateEnd: null,
+        dateStart: null,
+        locations: [
+          {
+            street: 'Middenweg',
+            houseNumber: '113',
+            type: 'Algemene plek',
+            fiscalNumber: null,
+            url: null,
+          },
+        ],
+        requestTypes: ['Nieuwe aanvraag'],
+        vorigeKentekens: null,
+      },
+    ];
+    const state = createParkerenState({ vergunningen });
+    const ParkerenDetailComponent = createEigenParkeerplaatsDetail(state);
+
+    const screen = render(<ParkerenDetailComponent />);
+    screen.getByText('Middenweg 113');
+    expect(
+      screen.queryByRole('button', { name: 'Bekijk op de kaart' })
+    ).toBeNull();
   });
 });

@@ -69,16 +69,12 @@ export type GPK = DecosZaakBase &
     requestReason: string | null;
   };
 
-export type GPP = DecosZaakBase & {
-  caseType: GetCaseType<'GPP'>;
-  kentekens: string | null;
-  kentekenNieuw: string | null;
-  location: {
-    mailaddress: string | null;
-    zipcode: string | null;
-    city: string | null;
+export type GPP = DecosZaakBase &
+  WithLocation & {
+    caseType: GetCaseType<'GPP'>;
+    kentekens: string | null;
+    kentekenNieuw: string | null;
   };
-};
 
 // BZB is short for Parkeerontheffingen Blauwe zone bedrijven
 export type BZB = DecosZaakBase &
