@@ -48,7 +48,6 @@ const zIndexPane = {
   PARKEERZONES: '650',
   BEDRIJVENINVESTERINGSZONES: '651',
   PARKEERZONES_UITZONDERING: '660',
-  HARDLOOPROUTE: '670',
   WIOR: '671',
   SPORTPARK: '680',
   SPORTVELD: '690',
@@ -166,6 +165,15 @@ export interface DatasetConfig {
 }
 
 const SPORT_AANBIEDER_LIMIT = 2000;
+const BINNENLOCATIE_STATIC_FIELD_NAMES = [
+  'type',
+  'naam',
+  'postcode',
+  'huisnummer',
+  'huisletter',
+  'huisnummertoevoeging',
+  'website',
+];
 
 export const datasetEndpoints: Record<
   DatasetId | DatasetCategoryId,
@@ -258,25 +266,13 @@ export const datasetEndpoints: Record<
       },
     },
   },
-  zwembad: {
-    listUrl: dsoApiListUrl('sport/v1/zwembad'),
-    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v1/zwembad/',
-    transformList: transformGenericApiListResponse_,
-    featureType: 'Point',
-    cacheTimeMinutes: BUURT_CACHE_TTL_8_HOURS_IN_MINUTES,
-    triesUntilConsiderdStale: DEFAULT_TRIES_UNTIL_CONSIDERED_STALE,
-    requestConfig: {
-      headers: {
-        'X-Api-Key': process.env.BFF_DATA_AMSTERDAM_API_KEY,
-      },
-    },
-  },
   sportpark: {
-    listUrl: dsoApiListUrl('sport/v1/park'),
-    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v1/park/',
+    listUrl: dsoApiListUrl('sport/v2/parken'),
+    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v2/parken/',
     transformList: transformSportparkResponse,
     featureType: 'MultiPolygon',
     zIndex: zIndexPane.SPORTPARK,
+    dsoApiAdditionalStaticFieldNames: ['naam'],
     cacheTimeMinutes: BUURT_CACHE_TTL_8_HOURS_IN_MINUTES,
     triesUntilConsiderdStale: DEFAULT_TRIES_UNTIL_CONSIDERED_STALE,
     requestConfig: {
@@ -286,10 +282,14 @@ export const datasetEndpoints: Record<
     },
   },
   sportveld: {
-    listUrl: dsoApiListUrl('sport/v1/veld'),
-    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v1/veld/',
+    listUrl: dsoApiListUrl('sport/v2/velden'),
+    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v2/velden/',
     transformList: transformSportveldResponse,
-    dsoApiAdditionalStaticFieldNames: ['soortOndergrond', 'sportfunctie'],
+    dsoApiAdditionalStaticFieldNames: [
+      'soortOndergrond',
+      'sportfunctie',
+      'parkNaam',
+    ],
     featureType: 'MultiPolygon',
     zIndex: zIndexPane.SPORTVELD,
     cacheTimeMinutes: BUURT_CACHE_TTL_8_HOURS_IN_MINUTES,
@@ -301,11 +301,13 @@ export const datasetEndpoints: Record<
     },
   },
   gymzaal: {
-    listUrl: dsoApiListUrl('sport/v1/gymzaal', undefined, 'gymzaal'),
-    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v1/gymzaal/',
+    listUrl: dsoApiListUrl('sport/v2/binnenlocaties', undefined, 'gymzaal', {
+      type: 'Gymzaal',
+    }),
+    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v2/binnenlocaties/',
     transformList: transformGymzaalResponse,
     featureType: 'Point',
-    dsoApiAdditionalStaticFieldNames: ['type'],
+    dsoApiAdditionalStaticFieldNames: BINNENLOCATIE_STATIC_FIELD_NAMES,
     cacheTimeMinutes: BUURT_CACHE_TTL_8_HOURS_IN_MINUTES,
     triesUntilConsiderdStale: DEFAULT_TRIES_UNTIL_CONSIDERED_STALE,
     requestConfig: {
@@ -315,10 +317,13 @@ export const datasetEndpoints: Record<
     },
   },
   sportzaal: {
-    listUrl: dsoApiListUrl('sport/v1/gymzaal', undefined, 'gymzaal'),
-    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v1/gymzaal/',
+    listUrl: dsoApiListUrl('sport/v2/binnenlocaties', undefined, 'sportzaal', {
+      type: 'Sportzaal',
+    }),
+    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v2/binnenlocaties/',
     transformList: transformSportzaalResponse,
     featureType: 'Point',
+    dsoApiAdditionalStaticFieldNames: BINNENLOCATIE_STATIC_FIELD_NAMES,
     cacheTimeMinutes: BUURT_CACHE_TTL_8_HOURS_IN_MINUTES,
     triesUntilConsiderdStale: DEFAULT_TRIES_UNTIL_CONSIDERED_STALE,
     requestConfig: {
@@ -328,10 +333,13 @@ export const datasetEndpoints: Record<
     },
   },
   sporthal: {
-    listUrl: dsoApiListUrl('sport/v1/hal'),
-    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v1/hal/',
+    listUrl: dsoApiListUrl('sport/v2/binnenlocaties', undefined, 'sporthal', {
+      type: 'Sporthal',
+    }),
+    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v2/binnenlocaties/',
     transformList: transformSporthalResponse,
     featureType: 'Point',
+    dsoApiAdditionalStaticFieldNames: BINNENLOCATIE_STATIC_FIELD_NAMES,
     cacheTimeMinutes: BUURT_CACHE_TTL_8_HOURS_IN_MINUTES,
     triesUntilConsiderdStale: DEFAULT_TRIES_UNTIL_CONSIDERED_STALE,
     requestConfig: {
@@ -342,13 +350,19 @@ export const datasetEndpoints: Record<
   },
   sportaanbieder: {
     listUrl: dsoApiListUrl(
-      'sport/v1/aanbieder',
+      'sport/v2/aanbieders',
       SPORT_AANBIEDER_LIMIT,
       'sportaanbieder'
     ),
-    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v1/aanbieder/',
+    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v2/aanbieders/',
     transformList: transformSportaanbiederResponse,
     featureType: 'Point',
+    dsoApiAdditionalStaticFieldNames: [
+      'naamAanbieder',
+      'naamSportfaciliteit',
+      'adres',
+      'website',
+    ],
     cacheTimeMinutes: BUURT_CACHE_TTL_8_HOURS_IN_MINUTES,
     triesUntilConsiderdStale: DEFAULT_TRIES_UNTIL_CONSIDERED_STALE,
     requestConfig: {
@@ -357,11 +371,16 @@ export const datasetEndpoints: Record<
       },
     },
   },
-  openbaresportplek: {
-    listUrl: dsoApiListUrl('sport/v1/openbaresportplek'),
-    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v1/openbaresportplek/',
+  speeltoestellen: {
+    listUrl: dsoApiListUrl(
+      'sport/v2/speeltoestellen',
+      undefined,
+      'speeltoestellen'
+    ),
+    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v2/speeltoestellen/',
     transformList: transformGenericApiListResponse_,
     featureType: 'Point',
+    dsoApiAdditionalStaticFieldNames: ['naam', 'speelplekNaam'],
     cacheTimeMinutes: BUURT_CACHE_TTL_8_HOURS_IN_MINUTES,
     triesUntilConsiderdStale: DEFAULT_TRIES_UNTIL_CONSIDERED_STALE,
     requestConfig: {
@@ -370,12 +389,12 @@ export const datasetEndpoints: Record<
       },
     },
   },
-  hardlooproute: {
-    listUrl: dsoApiListUrl('sport/v1/hardlooproute'),
-    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v1/hardlooproute/',
-    transformList: transformHardlooproutesResponse,
-    featureType: 'MultiLineString',
-    zIndex: zIndexPane.HARDLOOPROUTE,
+  speelplekken: {
+    listUrl: dsoApiListUrl('sport/v2/speelplekken', undefined, 'speelplekken'),
+    detailUrl: 'https://api.data.amsterdam.nl/v1/sport/v2/speelplekken/',
+    transformList: transformGenericApiListResponse_,
+    featureType: 'MultiPolygon',
+    dsoApiAdditionalStaticFieldNames: ['naam', 'oppervlakte'],
     cacheTimeMinutes: BUURT_CACHE_TTL_8_HOURS_IN_MINUTES,
     triesUntilConsiderdStale: DEFAULT_TRIES_UNTIL_CONSIDERED_STALE,
     requestConfig: {
@@ -713,7 +732,7 @@ function transformSportparkResponse(
     datasetId,
     config,
     responseData,
-    'park'
+    'parken'
   );
 
   return features;
@@ -728,22 +747,7 @@ function transformSportaanbiederResponse(
     datasetId,
     config,
     responseData,
-    'aanbieder'
-  );
-
-  return features;
-}
-
-function transformSporthalResponse(
-  datasetId: DatasetId,
-  config: DatasetConfig,
-  responseData: DsoApiResponse | WFSApiResponse
-) {
-  const features = transformGenericApiListResponse(
-    datasetId,
-    config,
-    responseData,
-    'hal'
+    'aanbieders'
   );
 
   return features;
@@ -758,7 +762,7 @@ function transformSportveldResponse(
     datasetId,
     config,
     responseData,
-    'veld'
+    'velden'
   );
 
   // simplify soortOndergrond for types
@@ -782,6 +786,25 @@ function transformSportveldResponse(
   return features;
 }
 
+function transformSporthalResponse(
+  datasetId: DatasetId,
+  config: DatasetConfig,
+  responseData: DsoApiResponse | WFSApiResponse
+) {
+  const features = transformGenericApiListResponse(
+    datasetId,
+    config,
+    responseData,
+    'binnenlocaties'
+  );
+
+  return features.filter(
+    (feature) =>
+      typeof feature.properties.type === 'string' &&
+      feature.properties.type.toLowerCase() === 'sporthal'
+  );
+}
+
 function transformSportzaalResponse(
   datasetId: DatasetId,
   config: DatasetConfig,
@@ -791,13 +814,13 @@ function transformSportzaalResponse(
     datasetId,
     config,
     responseData,
-    'gymzaal'
+    'binnenlocaties'
   );
 
   return features.filter(
     (feature) =>
       typeof feature.properties.type === 'string' &&
-      !feature.properties.type.toLowerCase().includes('gymz')
+      feature.properties.type.toLowerCase() === 'sportzaal'
   );
 }
 
@@ -810,43 +833,14 @@ function transformGymzaalResponse(
     datasetId,
     config,
     responseData,
-    'gymzaal'
+    'binnenlocaties'
   );
 
   return features.filter(
     (feature) =>
       typeof feature.properties.type === 'string' &&
-      feature.properties.type.toLowerCase().includes('gymz')
+      feature.properties.type.toLowerCase() === 'gymzaal'
   );
-}
-
-export function transformHardlooproutesResponse(
-  datasetId: DatasetId,
-  config: DatasetConfig,
-  responseData: DsoApiResponse | WFSApiResponse
-) {
-  const features = transformGenericApiListResponse(
-    datasetId,
-    config,
-    responseData
-  );
-
-  const groups = [
-    { label: '0-5 km', range: [0, 6] },
-    { label: '6-10 km', range: [6, 11] },
-    { label: 'Meer dan 10 km', range: [11, Infinity] },
-  ];
-
-  for (const feature of features) {
-    if (typeof feature.properties.lengte === 'string') {
-      const distance = parseInt(feature.properties.lengte, 10);
-      const groupDistance = groups.find((group) => {
-        return distance >= group.range[0] && distance < group.range[1];
-      });
-      feature.properties.lengte = groupDistance?.label || 'Overige lengtes';
-    }
-  }
-  return features;
 }
 
 export function transformWiorApiListResponse(
