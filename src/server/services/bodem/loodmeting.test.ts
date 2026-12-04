@@ -65,7 +65,7 @@ describe('Loodmeting', () => {
       expect(mostCompleteMeting).toStrictEqual({
         aanvraagNummer: 'AV-001480',
         adres: 'Insulindeweg 26A',
-        adresFull: 'Insulindeweg 26A 1062HK Amsterdam',
+        adresWithPostalAndCity: 'Insulindeweg 26A 1062HK Amsterdam',
         datumAanvraag: '2023-07-12T12:39:15Z',
         datumAanvraagFormatted: '12 juli 2023',
         datumAfgehandeld: '2023-07-19T12:14:20Z',
