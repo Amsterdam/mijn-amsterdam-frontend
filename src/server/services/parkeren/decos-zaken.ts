@@ -51,8 +51,11 @@ const GPP: DecosZaakTransformer<GPP> = {
   additionalSelectFields: ['mailaddress', 'zipcode', 'city'],
   async afterTransform(vergunning, source) {
     vergunning.title = getCustomTitleForDecosZaakWithLicensePlates(vergunning);
-    vergunning.location =
-      `${source.fields.mailaddress || ''}, ${source.fields.zipcode || ''} ${source.fields.city || ''}`.trim();
+    vergunning.location = {
+      mailaddress: source.fields.mailaddress?.toString() ?? null,
+      zipcode: source.fields.zipcode?.toString() ?? null,
+      city: source.fields.city?.toString() ?? null,
+    };
     return vergunning;
   },
 };

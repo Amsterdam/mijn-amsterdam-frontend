@@ -31,7 +31,11 @@ const GPPbaseVergunning: ParkeerVergunningFrontend = {
     to: `/vergunningen/gpp/${ID}`,
     title: 'Bekijk hoe het met uw aanvraag staat',
   },
-  location: null,
+  location: {
+    mailaddress: null,
+    zipcode: '1234AB',
+    city: 'Amsterdam',
+  },
   processed: false,
   title: 'Vergunning 1',
   isVerleend: true,
@@ -90,6 +94,7 @@ describe('Kenteken tests', () => {
     const ParkerenDetailComponent = createParkerenDetail(state);
 
     const screen = render(<ParkerenDetailComponent />);
+    screen.getByText('1234AB Amsterdam');
     screen.getByText('KO123');
 
     screen.getByText(nieuwKentekenLabelName);
