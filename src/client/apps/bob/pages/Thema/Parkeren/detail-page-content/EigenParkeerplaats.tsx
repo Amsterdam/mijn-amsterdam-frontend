@@ -6,7 +6,6 @@ import {
   Datalist,
   type Row,
 } from '../../../../../../components/Datalist/Datalist.tsx';
-import { AddressDisplayAndModal } from '../../../../../../components/LocationModal/LocationModal.tsx';
 import {
   commonTransformers,
   dateRange,
@@ -23,11 +22,7 @@ export function EigenParkeerplaats({
       return [
         {
           label: 'Adres',
-          content: (
-            <AddressDisplayAndModal
-              address={`${location.street} ${location.houseNumber}`}
-            />
-          ),
+          content: `${location.street} ${location.houseNumber}`,
         },
         {
           label: 'Soort plek',

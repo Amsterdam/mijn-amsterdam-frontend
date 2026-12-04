@@ -111,12 +111,16 @@ function transformLood365Response(
         const decision = statusToDecisionMapping[lowercaseStatus];
 
         const datumAfgehandeld = location?.Reportsenton ?? location?.ReviewedOn;
+        const adres = `${location.Street} ${location.Housenumber}${
+          location?.Houseletter ?? ''
+        }`;
         const loodMeting: LoodMetingFrontend = {
           id: location.Reference,
           title: 'Lood in de bodem-check',
-          adres: `${location.Street} ${location.Housenumber}${
-            location?.Houseletter ?? ''
-          }`,
+          adres,
+          adresWithPostalAndCity: [adres, location?.Postalcode, location?.City]
+            .filter(Boolean)
+            .join(' '),
           datumAanvraag: request.RequestedOn,
           datumAanvraagFormatted: request.RequestedOn
             ? defaultDateFormat(request.RequestedOn)
