@@ -1,6 +1,7 @@
 import { hash } from '../../universal/helpers/utils.ts';
 
 export const BFF_BASE_PATH = '/api/v1';
+export const BFF_BASE_PATH_INTEGRATIONS = '/api/integrations/v1';
 export const BFF_BASE_PATH_PRIVATE = '/private/api/v1';
 export const BFF_BASE_PATH_ADMIN = '/api/v1/admin';
 
@@ -12,7 +13,7 @@ export const BffEndpoints = {
   SERVICES_STREAM: '/services/stream',
   MAP_DATASETS: '/map/datasets{/:datasetId{/:id}}',
   SEARCH_CONFIG: '/services/search-config',
-  CMS_FOOTER: '/services/cms/footer',
+  FOOTER: '/services/footer',
   CMS_MAINTENANCE_NOTIFICATIONS: '/services/cms/maintenance-notifications',
   STATUS_HEALTH: '/status/health',
   PROXY: '/proxy',

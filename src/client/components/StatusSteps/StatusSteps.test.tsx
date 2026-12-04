@@ -74,6 +74,45 @@ describe('Steps', () => {
     expect(screen.getByLabelText('Toekomstige status')).toBeInTheDocument();
   });
 
+  it('marks only main steps with substeps as steps with substeps', () => {
+    const steps: StatusLineItem[] = [
+      createStep({
+        id: 'step-with-substeps',
+        status: 'Hoofdstap met substeps',
+        substeps: [
+          createStep({
+            id: 'substep',
+            status: 'Substep zonder eigen substeps',
+          }),
+        ],
+      }),
+      createStep({
+        id: 'step-without-substeps',
+        status: 'Hoofdstap zonder substeps',
+      }),
+    ];
+
+    render(<Steps steps={steps} />);
+
+    const stepWithSubsteps = screen
+      .getByText('Hoofdstap met substeps')
+      .closest('li');
+    const substep = screen
+      .getByText('Substep zonder eigen substeps')
+      .closest('li');
+    const stepWithoutSubsteps = screen
+      .getByText('Hoofdstap zonder substeps')
+      .closest('li');
+
+    expect(stepWithSubsteps).toHaveClass(
+      'ams-progress-list__step--has-substeps'
+    );
+    expect(substep).not.toHaveClass('ams-progress-list__step--has-substeps');
+    expect(stepWithoutSubsteps).not.toHaveClass(
+      'ams-progress-list__step--has-substeps'
+    );
+  });
+
   it('renders description and string alt document content via parseHTML and shows documents', () => {
     const step = createStep({
       id: 'step-with-content',

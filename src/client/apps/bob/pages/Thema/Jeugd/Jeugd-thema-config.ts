@@ -95,7 +95,7 @@ const displayPropsInBehandeling: DisplayProps<LeerlingenvervoerVoorzieningFronte
   {
     enableMobileListView: true,
     props: {
-      detailLinkComponent: 'Ontvangen op',
+      detailLinkComponent: 'Melding',
       displayStatus: 'Status',
       statusDateFormatted: 'Laatst bijgewerkt op',
     },
@@ -131,7 +131,7 @@ export const tableConfig = {
             !regeling.decision,
           displayProps: displayPropsInBehandeling,
           listPageRoute: generatePath(themaConfig.listPage.route.path, {
-            kind: listPageParamKind.actual,
+            kind: listPageParamKind.pending,
             page: null,
           }),
           maxItems: 5,
