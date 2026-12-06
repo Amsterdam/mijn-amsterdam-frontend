@@ -130,6 +130,7 @@ describe('jzd-voorzieningen-api-service', () => {
       leverancier: null,
       leverancierIdentificatie: null,
       leveringsVorm: 'ZIN',
+      leveringsVormUitgeschreven: 'Zorg in natura',
       productsoortCode: 'WRA',
       beschiktProductIdentificatie: null,
       beschikkingNummer: null,

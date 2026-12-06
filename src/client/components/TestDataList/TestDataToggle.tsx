@@ -1,9 +1,14 @@
-import { Button } from '@amsterdam/design-system-react';
+import { IconButton } from '@amsterdam/design-system-react';
+import {
+  EyeClosedIcon,
+  EyeOpenIcon,
+} from '@amsterdam/design-system-react-icons';
 
 import { IS_PRODUCTION } from '../../../universal/config/env.ts';
+import styles from './TestDataToggle.module.scss';
 import { useTestDataVisibility } from './useTestDataVisibility.ts';
 
-export function TestDataToggle({ className }: { className?: string }) {
+export function TestDataToggle() {
   const { isVisible, toggleVisibility } = useTestDataVisibility();
 
   if (IS_PRODUCTION) {
@@ -11,13 +16,14 @@ export function TestDataToggle({ className }: { className?: string }) {
   }
 
   return (
-    <Button
-      variant="tertiary"
-      className={className}
+    <IconButton
+      className={styles.TestDataToggle}
+      svg={isVisible ? EyeClosedIcon : EyeOpenIcon}
       aria-pressed={isVisible}
       onClick={toggleVisibility}
-    >
-      {isVisible ? 'Verberg testdata' : 'Toon testdata'}
-    </Button>
+      title={isVisible ? 'Verberg testdata' : 'Toon testdata'}
+      label={isVisible ? 'Verberg testdata' : 'Toon testdata'}
+      size="small"
+    />
   );
 }

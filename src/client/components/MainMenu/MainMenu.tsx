@@ -1,7 +1,6 @@
 import { Heading } from '@amsterdam/design-system-react';
 import classNames from 'classnames';
 
-import { IS_PRODUCTION } from '../../../universal/config/env.ts';
 import { themaConfig } from '../../apps/bob/pages/MyTips/MyTips-config.ts';
 import { myTipsMenuItem } from '../../apps/bob/pages/MyTips/MyTips-routes.ts';
 import { getRedactedClass } from '../../helpers/cobrowse.ts';
@@ -10,7 +9,6 @@ import { useProfileTypeValue } from '../../hooks/useProfileType.ts';
 import { useActiveThemaMenuItems } from '../../hooks/useThemaMenuItems.ts';
 import { MainHeaderSecondaryLinks } from '../MainHeader/MainHeader.tsx';
 import { MaLink, MaRouterLink } from '../MaLink/MaLink.tsx';
-import { TestDataToggle } from '../TestDataList/TestDataToggle.tsx';
 import { categoryMenuItems } from './MainMenu.constants.ts';
 import styles from './MainMenu.module.scss';
 
@@ -83,19 +81,6 @@ export function MainMenu() {
             />
           </div>
         </nav>
-      )}
-      {isPhoneScreen && !IS_PRODUCTION && (
-        <section
-          className={styles.NavSection}
-          aria-labelledby="test-tools-heading"
-        >
-          <Heading id="test-tools-heading" level={2}>
-            Testhulpmiddelen
-          </Heading>
-          <div>
-            <TestDataToggle />
-          </div>
-        </section>
       )}
     </div>
   );

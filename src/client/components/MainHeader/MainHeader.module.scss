@@ -70,10 +70,14 @@
 
 .EnvironmentTools {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: flex-end;
   gap: var(--ams-space-xs);
-  margin-block-start: -7px;
+  margin-block-start: -20px;
+
+  @media screen and (max-width: $ams-breakpoint-medium) {
+    margin-block-start: -7px;
+  }
 }
 
 .TestDataToggle {
