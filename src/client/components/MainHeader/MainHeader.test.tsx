@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useSmallScreen } from '../../hooks/media.hook.ts';
 import { TestDataList } from '../TestDataList/TestDataList.tsx';
 import { MainHeader } from './MainHeader.tsx';
 
@@ -38,7 +37,7 @@ describe('<MainHeader />', () => {
   });
 
   it('shows and hides all test data lists', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.default.setup();
     render(
       <BrowserRouter>
         <MainHeader isAuthenticated />
