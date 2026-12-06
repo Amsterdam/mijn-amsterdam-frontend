@@ -179,7 +179,6 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
   } = useMainHeaderControl();
   const navigate = useNavigate();
   const location = useLocation();
-  const isPhoneScreen = useSmallScreen();
   return (
     <>
       <PageHeader
@@ -214,7 +213,7 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
                   aria-label="Testomgeving"
                 >
                   <EnvLabel showProfileName={isAuthenticated} />
-                  <TestDataToggle />
+                  {isAuthenticated && <TestDataToggle />}
                 </div>
               )}
             </div>

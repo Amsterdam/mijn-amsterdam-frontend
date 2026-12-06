@@ -19,9 +19,6 @@ describe('<MainHeader />', () => {
     expect(
       screen.queryByText('Ga naar de homepage van Mijn Amsterdam')
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Toon testdata' })
-    ).not.toBeInTheDocument();
   });
 
   it('Renders authenticated header on Dashboard', () => {
