@@ -180,7 +180,7 @@ describe('Transform api items', () => {
             maActieUrls: {},
             maActies: [],
             maCategorie: [],
-            productIndentificatie: '740',
+            productIdentificatie: '740',
             statusDate: '2022-10-18',
             statusDateFormatted: '18 oktober 2022',
             steps: [
