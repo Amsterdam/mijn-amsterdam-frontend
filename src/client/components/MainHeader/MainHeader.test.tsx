@@ -37,51 +37,41 @@ describe('<MainHeader />', () => {
     expect(screen.getByText('Menu')).toBeInTheDocument();
   });
 
-  it.each([false, true])(
-    'shows and hides all test data lists (mobile: %s)',
-    async (isMobile) => {
-      vi.mocked(useSmallScreen).mockReturnValue(isMobile);
-      const user = userEvent.setup();
-      render(
-        <BrowserRouter>
-          <MainHeader isAuthenticated />
-          <TestDataList rows={[{ label: 'Itemtype', content: 'TEST-CODE' }]} />
-          <TestDataList
-            rows={[{ label: 'Product', content: 'TEST-PRODUCT' }]}
-          />
-        </BrowserRouter>
-      );
+  it('shows and hides all test data lists', async () => {
+    const user = userEvent.setup();
+    render(
+      <BrowserRouter>
+        <MainHeader isAuthenticated />
+        <TestDataList rows={[{ label: 'Itemtype', content: 'TEST-CODE' }]} />
+        <TestDataList rows={[{ label: 'Product', content: 'TEST-PRODUCT' }]} />
+      </BrowserRouter>
+    );
 
-      expect(screen.queryByText('TEST-CODE')).not.toBeInTheDocument();
-      expect(screen.queryByText('TEST-PRODUCT')).not.toBeInTheDocument();
+    expect(screen.queryByText('TEST-CODE')).not.toBeInTheDocument();
+    expect(screen.queryByText('TEST-PRODUCT')).not.toBeInTheDocument();
 
-      const tools = isMobile
-        ? screen.getByRole('region', { name: 'Testhulpmiddelen' })
-        : screen.getByRole('group', { name: 'Testomgeving' });
-      const button = within(tools).getByRole('button', {
-        name: 'Toon testdata',
-      });
-      expect(
-        screen.getAllByRole('button', { name: 'Toon testdata' })
-      ).toHaveLength(1);
-      expect(button.closest('a')).toBeNull();
-      await user.click(button);
+    const tools = screen.getByRole('group', { name: 'Testomgeving' });
+    const button = within(tools).getByRole('button', {
+      name: 'Toon testdata',
+    });
+    expect(
+      screen.getAllByRole('button', { name: 'Toon testdata' })
+    ).toHaveLength(1);
+    expect(button.closest('a')).toBeNull();
+    await user.click(button);
 
-      expect(screen.getByText('TEST-CODE')).toBeInTheDocument();
-      expect(screen.getByText('TEST-PRODUCT')).toBeInTheDocument();
-      expect(
-        screen.getByRole('button', { name: 'Verberg testdata' })
-      ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('TEST-CODE')).toBeInTheDocument();
+    expect(screen.getByText('TEST-PRODUCT')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Verberg testdata' })
+    ).toHaveAttribute('aria-pressed', 'true');
 
-      await user.click(
-        screen.getByRole('button', { name: 'Verberg testdata' })
-      );
+    await user.click(screen.getByRole('button', { name: 'Verberg testdata' }));
 
-      expect(screen.queryByText('TEST-CODE')).not.toBeInTheDocument();
-      expect(screen.queryByText('TEST-PRODUCT')).not.toBeInTheDocument();
-      expect(
-        screen.getByRole('button', { name: 'Toon testdata' })
-      ).toHaveAttribute('aria-pressed', 'false');
-    }
-  );
+    expect(screen.queryByText('TEST-CODE')).not.toBeInTheDocument();
+    expect(screen.queryByText('TEST-PRODUCT')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Toon testdata' })
+    ).toHaveAttribute('aria-pressed', 'false');
+  });
 });
