@@ -7,13 +7,6 @@ import {
   MA_CATEGORIE_VALUES,
 } from './jzd-types.ts';
 
-const columns = [
-  'Identificatie',
-  'Voorzieningsoortcode',
-  'Leveringsvorm',
-  'maActies',
-  'maCategorie',
-] as const;
 
 const rowSchema = z.object({
   Identificatie: z.string().min(1),
@@ -22,6 +15,7 @@ const rowSchema = z.object({
   maActies: z.union([z.enum(MA_ACTIE_VALUES), z.literal('')]),
   maCategorie: z.enum(MA_CATEGORIE_VALUES),
 });
+const columns = rowSchema.keyof().options;
 
 export function parseVoorzieningenCsv(
   csv: string
