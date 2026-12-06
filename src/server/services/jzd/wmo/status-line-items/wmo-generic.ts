@@ -7,16 +7,18 @@ import {
 } from '../../../../../universal/helpers/date.ts';
 import type { GenericDocument } from '../../../../../universal/types/App.types.ts';
 import type {
+  ActieOmschrijvingen,
   ZorgnedAanvraagTransformed,
   ZorgnedStatusLineItemTransformerConfig,
 } from '../../../zorgned/zorgned-types.ts';
 import {
-  ACTIE_VERZOEK_MEER_INFORMATIE,
   DOCUMENT_PGB_BESLUIT,
   DOCUMENT_TITLE_BESLUIT_STARTS_WITH,
   DOCUMENT_TITLE_MEER_INFORMATIE_STARTS_WITH,
   DOCUMENT_UPLOAD_LINK_MEER_INFORMATIE,
   MINIMUM_REQUEST_DATE_FOR_DOCUMENTS,
+  WMO_ACTIONS,
+  WMO_DISPLAY_STATUS,
 } from '../wmo-config.ts';
 
 export const FAKE_DECISION_DOCUMENT_ID = 'besluit-document-mist';
@@ -67,6 +69,8 @@ function getDecisionDate(
   return decisionDate ?? null;
 }
 
+// This is used for theme "Zorg en ondersteuning", which is still based on documents.
+// When we can use the actions for this theme, make use of getActionDate
 export function getDocumentMeerInformatieDate(documents: GenericDocument[]) {
   return (
     getLastDocumentStartsWithTitle(
@@ -76,18 +80,81 @@ export function getDocumentMeerInformatieDate(documents: GenericDocument[]) {
   );
 }
 
-function hasMeerInformatieActie(aanvraag: ZorgnedAanvraagTransformed) {
-  return (aanvraag.procesAanvraagActieOmschrijvingen ?? []).some((actie) => {
-    const normalizedActie = actie.trim().toLowerCase();
-    return normalizedActie === ACTIE_VERZOEK_MEER_INFORMATIE;
-  });
+export function hasMeerInformatieNodig(aanvraag: ZorgnedAanvraagTransformed) {
+  return aanvraag.documenten.some((document) =>
+    document.title.startsWith(DOCUMENT_TITLE_MEER_INFORMATIE_STARTS_WITH)
+  );
 }
 
-export function hasMeerInformatieNodig(aanvraag: ZorgnedAanvraagTransformed) {
+export function getActionDate(
+  aanvraag: ZorgnedAanvraagTransformed,
+  actieOmschrijving: ActieOmschrijvingen
+) {
+  return aanvraag.procesAanvraagActies?.find(
+    (aanvraagActie) =>
+      aanvraagActie.omschrijving.toLowerCase() === actieOmschrijving
+  )?.datum;
+}
+
+export function hasAction(
+  aanvraag: ZorgnedAanvraagTransformed,
+  actieOmschrijving: ActieOmschrijvingen
+) {
+  return !!aanvraag?.procesAanvraagActieOmschrijvingen?.some(
+    (aanvraagActie) => {
+      return aanvraagActie.toLowerCase() === actieOmschrijving;
+    }
+  );
+}
+
+export function isMeerInformatieVerzoekAfterDecision(
+  aanvraag: ZorgnedAanvraagTransformed
+) {
+  const dateVerzoek = getActionDate(
+    aanvraag,
+    WMO_ACTIONS.VERZOEK_MEER_INFORMATIE
+  );
+  const dateBesluit = getDecisionDate(aanvraag);
+
   return (
-    aanvraag.documenten.some((document) =>
-      document.title.startsWith(DOCUMENT_TITLE_MEER_INFORMATIE_STARTS_WITH)
-    ) || hasMeerInformatieActie(aanvraag)
+    !!dateVerzoek &&
+    !!dateBesluit &&
+    isAfter(parseISO(dateVerzoek), parseISO(dateBesluit))
+  );
+}
+
+export function isMeerInformatieOntvangenVisible(
+  aanvraag: ZorgnedAanvraagTransformed
+) {
+  const hasMeerInformatieVerzoek = hasAction(
+    aanvraag,
+    WMO_ACTIONS.VERZOEK_MEER_INFORMATIE
+  );
+  const hasInBehandeling = hasAction(aanvraag, WMO_ACTIONS.IN_BEHANDELING);
+  const aanvraagHasDecision = hasDecision(aanvraag);
+
+  if (
+    !hasMeerInformatieVerzoek ||
+    isMeerInformatieVerzoekAfterDecision(aanvraag) ||
+    (!hasInBehandeling && !aanvraagHasDecision)
+  ) {
+    return false;
+  }
+
+  if (aanvraagHasDecision) {
+    return true;
+  }
+
+  const dateInBehandeling = getActionDate(aanvraag, WMO_ACTIONS.IN_BEHANDELING);
+  const dateVerzoek = getActionDate(
+    aanvraag,
+    WMO_ACTIONS.VERZOEK_MEER_INFORMATIE
+  );
+
+  return !(
+    dateInBehandeling &&
+    dateVerzoek &&
+    isAfter(parseISO(dateVerzoek), parseISO(dateInBehandeling))
   );
 }
 
@@ -138,7 +205,7 @@ export function decisionParagraph(aanvraag: ZorgnedAanvraagTransformed) {
 }
 
 export const AANVRAAG: ZorgnedStatusLineItemTransformerConfig = {
-  status: 'Aanvraag ontvangen',
+  status: WMO_DISPLAY_STATUS.AANVRAAG_ONTVANGEN,
   datePublished: '',
   isChecked: () => true,
   isActive: () => false,
@@ -148,7 +215,7 @@ export const AANVRAAG: ZorgnedStatusLineItemTransformerConfig = {
 };
 
 export const MEER_INFORMATIE: ZorgnedStatusLineItemTransformerConfig = {
-  status: 'Meer informatie nodig',
+  status: WMO_DISPLAY_STATUS.MEER_INFORMATIE_NODIG,
   isVisible: (aanvraag) => hasMeerInformatieNodig(aanvraag),
   datePublished: (aanvraag) =>
     getDocumentMeerInformatieDate(aanvraag.documenten) ?? '',
@@ -165,8 +232,24 @@ export const MEER_INFORMATIE: ZorgnedStatusLineItemTransformerConfig = {
   },
 };
 
+// Currently only used for "Onderwijs en Jeugd (LLV)", later this can be used for "Zorg en Ondersteuning"
+export const MEER_INFORMATIE_ONTVANGEN: ZorgnedStatusLineItemTransformerConfig =
+  {
+    status: WMO_DISPLAY_STATUS.MEER_INFORMATIE_ONTVANGEN,
+    isVisible: (aanvraag) => isMeerInformatieOntvangenVisible(aanvraag),
+    datePublished: (aanvraag) =>
+      getActionDate(aanvraag, WMO_ACTIONS.IN_BEHANDELING) ?? '',
+    isChecked: () => true,
+    isActive: (aanvraag) =>
+      !hasDecision(aanvraag) &&
+      !hasAction(aanvraag, WMO_ACTIONS.IN_BEHANDELING),
+    description: () => {
+      return '<p>Bedankt voor de aanvullende gegevens. Uw melding wordt nu behandeld.</p>';
+    },
+  };
+
 export const IN_BEHANDELING: ZorgnedStatusLineItemTransformerConfig = {
-  status: 'In behandeling',
+  status: WMO_DISPLAY_STATUS.IN_BEHANDELING,
   datePublished: (aanvraag) => aanvraag.datumBesluit || '', // NOTE: Zorgneds datumAfgifte is used by OJZD to set status to  "In behandeling"
   isChecked: (aanvraag) => !!aanvraag.datumBesluit,
   isActive: (aanvraag) =>
@@ -183,7 +266,7 @@ export function getTransformerConfigBesluit(
   useAsProduct: boolean
 ): ZorgnedStatusLineItemTransformerConfig {
   return {
-    status: 'Besluit genomen',
+    status: WMO_DISPLAY_STATUS.BESLUIT_GENOMEN,
     datePublished: (aanvraag) => getDecisionDate(aanvraag) ?? '',
     isChecked: (aanvraag) => hasDecision(aanvraag),
     isActive,
@@ -211,7 +294,7 @@ export function getTransformerConfigBesluit(
 }
 
 export const EINDE_RECHT: ZorgnedStatusLineItemTransformerConfig = {
-  status: 'Einde recht',
+  status: WMO_DISPLAY_STATUS.EINDE_RECHT,
   datePublished: (aanvraag) =>
     (aanvraag.isActueel ? '' : aanvraag.datumEindeGeldigheid) || '',
   isVisible: (aanvraag) => {
