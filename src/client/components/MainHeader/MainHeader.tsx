@@ -214,7 +214,7 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
                   aria-label="Testomgeving"
                 >
                   <EnvLabel showProfileName={isAuthenticated} />
-                  {isAuthenticated && !isPhoneScreen && <TestDataToggle />}
+                  <TestDataToggle />
                 </div>
               )}
             </div>
