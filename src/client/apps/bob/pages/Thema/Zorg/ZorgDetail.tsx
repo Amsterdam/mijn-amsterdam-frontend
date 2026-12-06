@@ -49,7 +49,7 @@ function WMODetailContent({ voorziening }: WMODetailContentProps) {
             },
             {
               label: 'Productidentificatie',
-              content: voorziening.productIndentificatie,
+              content: voorziening.productIdentificatie,
             },
             {
               label: 'maCategorie',

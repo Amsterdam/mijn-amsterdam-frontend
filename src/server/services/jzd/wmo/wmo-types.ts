@@ -18,7 +18,7 @@ export type WMOVoorzieningFrontend = ZaakAanvraagDetail &
     documents: GenericDocument[];
     isActual: boolean; // Indicates if this item is designated Current or Previous
     itemTypeCode: ProductSoortCode;
-    productIndentificatie: ProductIdentificatie;
+    productIdentificatie: ProductIdentificatie;
     statusDate: string;
     statusDateFormatted: string;
     disclaimer?: string;
