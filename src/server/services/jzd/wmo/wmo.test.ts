@@ -454,6 +454,7 @@ describe('Transform api items', () => {
       procesAanvraagOmschrijving: null,
       prettyID: '',
       procesIdentificatie: '',
+      regelingIdentificatie: '',
       leverancierIdentificatie: '',
       procesMeldingIdentificatie: null,
     };

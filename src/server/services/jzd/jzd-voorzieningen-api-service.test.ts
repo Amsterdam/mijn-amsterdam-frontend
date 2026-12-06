@@ -110,41 +110,21 @@ describe('jzd-voorzieningen-api-service', () => {
   });
 
   describe('isMaApiPropertyConfigMatch', () => {
-    const baseVoorziening: ZorgnedAanvraagTransformed = {
-      betrokkenen: [],
-      datumAanvraag: '2023-01-01',
-      datumBeginLevering: null,
-      datumBesluit: '2023-01-02',
-      datumEindeGeldigheid: null,
-      datumEindeLevering: null,
-      datumIngangGeldigheid: null,
-      datumOpdrachtLevering: null,
-      datumToewijzing: null,
-      procesAanvraagOmschrijving: null,
-      documenten: [],
-      id: 'test-id',
-      prettyID: 'test-id',
-      procesIdentificatie: 'proces-1',
-      procesMeldingIdentificatie: null,
-      isActueel: true,
-      leverancier: null,
-      leverancierIdentificatie: null,
-      leveringsVorm: 'ZIN',
-      leveringsVormUitgeschreven: 'Zorg in natura',
+    const baseVoorziening = {
       productsoortCode: 'WRA',
-      beschiktProductIdentificatie: null,
-      beschikkingNummer: null,
-      regelingIdentificatie: null,
-      resultaat: 'toegewezen',
-      titel: 'Test voorziening',
+      leveringsVorm: 'ZIN' as const,
+    };
+
+    type TestVoorziening = {
+      type: string;
+      status: string;
     };
 
     it('should return true when all matchers match the voorziening', () => {
       const voorziening = {
-        ...baseVoorziening,
         type: 'example',
         status: 'active',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {
@@ -161,10 +141,9 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should return false when at least one matcher does not match the voorziening', () => {
       const voorziening = {
-        ...baseVoorziening,
         type: 'example',
         status: 'inactive',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {
@@ -181,10 +160,9 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should return true if there are no matchers', () => {
       const voorziening = {
-        ...baseVoorziening,
         type: 'example',
         status: 'active',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {},
@@ -198,10 +176,9 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should return false if there are no exclude matchers', () => {
       const voorziening = {
-        ...baseVoorziening,
         type: 'example',
         status: 'active',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {},
@@ -220,10 +197,9 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should return false if there are no exclude matchers that match the voorziening', () => {
       const voorziening = {
-        ...baseVoorziening,
         type: 'example',
         status: 'active',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {},
@@ -245,10 +221,9 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should return true when all exclude matchers match the voorziening', () => {
       const voorziening = {
-        ...baseVoorziening,
         type: 'example',
         status: 'active',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {},
