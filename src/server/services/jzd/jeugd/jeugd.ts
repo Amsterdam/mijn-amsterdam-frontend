@@ -22,6 +22,7 @@ import { fetchAanvragen } from '../../zorgned/zorgned-service.ts';
 import { getStatusLineItems } from '../../zorgned/zorgned-status-line-items.ts';
 import type {
   BSN,
+  ProductIdentificatie,
   ProductSoortCode,
   ZorgnedAanvraagTransformed,
 } from '../../zorgned/zorgned-types.ts';
@@ -77,6 +78,7 @@ export type LeerlingenvervoerVoorzieningFrontend = ZaakAanvraagDetail &
     documents: GenericDocument[];
     isActual: boolean;
     itemTypeCode: ProductSoortCode;
+    productIdentificatie?: ProductIdentificatie;
     displayStatus:
       | 'Ontvangen'
       | 'In behandeling'
@@ -126,6 +128,7 @@ function transformVoorzieningenForFrontend(
         steps: lineItems,
         // NOTE: Keep! This field is added specifically for the Tips api.
         itemTypeCode: aanvraag.productsoortCode ?? '',
+        productIdentificatie: aanvraag.productIdentificatie,
         decision:
           hasDecision(aanvraag) && aanvraag.resultaat
             ? capitalizeFirstLetter(aanvraag.resultaat)

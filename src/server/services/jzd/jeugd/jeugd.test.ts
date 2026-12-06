@@ -182,6 +182,7 @@ describe('fetchLeerlingenvervoer', () => {
       id: '1610585298',
       isActual: true,
       itemTypeCode: 'LLV',
+      productIdentificatie: 'LLVAVG',
       link: {
         title: 'Meer informatie',
         to: '/jeugd/voorziening/aangepast-groepsvervoer/1610585298',

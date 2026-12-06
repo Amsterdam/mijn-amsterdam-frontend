@@ -3,6 +3,7 @@ import { Datalist } from '../../../../../components/Datalist/Datalist.tsx';
 import { DocumentListV2 } from '../../../../../components/DocumentList/DocumentListV2.tsx';
 import { JZDVoorzieningActies } from '../../../../../components/JZDVoorzieningActies/JZDVoorzieningActies.tsx';
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
+import { TestDataList } from '../../../../../components/TestDataList/TestDataList.tsx';
 import { ThemaDetailPagina } from '../../../../../components/Thema/ThemaDetailPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
 import { useJeugdDetailData } from './useJeugdDetailData.hook.ts';
@@ -19,6 +20,22 @@ function JeugdDetailContent({ voorziening }: ContentProps) {
   return (
     <>
       <PageContentCell>
+        <TestDataList
+          rows={[
+            {
+              label: 'Voorzieningsoortcode',
+              content: voorziening.itemTypeCode,
+            },
+            {
+              label: 'Productidentificatie',
+              content: voorziening.productIdentificatie,
+            },
+            {
+              label: 'maCategorie',
+              content: voorziening.maCategorie?.join(', '),
+            },
+          ]}
+        />
         {!!rows.length && <Datalist rows={rows} />}
         {voorziening?.documents.length > 0 && (
           <DocumentListV2
