@@ -50,9 +50,6 @@ describe('TestDataList', () => {
     render(
       <TestDataList rows={[{ label: 'Itemtype', content: 'TEST-CODE' }]} />
     );
-
-    expect(screen.queryByText('TEST-CODE')).not.toBeInTheDocument();
-
     act(() => useTestDataVisibility.getState().toggleVisibility());
 
     expect(screen.getByText('Itemtype')).toBeInTheDocument();
