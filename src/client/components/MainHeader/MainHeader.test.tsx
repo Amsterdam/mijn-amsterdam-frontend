@@ -37,7 +37,7 @@ describe('<MainHeader />', () => {
   });
 
   it('shows and hides all test data lists', async () => {
-    const user = userEvent.default.setup();
+    const user = userEvent.setup();
     render(
       <BrowserRouter>
         <MainHeader isAuthenticated />

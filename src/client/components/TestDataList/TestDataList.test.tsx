@@ -9,7 +9,7 @@ describe('TestDataList', () => {
     }));
     const { TestDataList } = await import('./TestDataList.tsx');
     const { TestDataToggle } = await import('./TestDataToggle.tsx');
-    const user = userEvent.default.setup();
+    const user = userEvent.setup();
 
     render(
       <>
