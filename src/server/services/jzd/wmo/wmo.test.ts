@@ -26,6 +26,17 @@ import type { HulpmiddelenDisclaimerConfig } from './status-line-items/wmo-hulpm
 import { getHulpmiddelenDisclaimer } from './status-line-items/wmo-hulpmiddelen.ts';
 import { fetchWmo, forTesting } from './wmo.ts';
 
+const mocks = vi.hoisted(() => ({
+  IS_PRODUCTION: false,
+}));
+
+vi.mock('../../../../universal/config/env', async (importOriginal) => ({
+  ...(await importOriginal()),
+  get IS_PRODUCTION() {
+    return mocks.IS_PRODUCTION;
+  },
+}));
+
 vi.mock('../data/voorzieningen-acties.ts', () => ({
   jzdVoorzieningActiesConfig: [
     {
@@ -234,6 +245,17 @@ describe('Transform api items', () => {
         ],
         status: 'OK',
       });
+    });
+
+    test('Does not expose product identification in production', async () => {
+      mocks.IS_PRODUCTION = true;
+
+      try {
+        const voorziening = await fetchFirstWmoVoorziening(getAanvraag());
+        expect(voorziening.productIdentificatie).toBeUndefined();
+      } finally {
+        mocks.IS_PRODUCTION = false;
+      }
     });
 
     it('maps frontend fields and MA actions for eligible WRA/ZIN voorziening', async () => {

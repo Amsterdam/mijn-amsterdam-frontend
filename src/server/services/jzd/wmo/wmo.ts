@@ -2,6 +2,7 @@ import { generatePath } from 'react-router';
 import slug from 'slugme';
 
 import { themaConfig } from '../../../../client/apps/bob/pages/Thema/Zorg/Zorg-thema-config.ts';
+import { IS_PRODUCTION } from '../../../../universal/config/env.ts';
 import { FeatureToggle } from '../../../../universal/config/feature-toggles.ts';
 import {
   type ApiResponse,
@@ -115,7 +116,9 @@ function transformVoorzieningForFrontend(
     steps,
     // NOTE: Keep! This field is added specifically for the Tips api.
     itemTypeCode: aanvraag.productsoortCode ?? '',
-    productIdentificatie: aanvraag.productIdentificatie ?? '',
+    productIdentificatie: IS_PRODUCTION
+      ? undefined
+      : (aanvraag.productIdentificatie ?? ''),
     decision:
       hasDecision(aanvraag) && aanvraag.resultaat
         ? capitalizeFirstLetter(aanvraag.resultaat)

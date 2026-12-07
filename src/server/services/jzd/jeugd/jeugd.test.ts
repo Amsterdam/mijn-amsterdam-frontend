@@ -1,5 +1,5 @@
 import Mockdate from 'mockdate';
-import type { Mock } from 'vitest';
+import { type Mock, vi } from 'vitest';
 
 import { getAuthProfileAndToken } from '../../../../testing/utils.ts';
 import { apiErrorResult } from '../../../../universal/helpers/api.ts';
@@ -7,6 +7,17 @@ import { fetchAanvragen } from '../../zorgned/zorgned-service.ts';
 import type { ZorgnedAanvraagTransformed } from '../../zorgned/zorgned-types.ts';
 import type { JzdVoorzieningActiesConfig } from '../jzd-types.ts';
 import { fetchLeerlingenvervoer } from './jeugd.ts';
+
+const mocks = vi.hoisted(() => ({
+  IS_PRODUCTION: false,
+}));
+
+vi.mock('../../../../universal/config/env', async (importOriginal) => ({
+  ...(await importOriginal()),
+  get IS_PRODUCTION() {
+    return mocks.IS_PRODUCTION;
+  },
+}));
 
 const AUTH_PROFILE_AND_TOKEN = getAuthProfileAndToken();
 const VOORZIENING_ID = '1610585298';
@@ -383,6 +394,21 @@ describe('fetchLeerlingenvervoer', () => {
     expect(descriptions[3]).toMatch(
       /Als uw recht op aangepast groepsvervoer stopt, krijgt u hiervan bericht./
     );
+  });
+
+  test('Does not expose product identification in production', async () => {
+    mocks.IS_PRODUCTION = true;
+    (fetchAanvragen as Mock).mockResolvedValueOnce({
+      content: [getLLVAanvraag(ASSIGNED_PRODUCT_OVERRIDES)],
+      status: 'OK',
+    });
+
+    try {
+      const response = await fetchLeerlingenvervoer(AUTH_PROFILE_AND_TOKEN);
+      expect(response.content?.[0].productIdentificatie).toBeUndefined();
+    } finally {
+      mocks.IS_PRODUCTION = false;
+    }
   });
 
   test('Keeps the treatment status active when more information is needed', async () => {
