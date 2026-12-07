@@ -7,7 +7,6 @@ import {
   MA_CATEGORIE_VALUES,
 } from './jzd-types.ts';
 
-
 const rowSchema = z.object({
   Identificatie: z.string().min(1),
   Voorzieningsoortcode: z.string().min(1),
