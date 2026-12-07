@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { PartialDeep } from 'type-fest';
 
@@ -36,9 +36,9 @@ describe('<Profile />', () => {
 
   test.each([
     ['A', '01 januari 2030', 'A - geldig tot 01 januari 2030'],
-    [null, null, 'Onbekend'],
-    [undefined, '01 januari 2030', 'Onbekend'],
-    ['', null, 'Onbekend'],
+    [null, null, 'Onbekend. Meer informatie'],
+    [undefined, '01 januari 2030', 'Onbekend. Meer informatie'],
+    ['', null, 'Onbekend. Meer informatie'],
     ['A', null, 'A'],
   ])(
     'displays energy class %s with validity date %s',
@@ -65,9 +65,18 @@ describe('<Profile />', () => {
         />
       );
 
-      expect(
-        screen.getByText('Energielabel').nextElementSibling?.textContent
-      ).toBe(expectedValue);
+      const energyLabel = screen.getByText('Energielabel').nextElementSibling!;
+      expect(energyLabel.textContent).toBe(expectedValue);
+      if (!energieklasse) {
+        expect(
+          within(energyLabel as HTMLElement).getByRole('link', {
+            name: 'Meer informatie',
+          })
+        ).toHaveAttribute(
+          'href',
+          'https://www.rijksoverheid.nl/themas/klimaat-milieu-en-natuur/energielabel-woningen-en-gebouwen/energielabel-woning'
+        );
+      }
     }
   );
 

@@ -177,7 +177,18 @@ const adres: ProfileLabels<
       const geldigTotDatum = adres?.energieLabel?.geldigTotDatum;
 
       if (!energieKlasse) {
-        return 'Onbekend';
+        return (
+          <>
+            Onbekend.{' '}
+            <Link
+              rel="noopener noreferrer"
+              href="https://www.rijksoverheid.nl/themas/klimaat-milieu-en-natuur/energielabel-woningen-en-gebouwen/energielabel-woning"
+            >
+              Meer informatie
+            </Link>
+
+          </>
+        );
       }
       return geldigTotDatum
         ? `${energieKlasse} - geldig tot ${geldigTotDatum}`
