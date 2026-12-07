@@ -57,7 +57,7 @@ describe('<Profile />', () => {
                 },
                 {
                   vve: null,
-                  energieLabel: { energieklasse, geldigTotDatum },
+                  energieLabel: { energieklasse: energieklasse ?? null, geldigTotDatum },
                 }
               ),
             } as AppState
