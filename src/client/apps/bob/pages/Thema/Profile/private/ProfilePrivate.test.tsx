@@ -1,4 +1,10 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { PartialDeep } from 'type-fest';
 
@@ -57,7 +63,10 @@ describe('<Profile />', () => {
                 },
                 {
                   vve: null,
-                  energieLabel: { energieklasse: energieklasse ?? null, geldigTotDatum },
+                  energieLabel: {
+                    energieklasse: energieklasse ?? null,
+                    geldigTotDatum,
+                  },
                 }
               ),
             } as AppState

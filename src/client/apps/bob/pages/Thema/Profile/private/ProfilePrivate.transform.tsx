@@ -190,7 +190,6 @@ const adres: ProfileLabels<
             >
               Meer informatie
             </Link>
-
           </>
         );
       }
