@@ -52,7 +52,7 @@ describe('<Profile />', () => {
             {
               ...testState(
                 {
-                  persoon: { mokum: false },
+                  persoon: { mokum: true },
                   adres: { straatnaam: 'Mooie Straat', huisnummer: '1' },
                 },
                 {
@@ -77,6 +77,29 @@ describe('<Profile />', () => {
           'https://www.rijksoverheid.nl/themas/klimaat-milieu-en-natuur/energielabel-woningen-en-gebouwen/energielabel-woning'
         );
       }
+    }
+  );
+
+  test.each(['A', null])(
+    'hides energy label information outside Amsterdam (energy class: %s)',
+    (energieklasse) => {
+      render(
+        <Component
+          state={{
+            persoon: { mokum: false },
+            adres: { straatnaam: 'Mooie Straat', huisnummer: '1' },
+          }}
+          wonen={{
+            vve: null,
+            energieLabel: {
+              energieklasse,
+              geldigTotDatum: '01 januari 2030',
+            },
+          }}
+        />
+      );
+
+      expect(screen.queryByText('Energielabel')).not.toBeInTheDocument();
     }
   );
 

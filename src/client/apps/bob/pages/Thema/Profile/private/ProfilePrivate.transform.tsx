@@ -172,7 +172,11 @@ const adres: ProfileLabels<
   ],
   energieLabel: [
     'Energielabel',
-    (_value, adres) => {
+    (_value, adres, brpData) => {
+      if (!brpData || !isMokum(brpData)) {
+        return null;
+      }
+
       const energieKlasse = adres?.energieLabel?.energieKlasse;
       const geldigTotDatum = adres?.energieLabel?.geldigTotDatum;
 
