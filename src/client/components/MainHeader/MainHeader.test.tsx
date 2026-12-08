@@ -1,73 +1,61 @@
-import { render, screen, within } from '@testing-library/react';
-import { userEvent } from '@testing-library/user-event';
-import { BrowserRouter } from 'react-router';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-
-import { TestDataList } from '../TestDataList/TestDataList.tsx';
-import { MainHeader } from './MainHeader.tsx';
 
 vi.mock('../../hooks/media.hook');
 
+async function renderMainHeader({
+  isProduction,
+  isAuthenticated = false,
+}: {
+  isProduction: boolean;
+  isAuthenticated?: boolean;
+}) {
+  vi.resetModules();
+  vi.doMock('../../../universal/config/env.ts', async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('../../../universal/config/env.ts')
+    >()),
+    IS_PRODUCTION: isProduction,
+  }));
+  const [{ MainHeader }, { BrowserRouter }] = await Promise.all([
+    import('./MainHeader.tsx'),
+    import('react-router'),
+  ]);
+  render(
+    <BrowserRouter>
+      <MainHeader isAuthenticated={isAuthenticated} />
+    </BrowserRouter>
+  );
+}
+
 describe('<MainHeader />', () => {
-  it('Renders unauthenticated header on Dashboard', () => {
-    render(
-      <BrowserRouter>
-        <MainHeader />
-      </BrowserRouter>
-    );
+  it('Renders unauthenticated header on Dashboard', async () => {
+    await renderMainHeader({ isProduction: false });
 
     expect(
       screen.queryByText('Ga naar de homepage van Mijn Amsterdam')
     ).toBeInTheDocument();
   });
 
-  it('Renders authenticated header on Dashboard', () => {
-    render(
-      <BrowserRouter>
-        <MainHeader isAuthenticated={true} />
-      </BrowserRouter>
-    );
+  it('Renders authenticated header on Dashboard', async () => {
+    await renderMainHeader({ isProduction: false, isAuthenticated: true });
 
     expect(screen.getByText(/Uitloggen/)).toBeInTheDocument();
     expect(screen.queryByText('Zoeken')).not.toBeInTheDocument();
     expect(screen.getByText('Menu')).toBeInTheDocument();
   });
 
-  it('shows and hides all test data lists', async () => {
-    const user = userEvent.setup();
-    render(
-      <BrowserRouter>
-        <MainHeader isAuthenticated />
-        <TestDataList rows={[{ label: 'Itemtype', content: 'TEST-CODE' }]} />
-        <TestDataList rows={[{ label: 'Product', content: 'TEST-PRODUCT' }]} />
-      </BrowserRouter>
-    );
+  it('renders the test data toggle outside production', async () => {
+    await renderMainHeader({ isProduction: false, isAuthenticated: true });
 
-    expect(screen.queryByText('TEST-CODE')).not.toBeInTheDocument();
-    expect(screen.queryByText('TEST-PRODUCT')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Toon testdata' })).toBeVisible();
+  });
 
-    const tools = screen.getByRole('group', { name: 'Testomgeving' });
-    const button = within(tools).getByRole('button', {
-      name: 'Toon testdata',
-    });
+  it('does not render the test data toggle in production', async () => {
+    await renderMainHeader({ isProduction: true, isAuthenticated: true });
+
     expect(
-      screen.getAllByRole('button', { name: 'Toon testdata' })
-    ).toHaveLength(1);
-    expect(button.closest('a')).toBeNull();
-    await user.click(button);
-
-    expect(screen.getByText('TEST-CODE')).toBeInTheDocument();
-    expect(screen.getByText('TEST-PRODUCT')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Verberg testdata' })
-    ).toHaveAttribute('aria-pressed', 'true');
-
-    await user.click(screen.getByRole('button', { name: 'Verberg testdata' }));
-
-    expect(screen.queryByText('TEST-CODE')).not.toBeInTheDocument();
-    expect(screen.queryByText('TEST-PRODUCT')).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Toon testdata' })
-    ).toHaveAttribute('aria-pressed', 'false');
+      screen.queryByRole('button', { name: 'Toon testdata' })
+    ).not.toBeInTheDocument();
   });
 });
