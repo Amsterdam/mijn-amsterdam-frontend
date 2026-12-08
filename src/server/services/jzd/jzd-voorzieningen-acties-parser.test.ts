@@ -1,3 +1,4 @@
+import { featureToggle } from '../../config/feature-toggles.ts';
 import {
   jzdVoorzieningActiesConfig,
   jzdVoorzieningenActiesCsvData,
@@ -19,13 +20,6 @@ describe('parseVoorzieningenCsv', () => {
       maActies: ['stopzetten'],
       maCategorie: '',
     });
-    expect(jzdVoorzieningActiesConfig.at(-1)).toEqual({
-      productIdentificatie: '#N/B',
-      voorzieningsoortCode: 'WRA',
-      leveringsVorm: '',
-      maActies: [],
-      maCategorie: '',
-    });
   });
 
   test('maps columns, preserves identifiers and duplicates, and parses quoted cells', () => {
@@ -42,6 +36,13 @@ describe('parseVoorzieningenCsv', () => {
     };
     expect(voorzieningen).toEqual([expected, expected]);
   });
+
+  test.runIf(featureToggle['JZD.voorziening.stopzettenStrictConfigData'])(
+    'does not contain #N/B in any column when stopzetten is enabled',
+    () => {
+      expect(jzdVoorzieningenActiesCsvData).not.toContain('#N/B');
+    }
+  );
 
   test('matches columns by name and allows empty actions and delivery forms', () => {
     expect(
