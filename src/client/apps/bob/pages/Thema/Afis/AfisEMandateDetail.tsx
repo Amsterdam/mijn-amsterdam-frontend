@@ -6,6 +6,7 @@ import {
 } from '@amsterdam/design-system-react';
 
 import type { AfisEMandateFrontend } from '../../../../../../server/services/afis/afis-types.ts';
+import { EMANDATE_STATUS_ACTIVE } from '../../../../../../universal/helpers/afis.ts';
 import { Datalist } from '../../../../../components/Datalist/Datalist.tsx';
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { Spinner } from '../../../../../components/Spinner/Spinner.tsx';
@@ -14,7 +15,6 @@ import { ThemaDetailPagina } from '../../../../../components/Thema/ThemaDetailPa
 import { useWidescreen } from '../../../../../hooks/media.hook.ts';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
 import {
-  EMANDATE_STATUS_ACTIVE,
   eMandateHistoryDisplayProps,
   themaConfig,
 } from './Afis-thema-config.ts';
