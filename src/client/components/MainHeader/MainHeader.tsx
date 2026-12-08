@@ -191,24 +191,22 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
         logoLinkTitle="Ga naar de homepage van Mijn Amsterdam"
         logoLinkComponent={function LogoLinkComponent({ children, ...props }) {
           return (
-            <div className={styles.Branding}>
-              <a
-                {...props}
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  navigate(DashboardRoute.route);
-                  if (
-                    (isSearchActive || isMainMenuOpen) &&
-                    location.pathname === DashboardRoute.route
-                  ) {
-                    closeMenuAndSearch();
-                  }
-                }}
-              >
-                {children}
-              </a>
-            </div>
+            <a
+              {...props}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                navigate(DashboardRoute.route);
+                if (
+                  (isSearchActive || isMainMenuOpen) &&
+                  location.pathname === DashboardRoute.route
+                ) {
+                  closeMenuAndSearch();
+                }
+              }}
+            >
+              {children}
+            </a>
           );
         }}
         brandName="Mijn Amsterdam"
