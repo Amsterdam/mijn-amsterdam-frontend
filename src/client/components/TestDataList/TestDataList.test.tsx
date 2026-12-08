@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 describe('TestDataList', () => {
-  test('toggles test data using the labelled icon button', async () => {
+  test('toggles test data using the labelled button', async () => {
     vi.resetModules();
     vi.doMock('../../../universal/config/env.ts', () => ({
       IS_PRODUCTION: false,

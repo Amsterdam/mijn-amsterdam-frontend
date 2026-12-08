@@ -20,8 +20,7 @@ import {
   useSearchOnPage,
   useSearchStore,
 } from '../Search/useSearch.tsx';
-import { TestDataToggle } from '../TestDataList/TestDataToggle.tsx';
-import { EnvLabel } from './EnvLabel.tsx';
+import { HeaderEnvironmentTools } from './HeaderEnvironmentTools.tsx';
 import styles from './MainHeader.module.scss';
 import { useMainHeaderControl } from './useMainHeaderControl.hook.ts';
 
@@ -181,6 +180,9 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
   const location = useLocation();
   return (
     <>
+      {!IS_PRODUCTION && (
+        <HeaderEnvironmentTools isAuthenticated={isAuthenticated} />
+      )}
       <PageHeader
         ref={ref}
         className={AmsMainMenuClassname}
@@ -206,16 +208,6 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
               >
                 {children}
               </a>
-              {!IS_PRODUCTION && (
-                <div
-                  className={styles.EnvironmentTools}
-                  role="group"
-                  aria-label="Testomgeving"
-                >
-                  <EnvLabel showProfileName={isAuthenticated} />
-                  {isAuthenticated && <TestDataToggle />}
-                </div>
-              )}
             </div>
           );
         }}

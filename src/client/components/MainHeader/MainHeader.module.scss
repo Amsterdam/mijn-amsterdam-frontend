@@ -67,23 +67,3 @@
   align-self: start;
   justify-self: start;
 }
-
-.EnvironmentTools {
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: var(--ams-space-xs);
-  margin-block-start: -20px;
-
-  @media screen and (max-width: $ams-breakpoint-medium) {
-    margin-block-start: -7px;
-  }
-}
-
-.TestDataToggle {
-  --ams-button-font-size: small;
-  --ams-button-line-height: 1.25;
-  --ams-button-padding-block: 0;
-  --ams-button-padding-inline: var(--ams-space-xs);
-  min-block-size: 24px;
-}
