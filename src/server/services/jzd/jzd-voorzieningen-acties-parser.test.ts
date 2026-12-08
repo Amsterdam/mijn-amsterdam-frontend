@@ -9,6 +9,12 @@ const header =
   'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie';
 
 describe('parseVoorzieningenCsv', () => {
+  test('it should parse successfully', () => {
+    expect(
+      parseVoorzieningenCsv(`${header}\n123\tAO1\tPGB\tstopzetten\tC-02`)
+    ).toHaveLength(1);
+  });
+
   test('validates every bundled row and preserves empty trailing fields', () => {
     expect(jzdVoorzieningActiesConfig).toHaveLength(
       jzdVoorzieningenActiesCsvData.split('\n').length - 1
