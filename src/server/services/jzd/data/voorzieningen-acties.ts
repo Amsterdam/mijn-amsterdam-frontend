@@ -84,9 +84,9 @@ Identificatie	Voorzieningsoortcode	Leveringsvorm	maActies	maCategorie
 12667	MVV		stopzetten	D-06
 12667	MVV	PGB	stopzetten	D-06
 12667	MVV	ZIN	stopzetten	D-06
-5669	MVW		stopzetten
-5669	MVW	PGB	stopzetten
-5669	MVW	ZIN	stopzetten
+5669	MVW
+5669	MVW	PGB
+5669	MVW	ZIN
 12670	MVV		stopzetten	D-06
 12670	MVV	PGB	stopzetten	D-06
 12670	MVV	ZIN	stopzetten	D-06
@@ -413,8 +413,8 @@ Identificatie	Voorzieningsoortcode	Leveringsvorm	maActies	maCategorie
 11H30	ROL	PGB	stopzetten	D-02
 11H30	ROL	ZIN	stopzetten	D-01
 11H30	ROL
-11H31	ORO	PGB	stopzetten-niet-via-formulier
-11H31	ORO	ZIN	stopzetten-niet-via-formulier
+11H31	ORO	PGB	stopzetten
+11H31	ORO	ZIN	stopzetten
 11H31	ORO
 11H32	ROL	PGB	stopzetten	D-02
 11H32	ROL	ZIN	stopzetten	D-01
@@ -425,11 +425,11 @@ Identificatie	Voorzieningsoortcode	Leveringsvorm	maActies	maCategorie
 11H40	ROL	PGB	stopzetten	D-02
 11H40	ROL	ZIN	stopzetten	D-01
 11H40	ROL
-11H98	ORO	PGB	stopzetten-niet-via-formulier
-11H98	ORO	ZIN	stopzetten-niet-via-formulier
+11H98	ORO	PGB	stopzetten
+11H98	ORO	ZIN	stopzetten
 11H98	ORO
-11H99	ORO	PGB	stopzetten-niet-via-formulier
-11H99	ORO	ZIN	stopzetten-niet-via-formulier
+11H99	ORO	PGB	stopzetten
+11H99	ORO	ZIN	stopzetten
 11H99	ORO
 12H01	SCO	PGB	stopzetten	D-02
 12H01	SCO	ZIN	stopzetten	D-01
