@@ -14,9 +14,7 @@ export function HeaderEnvironmentTools({
       aria-label="Testomgeving"
     >
       <EnvLabel showProfileName={isAuthenticated} />
-      {isAuthenticated &&
-        <TestDataToggle />
-        }
+      {isAuthenticated && <TestDataToggle />}
     </div>
   );
 }
