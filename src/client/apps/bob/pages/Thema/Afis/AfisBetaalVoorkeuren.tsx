@@ -278,7 +278,6 @@ export function AfisBetaalVoorkeuren() {
       pageLinks={pageLinks}
       pageContentTop={pageContentTop}
       pageContentMain={pageContentMain}
-      maintenanceNotificationsPageSlug="afis"
     />
   );
 }
