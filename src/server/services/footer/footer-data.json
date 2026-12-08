@@ -14,12 +14,24 @@
         {
           "label": "Adressen en openingstijden",
           "url": "https://www.amsterdam.nl/contact/adressen-openingstijden-stadsloketten/"
+        },
+        {
+          "label": "Vacatures",
+          "url": "https://werkenbij.amsterdam.nl/"
         }
       ]
     },
     {
       "title": "Volg ons",
       "links": [
+        {
+          "label": "De Amsterdam App",
+          "url": "https://www.amsterdam.nl/contact/amsterdam-app/"
+        },
+        {
+          "label": "Nieuwsbrieven",
+          "url": "https://www.amsterdam.nl/nieuws/volg-de-gemeente/nieuwsbrief-amsterdam/"
+        },
         {
           "label": "Facebook",
           "url": "https://www.facebook.com/gemeenteamsterdam"
@@ -35,14 +47,6 @@
         {
           "label": "Mastodon",
           "url": "https://social.amsterdam.nl/@gemeenteamsterdam"
-        },
-        {
-          "label": "De Amsterdam App",
-          "url": "https://www.amsterdam.nl/contact/amsterdam-app/"
-        },
-        {
-          "label": "Nieuwsbrieven",
-          "url": "https://www.amsterdam.nl/nieuws/volg-de-gemeente/nieuwsbrief-amsterdam/"
         }
       ]
     },
@@ -58,8 +62,8 @@
           "url": "https://www.iamsterdam.com/"
         },
         {
-          "label": "Amsterdam 750 jaar",
-          "url": "https://amsterdam750.nl/"
+          "label": "UNESCO-werelderfgoed",
+          "url": "https://www.amsterdam.nl/grachtengordel-werelderfgoed"
         }
       ]
     }
@@ -74,12 +78,12 @@
       "url": "https://www.amsterdam.nl/privacy/"
     },
     {
-      "label": "Webarchief",
-      "url": "https://amsterdam.archiefweb.eu/"
+      "label": "Cookies op deze site",
+      "url": "https://www.amsterdam.nl/cookies-op-deze-site-en-privacy"
     },
     {
-      "label": "Vacatures",
-      "url": "https://werkenbij.amsterdam.nl/"
+      "label": "Webarchief",
+      "url": "https://amsterdam.archiefweb.eu/"
     }
   ]
 }
