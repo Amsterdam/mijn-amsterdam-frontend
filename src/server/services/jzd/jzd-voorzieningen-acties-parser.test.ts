@@ -50,6 +50,18 @@ describe('parseVoorzieningenCsv', () => {
     }
   );
 
+  test.runIf(featureToggle['JZD.voorziening.stopzettenStrictConfigData'])(
+    'requires a maCategorie when maActies has a value',
+    () => {
+      expect(
+        jzdVoorzieningActiesConfig.filter(
+          ({ maActies, maCategorie }) =>
+            maActies.length > 0 && maCategorie.length === 0
+        )
+      ).toEqual([]);
+    }
+  );
+
   test('matches columns by name and allows empty actions and delivery forms', () => {
     expect(
       parseVoorzieningenCsv(
