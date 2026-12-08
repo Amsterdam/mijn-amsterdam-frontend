@@ -7,6 +7,18 @@ import { parseVoorzieningenCsv } from './jzd-voorzieningen-acties-parser.ts';
 
 const header =
   'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie';
+const strictConfigDataToggle =
+  'JZD.voorziening.stopzettenStrictConfigData' as const;
+
+function withStrictConfigDataEnabled<T>(callback: () => T): T {
+  const isEnabled = featureToggle[strictConfigDataToggle];
+  featureToggle[strictConfigDataToggle] = true;
+  try {
+    return callback();
+  } finally {
+    featureToggle[strictConfigDataToggle] = isEnabled;
+  }
+}
 
 describe('parseVoorzieningenCsv', () => {
   test('it should parse successfully', () => {
@@ -43,24 +55,35 @@ describe('parseVoorzieningenCsv', () => {
     expect(voorzieningen).toEqual([expected, expected]);
   });
 
-  test.runIf(featureToggle['JZD.voorziening.stopzettenStrictConfigData'])(
-    'does not contain #N/B in any column when stopzetten is enabled',
-    () => {
-      expect(jzdVoorzieningenActiesCsvData).not.toContain('#N/B');
-    }
-  );
-
-  test.runIf(featureToggle['JZD.voorziening.stopzettenStrictConfigData'])(
-    'requires a maCategorie when maActies has a value',
-    () => {
-      expect(
-        jzdVoorzieningActiesConfig.filter(
-          ({ maActies, maCategorie }) =>
-            maActies.length > 0 && maCategorie.length === 0
+  test('rejects #N/B in any column when strict config data is enabled', () => {
+    withStrictConfigDataEnabled(() => {
+      expect(() =>
+        parseVoorzieningenCsv(
+          `${header}\tExtra\n123\tAO1\tPGB\tstopzetten\tC-02\t#N/B`
         )
-      ).toEqual([]);
-    }
-  );
+      ).toThrow('Invalid CSV record 1: "#N/B"');
+    });
+  });
+
+  test('requires maCategorie for maActies when strict config data is enabled', () => {
+    withStrictConfigDataEnabled(() => {
+      expect(() =>
+        parseVoorzieningenCsv(`${header}\n123\tAO1\tPGB\tstopzetten\t`)
+      ).toThrow('Invalid CSV record 1: maCategorie is required');
+    });
+  });
+
+  test('allows empty maActies and maCategorie when strict config data is enabled', () => {
+    withStrictConfigDataEnabled(() => {
+      expect(
+        parseVoorzieningenCsv(`${header}\n123\tAO1\tPGB\t\t`)[0]
+      ).toMatchObject({
+        productIdentificatie: '123',
+        maActies: [],
+        maCategorie: '',
+      });
+    });
+  });
 
   test('matches columns by name and allows empty actions and delivery forms', () => {
     expect(

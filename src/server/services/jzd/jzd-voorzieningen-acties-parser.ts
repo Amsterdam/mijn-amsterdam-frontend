@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { z } from 'zod';
 
+import { featureToggle } from '../../config/feature-toggles.ts';
 import {
   type JzdVoorzieningActiesConfig,
   MA_ACTIE_VALUES,
@@ -42,6 +43,15 @@ export function parseVoorzieningenCsv(
   }
 
   return rows.map((row, index) => {
+    if (
+      featureToggle['JZD.voorziening.stopzettenStrictConfigData'] &&
+      row.some((value) => value.includes('#N/B'))
+    ) {
+      throw new Error(
+        `Invalid CSV record ${index + 1}: "#N/B" is not allowed in strict config data.`
+      );
+    }
+
     const values = Object.fromEntries(
       columns.map((column) => [
         column,
@@ -55,6 +65,16 @@ export function parseVoorzieningenCsv(
       );
     }
     const value = result.data;
+    if (
+      featureToggle['JZD.voorziening.stopzettenStrictConfigData'] &&
+      value.maActies !== '' &&
+      value.maCategorie === ''
+    ) {
+      throw new Error(
+        `Invalid CSV record ${index + 1}: maCategorie is required when maActies has a value.`
+      );
+    }
+
     return {
       productIdentificatie: value.Identificatie,
       voorzieningsoortCode: value.Voorzieningsoortcode,
