@@ -557,6 +557,18 @@ LLVOVV	LLV	PGB	stopzetten	A-LLV
 LLVOVV	LLV	PGB	stopzetten-tijdelijk	A-LLV
 LLVOVV	LLV	ZIN	stopzetten	A-LLV
 LLVOVV	LLV	ZIN	stopzetten-tijdelijk	A-LLV
+LLVAV	LLV		stopzetten	A-LLV
+LLVAV	LLV		stopzetten-tijdelijk	A-LLV
+LLVAV	LLV	PGB	stopzetten	A-LLV
+LLVAV	LLV	PGB	stopzetten-tijdelijk	A-LLV
+LLVAV	LLV	ZIN	stopzetten	A-LLV
+LLVAV	LLV	ZIN	stopzetten-tijdelijk	A-LLV
+LLVAVG	LLV		stopzetten	A-LLV
+LLVAVG	LLV		stopzetten-tijdelijk	A-LLV
+LLVAVG	LLV	PGB	stopzetten	A-LLV
+LLVAVG	LLV	PGB	stopzetten-tijdelijk	A-LLV
+LLVAVG	LLV	ZIN	stopzetten	A-LLV
+LLVAVG	LLV	ZIN	stopzetten-tijdelijk	A-LLV
 13W10	WRA1	PGB	stopzetten	D-04
 13W10	WRA1	ZIN	stopzetten	D-05
 13W10	WRA1		stopzetten	D-05
