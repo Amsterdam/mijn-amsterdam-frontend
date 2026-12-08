@@ -6,6 +6,7 @@ import slug from 'slugme';
 import thenby from 'thenby';
 
 import { themaConfig } from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
+import { isEmandateActive } from '../../../universal/helpers/afis.ts';
 import {
   type ApiResponse,
   apiErrorResult,
@@ -37,6 +38,7 @@ import { getAfisApiConfig, getFeedEntryProperties } from './afis-helpers.ts';
 import { featureToggle, routes } from './afis-service-config.ts';
 import type {
   AccountingDocumentType,
+  AfisEMandateFrontend,
   AfisFacturenOverviewResponse,
   AfisFacturenParams,
   AfisFacturenResponse,
@@ -349,10 +351,18 @@ function replaceXmlNulls(
   return Object.fromEntries(withoutXmlNullable);
 }
 
-function getTermijnPaymentStatus(factuur: AfisFactuur): string {
+function getTermijnPaymentStatus(
+  factuur: AfisFactuur,
+  eMandate: AfisEMandateFrontend | undefined
+): string {
   if (factuur.debtClearingDate) {
     return `Betaald op ${factuur.debtClearingDateFormatted}`;
   }
+
+  if (eMandate && !isEmandateActive(eMandate.status, eMandate.dateValidTo)) {
+    return 'Automatische incasso is gestopt';
+  }
+
   if (
     factuur.paymentDueDate &&
     isDateInPast(factuur.paymentDueDate, new Date())
@@ -380,7 +390,37 @@ function getTermijnStatusDescription(
   return `${term} - ${factuur.amountOriginalFormatted} Gepland`;
 }
 
-function combineTermijnFacturen(facturen: AfisFactuur[]): AfisFactuur[] {
+function getEmandateForFactuur(
+  factuur: AfisFactuur,
+  eMandates: AfisEMandateFrontend[]
+): AfisEMandateFrontend | undefined {
+  if (!factuur.eMandateId) {
+    return undefined;
+  }
+
+  const mandate = eMandates.find(
+    (item) =>
+      item.eMandateIdSource === factuur.eMandateId ||
+      item.history.some(
+        (historyItem) => historyItem.eMandateIdSource === factuur.eMandateId
+      )
+  );
+
+  if (!mandate || mandate.eMandateIdSource === factuur.eMandateId) {
+    return mandate;
+  }
+
+  const historicalMandate = mandate.history.find(
+    (item) => item.eMandateIdSource === factuur.eMandateId
+  );
+
+  return historicalMandate ? { ...mandate, ...historicalMandate } : mandate;
+}
+
+function combineTermijnFacturen(
+  facturen: AfisFactuur[],
+  eMandates: AfisEMandateFrontend[] = []
+): AfisFactuur[] {
   const grouped: { [key: string]: AfisFactuur[] } = {};
 
   for (const factuur of facturen) {
@@ -414,7 +454,10 @@ function combineTermijnFacturen(facturen: AfisFactuur[]): AfisFactuur[] {
             amountOriginalFormatted: factuur.amountOriginalFormatted,
             term,
             statusDescription: getTermijnStatusDescription(factuur, term),
-            paymentStatus: getTermijnPaymentStatus(factuur),
+            paymentStatus: getTermijnPaymentStatus(
+              factuur,
+              getEmandateForFactuur(factuur, eMandates)
+            ),
           };
         }
       );
@@ -653,21 +696,63 @@ function getTermijnFactuurAccountingDocumentIds(
   );
 }
 
+async function fetchEMandatesForFacturen(
+  sessionID: SessionID,
+  businessPartnerID: string,
+  facturen: AfisFactuur[],
+  knownEMandates?: AfisEMandateFrontend[]
+): Promise<AfisEMandateFrontend[] | undefined> {
+  if (
+    knownEMandates !== undefined ||
+    !isEnabled('AFIS.EMandates') ||
+    !facturen.some((factuur) => !!factuur.eMandateId)
+  ) {
+    return knownEMandates;
+  }
+
+  const response = await fetchEMandates(
+    { businessPartnerId: businessPartnerID },
+    sessionID
+  );
+  return response.status === 'OK' && Array.isArray(response.content)
+    ? response.content
+    : undefined;
+}
+
 async function fetchAfisOpenFacturenIncludingAfgehandeldeTermijnFacturen(
   sessionID: SessionID,
-  params: Omit<AfisFacturenParams, 'state'>
-): Promise<ApiResponse<AfisFacturenResponse>> {
+  params: Omit<AfisFacturenParams, 'state'>,
+  knownEMandates?: AfisEMandateFrontend[]
+): Promise<{
+  response: ApiResponse<AfisFacturenResponse>;
+  eMandates: AfisEMandateFrontend[] | undefined;
+}> {
   const facturenOpenResponse = await fetchAfisFacturen(sessionID, {
     state: 'open',
     businessPartnerID: params.businessPartnerID,
   });
+  const eMandates =
+    facturenOpenResponse.status === 'OK'
+      ? await fetchEMandatesForFacturen(
+          sessionID,
+          params.businessPartnerID,
+          facturenOpenResponse.content?.facturen ?? [],
+          knownEMandates
+        )
+      : knownEMandates;
 
   if (facturenOpenResponse.status !== 'OK') {
-    return facturenOpenResponse;
+    return {
+      response: facturenOpenResponse,
+      eMandates,
+    };
   }
 
   if (!featureToggle.termijnFacturenActive) {
-    return facturenOpenResponse as ApiResponse<AfisFacturenResponse>;
+    return {
+      response: facturenOpenResponse as ApiResponse<AfisFacturenResponse>,
+      eMandates,
+    };
   }
 
   const includeAccountingDocumentIds = getTermijnFactuurAccountingDocumentIds(
@@ -691,19 +776,23 @@ async function fetchAfisOpenFacturenIncludingAfgehandeldeTermijnFacturen(
     [
       facturenOpenResponse.content?.facturen ?? [],
       possiblyAfgehandeldTermijnenFacturenResponse.content?.facturen ?? [],
-    ].flat()
+    ].flat(),
+    eMandates
   );
 
-  return apiSuccessResult(
-    {
-      count: openAndTermijnFacturenCombined.length,
-      state: 'open',
-      facturen: openAndTermijnFacturenCombined,
-    },
-    getFailedDependencies({
-      termijnen: possiblyAfgehandeldTermijnenFacturenResponse,
-    })
-  );
+  return {
+    response: apiSuccessResult(
+      {
+        count: openAndTermijnFacturenCombined.length,
+        state: 'open',
+        facturen: openAndTermijnFacturenCombined,
+      },
+      getFailedDependencies({
+        termijnen: possiblyAfgehandeldTermijnenFacturenResponse,
+      })
+    ),
+    eMandates,
+  };
 }
 
 export async function fetchAfisFacturenOverview(
@@ -715,16 +804,25 @@ export async function fetchAfisFacturenOverview(
     await fetchAfisOpenFacturenIncludingAfgehandeldeTermijnFacturen(sessionID, {
       businessPartnerID: params.businessPartnerID,
     });
-  const afgehandeldeFacturenRequest = fetchAfisFacturenByState(sessionID, {
-    ...params,
-    top: '30', // Unlikely but the top 3 facturen could all be afgehandelde termijnfacturen consisting of 10 termijnen each.
-    state: 'afgehandeld',
-  });
-  const overgedragenFacturenRequest = fetchAfisFacturenByState(sessionID, {
-    ...params,
-    top: '30', // Unlikely but the top 3 facturen could all be overgedragen termijnfacturen consisting of 10 termijnen each.
-    state: 'overgedragen',
-  });
+  const openstaandeFacturenResponse = openstaandeFacturenResult.response;
+  const afgehandeldeFacturenRequest = fetchAfisFacturenByState(
+    sessionID,
+    {
+      ...params,
+      top: '30', // Unlikely but the top 3 facturen could all be afgehandelde termijnfacturen consisting of 10 termijnen each.
+      state: 'afgehandeld',
+    },
+    openstaandeFacturenResult.eMandates
+  );
+  const overgedragenFacturenRequest = fetchAfisFacturenByState(
+    sessionID,
+    {
+      ...params,
+      top: '30', // Unlikely but the top 3 facturen could all be overgedragen termijnfacturen consisting of 10 termijnen each.
+      state: 'overgedragen',
+    },
+    openstaandeFacturenResult.eMandates
+  );
 
   const [afgehandeldeFacturenResponse, overgedragenFacturenResponse] =
     await Promise.allSettled([
@@ -740,9 +838,9 @@ export async function fetchAfisFacturenOverview(
   );
 
   let openFacturenContent: AfisFacturenResponse | null =
-    openstaandeFacturenResult.content;
+    openstaandeFacturenResponse.content;
 
-  if (openstaandeFacturenResult.status === 'OK') {
+  if (openstaandeFacturenResponse.status === 'OK') {
     const facturenOpen = openFacturenContent?.facturen ?? [];
     const facturen = facturenOpen.sort(
       thenby
@@ -769,36 +867,24 @@ export async function fetchAfisFacturenOverview(
 
     openFacturenContent = openFacturenContentSorted;
 
-    if (
-      isEnabled('AFIS.EMandates') &&
-      facturen.filter((factuur) => !!factuur.eMandateId).length
-    ) {
-      const eMandatesResponse = await fetchEMandates(
-        { businessPartnerId: params.businessPartnerID },
-        sessionID
-      );
-      if (
-        eMandatesResponse.status === 'OK' &&
-        Array.isArray(eMandatesResponse.content)
-      ) {
-        const facturenWithMandateInfo = facturen.map((factuur) => {
-          if (factuur.eMandateId) {
-            const hasActiveEmandate = eMandatesResponse.content!.some(
-              (mandate) =>
-                mandate.eMandateIdSource !== null &&
-                mandate.eMandateIdSource === factuur.eMandateId
-            );
-            if (!hasActiveEmandate) {
-              return {
-                ...factuur,
-                statusDescription: `${factuur.statusDescription} <br><strong>Let op! De automatische incasso is gestopt. Betaal de factuur zelf via uw bank.</strong>`,
-              };
-            }
+    const eMandates = openstaandeFacturenResult.eMandates;
+    if (eMandates !== undefined) {
+      const facturenWithMandateInfo = facturen.map((factuur) => {
+        if (factuur.eMandateId) {
+          const eMandate = getEmandateForFactuur(factuur, eMandates);
+          const hasActiveEmandate =
+            !!eMandate &&
+            isEmandateActive(eMandate.status, eMandate.dateValidTo);
+          if (!hasActiveEmandate) {
+            return {
+              ...factuur,
+              statusDescription: `${factuur.statusDescription} <br><strong>Let op! De automatische incasso is gestopt. Betaal de factuur zelf via uw bank.</strong>`,
+            };
           }
-          return factuur;
-        });
-        openFacturenContent.facturen = facturenWithMandateInfo;
-      }
+        }
+        return factuur;
+      });
+      openFacturenContent.facturen = facturenWithMandateInfo;
     }
   }
 
@@ -809,7 +895,7 @@ export async function fetchAfisFacturenOverview(
   };
 
   const failedDependencies = getFailedDependencies({
-    open: openstaandeFacturenResult,
+    open: openstaandeFacturenResponse,
     afgehandeld: afgehandeldeFacturenResult,
     overgedragen: overgedragenFacturenResult,
   });
@@ -847,25 +933,31 @@ export async function fetchAfisFacturenByState(
   sessionID: SessionID,
   params: Omit<AfisFacturenParams, 'state'> & {
     state: Exclude<AfisFactuurState, 'open'>;
-  }
+  },
+  knownEMandates?: AfisEMandateFrontend[]
 ): Promise<ApiResponse<AfisFacturenResponse | null>> {
   let excludeAccountingDocumentIds: string[] = [];
+  let eMandates = knownEMandates;
 
   if (params.state === 'afgehandeld') {
     // We want to exclude afgehandelde termijnen if we still have them in the open facturen. This happens when some termijnen are afgehandeld and some are open.
     // So we get all open facturen including the afgehandelde termijn facturen and then we can exclude these from the afgehandeld request.
-    const openAndRelatedAfgehandeldeTermijnFacturen =
+    const openFacturenResult =
       await fetchAfisOpenFacturenIncludingAfgehandeldeTermijnFacturen(
         sessionID,
         {
           businessPartnerID: params.businessPartnerID,
-        }
+        },
+        knownEMandates
       );
+    const openAndRelatedAfgehandeldeTermijnFacturen =
+      openFacturenResult.response;
 
     if (
       openAndRelatedAfgehandeldeTermijnFacturen.status === 'OK' &&
       openAndRelatedAfgehandeldeTermijnFacturen.content
     ) {
+      eMandates = openFacturenResult.eMandates;
       excludeAccountingDocumentIds = getTermijnFactuurAccountingDocumentIds(
         openAndRelatedAfgehandeldeTermijnFacturen.content.facturen
       );
@@ -882,8 +974,16 @@ export async function fetchAfisFacturenByState(
     facturenResponse.status === 'OK' &&
     ['afgehandeld', 'overgedragen'].includes(params.state)
   ) {
+    eMandates = await fetchEMandatesForFacturen(
+      sessionID,
+      params.businessPartnerID,
+      facturenResponse.content.facturen,
+      eMandates
+    );
+
     const facturen = combineTermijnFacturen(
-      facturenResponse.content?.facturen ?? []
+      facturenResponse.content?.facturen ?? [],
+      eMandates
     );
     if (params.state === 'afgehandeld') {
       facturen.sort(dateSort('debtClearingDate', 'desc'));
@@ -913,4 +1013,6 @@ export const forTesting = {
   transformDeelbetalingenResponse,
   transformFacturen,
   transformFactuur,
+  getEmandateForFactuur,
+  getTermijnPaymentStatus,
 };

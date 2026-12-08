@@ -16,6 +16,7 @@ import {
   forTesting,
 } from './afis-facturen.ts';
 import type {
+  AfisEMandateFrontend,
   AfisFacturenParams,
   AfisFactuur,
   AfisFactuurPropertiesSource,
@@ -990,6 +991,56 @@ describe('afis-facturen', async () => {
 
       expect(response.content?.facturen.length).toBe(1);
     });
+  });
+});
+
+describe('AFIS e-Mandate factuur status', () => {
+  const activeMandate = {
+    eMandateIdSource: '123',
+    status: '1',
+    dateValidTo: '9999-12-31',
+    history: [],
+  } as AfisEMandateFrontend;
+
+  test('resolves a historical mandate and returns stopped status', () => {
+    const mandate = {
+      ...activeMandate,
+      eMandateIdSource: '123',
+      history: [
+        {
+          eMandateIdSource: '122',
+          status: '0',
+          dateValidTo: '2024-12-31',
+        },
+      ],
+    } as unknown as AfisEMandateFrontend;
+
+    const historicalMandate = forTesting.getEmandateForFactuur(
+      { eMandateId: '122' } as AfisFactuur,
+      [mandate]
+    );
+
+    expect(historicalMandate?.status).toBe('0');
+    expect(
+      forTesting.getTermijnPaymentStatus(
+        { debtClearingDate: null } as AfisFactuur,
+        historicalMandate
+      )
+    ).toBe('Automatische incasso is gestopt');
+  });
+
+  test('does not mark an active-status mandate without a valid date as active', () => {
+    const mandate = {
+      ...activeMandate,
+      dateValidTo: null,
+    };
+
+    expect(
+      forTesting.getTermijnPaymentStatus(
+        { debtClearingDate: null } as AfisFactuur,
+        mandate
+      )
+    ).toBe('Automatische incasso is gestopt');
   });
 });
 
