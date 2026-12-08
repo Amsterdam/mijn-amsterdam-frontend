@@ -4,6 +4,8 @@ import type {
   maActie,
   VoorzieningActiePropsFrontend,
 } from '../../../server/services/jzd/jzd-types.ts';
+import { getDecisionDocument } from '../../../server/services/jzd/wmo/status-line-items/wmo-generic.ts';
+import type { GenericDocument } from '../../../universal/types/App.types.ts';
 import { themaConfig } from '../../apps/bob/pages/Thema/Zorg/Zorg-thema-config.ts';
 import { MaButtonLink, MaLink } from '../MaLink/MaLink.tsx';
 import { PageContentCell } from '../Page/Page.tsx';
@@ -23,12 +25,15 @@ function isVoorzieningActieAvailable(
 }
 
 type JZDVoorzieningActiesProps = {
-  voorziening: VoorzieningActiePropsFrontend;
+  voorziening: VoorzieningActiePropsFrontend & {
+    documents: GenericDocument[];
+  };
 };
 
 export function JZDVoorzieningActies({
   voorziening,
 }: JZDVoorzieningActiesProps) {
+  const hasDecisionDocument = !!getDecisionDocument(voorziening.documents);
   const isReparatieverzoekAvailable = isVoorzieningActieAvailable(
     voorziening,
     'reparatieverzoek'
@@ -38,15 +43,15 @@ export function JZDVoorzieningActies({
     'pgb-reparatieverzoek',
     false
   );
-  const isStopzettenAvailable = isVoorzieningActieAvailable(
-    voorziening,
-    'stopzetten'
-  );
-  const isStopzettenNietViaFormulierAvailable = isVoorzieningActieAvailable(
-    voorziening,
-    'stopzetten-niet-via-formulier',
-    false
-  );
+  const isStopzettenAvailable =
+    isVoorzieningActieAvailable(voorziening, 'stopzetten') &&
+    hasDecisionDocument;
+  const isStopzettenNietViaFormulierAvailable =
+    isVoorzieningActieAvailable(
+      voorziening,
+      'stopzetten-niet-via-formulier',
+      false
+    ) && hasDecisionDocument;
 
   return (
     <>

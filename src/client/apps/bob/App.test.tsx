@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { bffApi } from '../../../testing/utils.ts';
 import { MIJN_AMSTERDAM } from '../../../universal/config/app.ts';
-import { mockFooterRequest } from '../../components/MainFooter/MainFooter.test.tsx';
+import { mockFooterRequest } from '../../components/MainFooter/MainFooter.test-utils.ts';
 import { App } from './App.tsx';
 
 const mocks = vi.hoisted(() => {

@@ -196,7 +196,6 @@ export function AfisThema() {
           {isAccountSelected && <AfisFacturenTables />}
         </>
       }
-      maintenanceNotificationsPageSlug="afis"
     />
   );
 }

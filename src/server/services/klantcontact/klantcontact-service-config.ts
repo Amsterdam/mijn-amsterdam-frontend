@@ -24,5 +24,8 @@ export const salesforceDataRequestConfig = {
 };
 
 export const profieldienstRequestConfig = {
-  url: getFromEnv('BFF_PROFIEL_API_BASE_URL'),
+  url: getFromEnv(
+    'BFF_PROFIEL_API_BASE_URL',
+    featureToggle.communicatievoorkeuren
+  ),
 };

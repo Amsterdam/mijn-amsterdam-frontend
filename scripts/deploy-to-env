@@ -46,9 +46,9 @@ git reset --hard "origin/$target_branch" > /dev/null 2>&1
 # Let the user decide if they want to merge or force push
 if ! git merge-base --is-ancestor "$current_branch" "$target_branch"; then
   echo ""
-  echoGreen "Branches diverged for az-acceptance"
+  echoGreen "Branches diverged for $target_branch"
   echoGreen "1) Try merge"
-  echoGreen "2) Overwrite az-acceptance with $current_branch"
+  echoGreen "2) Overwrite $target_branch with $current_branch"
   read -r deploy_choice
 
   if [[ "$deploy_choice" == "2" ]]; then
