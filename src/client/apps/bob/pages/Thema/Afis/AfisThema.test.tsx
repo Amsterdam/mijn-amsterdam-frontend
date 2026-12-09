@@ -1,18 +1,27 @@
-import { fireEvent, render, waitFor } from '@testing-library/react';
-import { generatePath, useLocation, useNavigate } from 'react-router';
+// Load the thema registry first, like the app does, to avoid a circular import through the render config.
+import '../../../config/thema.ts';
+
+import {
+  screen as documentScreen,
+  fireEvent,
+  render,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { generatePath, useLocation } from 'react-router';
 
 import type {
   AfisBusinessPartnerDetailsTransformed,
   AfisFacturenOverviewResponse,
+  AfisVestiging,
 } from '../../../../../../server/services/afis/afis-types.ts';
 import { bffApi } from '../../../../../../testing/utils.ts';
 import type { AppState } from '../../../../../../universal/types/App.types.ts';
 import { ApplicationRoutes } from '../../../../../components/ApplicationRoutes/ApplicationRoutes.tsx';
+import { useProfileTypeStore } from '../../../../../hooks/useProfileType.ts';
 import { MockApp } from '../../MockApp.tsx';
-import { afisAccountRoutePatterns, themaConfig } from './Afis-thema-config.ts';
-import { AfisBetaalVoorkeuren } from './AfisBetaalVoorkeuren.tsx';
-import { AfisFactuur } from './AfisFactuur.tsx';
-import { AfisList } from './AfisList.tsx';
+import { AfisRoutes } from './Afis-render-config.tsx';
+import { getAfisVestigingPath, themaConfig } from './Afis-thema-config.ts';
 import { AfisThema } from './AfisThema.tsx';
 
 const businessPartnerIdEncrypted = 'xxx-123-xxx';
@@ -130,41 +139,14 @@ const testState = {
   },
 } as AppState;
 
+const businessPartnerDetails: AfisBusinessPartnerDetailsTransformed = {
+  businessPartnerId: '000515177',
+  fullName: 'Taxon Expeditions BV',
+  phone: null,
+  email: null,
+};
+
 describe('<Afis />', () => {
-  function createAccountState(selectionKey: string): AppState {
-    return {
-      ...testState,
-      AFIS: {
-        ...testState.AFIS,
-        content: {
-          ...testState.AFIS.content,
-          selectionKey,
-          accounts: [
-            {
-              id: 'general',
-              name: 'Algemeen',
-              vestigingsnummer: null,
-              businessPartnerIdEncrypted,
-            },
-            {
-              id: 'branch',
-              name: 'Vestiging Oost',
-              vestigingsnummer: '000038509490',
-              businessPartnerIdEncrypted: 'branch-reference',
-            },
-          ],
-        },
-      },
-    } as AppState;
-  }
-
-  const businessPartnerDetails: AfisBusinessPartnerDetailsTransformed = {
-    businessPartnerId: '000515177',
-    fullName: 'Taxon Expeditions BV',
-    phone: null,
-    email: null,
-  };
-
   bffApi
     .get(`/services/afis/businesspartner?id=${businessPartnerIdEncrypted}`)
     .reply(200, {
@@ -174,6 +156,7 @@ describe('<Afis />', () => {
 
   const routeEntry = generatePath(themaConfig.route.path);
   const routePath = themaConfig.route.path;
+
   function Component({ state = testState }: { state?: AppState }) {
     return (
       <MockApp
@@ -185,62 +168,6 @@ describe('<Afis />', () => {
     );
   }
 
-  function RoutedPage({
-    state,
-    routeEntry: entry = routeEntry,
-  }: {
-    state: AppState;
-    routeEntry?: string;
-  }) {
-    return (
-      <MockApp
-        routeEntry={entry}
-        routePath="*"
-        component={RoutedComponent}
-        state={state}
-      />
-    );
-  }
-
-  function RoutedComponent() {
-    const { pathname } = useLocation();
-    const navigate = useNavigate();
-    return (
-      <>
-        <output data-testid="current-path">{pathname}</output>
-        <button onClick={() => navigate(-1)}>Terug</button>
-        <ApplicationRoutes
-          routes={[
-            {
-              route: afisAccountRoutePatterns.overview,
-              Component: AfisThema,
-            },
-            {
-              route: afisAccountRoutePatterns.listPage,
-              Component: AfisList,
-            },
-            {
-              route: afisAccountRoutePatterns.detailPage,
-              Component: AfisFactuur,
-            },
-            {
-              route: themaConfig.route.path,
-              Component: AfisThema,
-            },
-            {
-              route: afisAccountRoutePatterns.betaalVoorkeuren,
-              Component: AfisBetaalVoorkeuren,
-            },
-          ]}
-        />
-      </>
-    );
-  }
-
-  function MultiAccountState(): AppState {
-    return createAccountState('url-selection-test');
-  }
-
   it('Matches the Full Page snapshot', async () => {
     const screen = render(<Component />);
     expect(screen.asFragment()).toMatchSnapshot();
@@ -249,384 +176,337 @@ describe('<Afis />', () => {
       expect(screen.getByText('Company B')).toBeInTheDocument();
     });
   });
+});
 
-  it('lists every account with its open-invoice count before displaying selected invoices', async () => {
-    const state = MultiAccountState();
-    bffApi
-      .get('/services/afis/facturen/overzicht?id=branch-reference')
-      .reply(200, {
-        status: 'OK',
-        content: {
-          ...mockFacturen,
-          open: {
-            state: 'open',
-            count: 6,
-            facturen: [
-              {
-                ...mockFacturen.open!.facturen[0],
-                afzender: 'Vestiging Oost',
-              },
-            ],
+/** Invoices as the server returns them for a vestiging: links point into the vestiging. */
+function facturenInVestiging(
+  vestigingId: string
+): AfisFacturenOverviewResponse {
+  return Object.fromEntries(
+    Object.entries(mockFacturen).map(([state, response]) => [
+      state,
+      response && {
+        ...response,
+        facturen: response.facturen.map((factuur) => ({
+          ...factuur,
+          link: {
+            ...factuur.link,
+            to: getAfisVestigingPath(factuur.link.to, vestigingId),
           },
-        },
-      });
-
-    const page = render(
-      <MockApp
-        routeEntry="/facturen-en-betalen"
-        routePath="*"
-        component={RoutedComponent}
-        state={state}
-      />
-    );
-
-    expect(
-      page.getByText(/Hieronder ziet u een overzicht van uw facturen/)
-    ).toBeInTheDocument();
-    expect(
-      page.getByRole('heading', { name: 'Kies een vestiging' })
-    ).toBeInTheDocument();
-    expect(page.getByRole('link', { name: /Algemeen/ })).toHaveAttribute(
-      'href',
-      '/facturen-en-betalen/vestiging/general'
-    );
-    const branchLink = page.getByRole('link', {
-      name: /Vestiging Oost - 000038509490/,
-    });
-    expect(page.getByRole('table').closest('.ams-grid__cell')).toHaveClass(
-      'ams-grid__cell--span-12-wide'
-    );
-    expect(branchLink).toHaveAttribute(
-      'href',
-      '/facturen-en-betalen/vestiging/branch'
-    );
-    const pageLinks = page.container.querySelector('.ams-link-list');
-    expect(
-      pageLinks !== null &&
-        !!(
-          pageLinks.compareDocumentPosition(branchLink) &
-          Node.DOCUMENT_POSITION_FOLLOWING
-        )
-    ).toBe(true);
-    expect(page.getByRole('cell', { name: '2' })).toBeInTheDocument();
-    await waitFor(() => {
-      expect(page.getByRole('cell', { name: '6' })).toBeInTheDocument();
-    });
-    expect(
-      page.queryByRole('heading', { name: 'Automatische incasso' })
-    ).not.toBeInTheDocument();
-    expect(page.queryByText('Company A')).not.toBeInTheDocument();
-
-    fireEvent.click(branchLink);
-
-    await waitFor(() => {
-      expect(page.getByTestId('current-path')).toHaveTextContent(
-        '/facturen-en-betalen/vestiging/branch'
-      );
-      expect(page.getByText('Vestiging Oost')).toBeInTheDocument();
-      expect(
-        page.queryByRole('heading', { name: 'Kies een vestiging' })
-      ).not.toBeInTheDocument();
-      expect(
-        page
-          .getAllByRole('link', { name: 'Facturen en betalen' })
-          .some((link) => link.getAttribute('href') === '/facturen-en-betalen')
-      ).toBe(true);
-      expect(
-        page.getByRole('link', { name: 'Ga naar betaalvoorkeuren' })
-      ).toHaveAttribute(
-        'href',
-        '/facturen-en-betalen/vestiging/branch/betaalvoorkeuren'
-      );
-      expect(
-        page.getByRole('link', { name: 'Alle openstaande facturen' })
-      ).toHaveAttribute(
-        'href',
-        '/facturen-en-betalen/vestiging/branch/facturen/lijst/open'
-      );
-      expect(page.getByRole('link', { name: 'F001' })).toHaveAttribute(
-        'href',
-        '/facturen-en-betalen/vestiging/branch/factuur/open/F001'
-      );
-      expect(
-        page.getByRole('heading', { name: 'Automatische incasso' })
-      ).toBeInTheDocument();
-      expect(
-        page
-          .getByRole('heading', { name: 'Automatische incasso' })
-          .closest('.ams-grid__cell')
-          ?.previousElementSibling?.querySelector('.ams-link-list')
-      ).toBeInTheDocument();
-    });
-
-    bffApi
-      .get('/services/afis/businesspartner?id=branch-reference')
-      .reply(200, {
-        status: 'OK',
-        content: businessPartnerDetails,
-      });
-    bffApi
-      .get('/services/afis/e-mandates?id=branch-reference')
-      .reply(200, { status: 'OK', content: [] });
-
-    fireEvent.click(
-      page.getByRole('link', { name: 'Alle openstaande facturen' })
-    );
-    await waitFor(() => {
-      expect(page.getByTestId('current-path')).toHaveTextContent(
-        '/facturen-en-betalen/vestiging/branch/facturen/lijst/open'
-      );
-      expect(
-        page
-          .getAllByRole('link', { name: 'Facturen en betalen' })
-          .some(
-            (link) =>
-              link.getAttribute('href') ===
-              '/facturen-en-betalen/vestiging/branch'
-          )
-      ).toBe(true);
-    });
-
-    fireEvent.click(page.getByRole('button', { name: 'Terug' }));
-    await waitFor(() => {
-      expect(page.getByTestId('current-path')).toHaveTextContent(
-        '/facturen-en-betalen/vestiging/branch'
-      );
-    });
-
-    fireEvent.click(page.getByRole('link', { name: 'F001' }));
-    await waitFor(() => {
-      expect(page.getByTestId('current-path')).toHaveTextContent(
-        '/facturen-en-betalen/vestiging/branch/factuur/open/F001'
-      );
-      expect(
-        page
-          .getAllByRole('link', { name: 'Facturen en betalen' })
-          .some(
-            (link) =>
-              link.getAttribute('href') ===
-              '/facturen-en-betalen/vestiging/branch'
-          )
-      ).toBe(true);
-    });
-
-    fireEvent.click(page.getByRole('button', { name: 'Terug' }));
-    await waitFor(() => {
-      expect(page.getByTestId('current-path')).toHaveTextContent(
-        '/facturen-en-betalen/vestiging/branch'
-      );
-    });
-
-    fireEvent.click(
-      page.getByRole('link', { name: 'Ga naar betaalvoorkeuren' })
-    );
-    await waitFor(() => {
-      expect(page.getByTestId('current-path')).toHaveTextContent(
-        '/facturen-en-betalen/vestiging/branch/betaalvoorkeuren'
-      );
-      expect(
-        page
-          .getAllByRole('link', { name: 'Facturen en betalen' })
-          .some(
-            (link) =>
-              link.getAttribute('href') ===
-              '/facturen-en-betalen/vestiging/branch'
-          )
-      ).toBe(true);
-    });
-
-    fireEvent.click(page.getByRole('button', { name: 'Terug' }));
-    await waitFor(() => {
-      expect(page.getByTestId('current-path')).toHaveTextContent(
-        '/facturen-en-betalen/vestiging/branch'
-      );
-    });
-
-    fireEvent.click(page.getByRole('button', { name: 'Terug' }));
-    await waitFor(() => {
-      expect(page.getByTestId('current-path')).toHaveTextContent(
-        '/facturen-en-betalen'
-      );
-      expect(
-        page.getByRole('heading', { name: 'Kies een vestiging' })
-      ).toBeInTheDocument();
-    });
-  });
-
-  it('selects and routes directly when exactly one account is available', async () => {
-    const state = {
-      ...testState,
-      AFIS: {
-        ...testState.AFIS,
-        content: {
-          ...testState.AFIS.content,
-          selectionKey: 'single-account-test',
-          accounts: [
-            {
-              id: 'general',
-              name: 'Algemeen',
-              vestigingsnummer: null,
-              businessPartnerIdEncrypted,
-            },
-          ],
-        },
+        })),
       },
-    } as AppState;
-    const page = render(<RoutedPage state={state} />);
+    ])
+  ) as AfisFacturenOverviewResponse;
+}
 
-    await waitFor(() => {
-      expect(page.getByTestId('current-path')).toHaveTextContent(
-        '/facturen-en-betalen/vestiging/general'
-      );
-      expect(page.getByText('Company A')).toBeInTheDocument();
-    });
-    expect(
-      page.queryByRole('heading', { name: 'Kies een vestiging' })
-    ).not.toBeInTheDocument();
-  });
+function createVestiging(
+  id: string,
+  overrides: Partial<AfisVestiging> = {}
+): AfisVestiging {
+  const isOnbekend = id === 'onbekend';
+  return {
+    id,
+    vestigingsnummer: isOnbekend ? null : id,
+    name: null,
+    title: isOnbekend ? 'Onbekende vestiging' : `Vestiging ${id}`,
+    accountCount: 1,
+    businessPartnerIdEncrypted: `bp-${id}`,
+    facturenScopeEncrypted: `scope-${id}`,
+    facturen: facturenInVestiging(id),
+    facturenCount: { total: 3, open: 2 },
+    failedStates: [],
+    ...overrides,
+  };
+}
 
-  it('does not show data for an unknown account in the URL', async () => {
-    const page = render(
-      <RoutedPage
-        state={MultiAccountState()}
-        routeEntry="/facturen-en-betalen/vestiging/unknown"
-      />
-    );
-
-    expect(
-      await page.findByText(/Deze vestiging is niet beschikbaar/)
-    ).toBeInTheDocument();
-    expect(page.queryByText('Company A')).not.toBeInTheDocument();
-    expect(page.queryByText('Company B')).not.toBeInTheDocument();
-  });
-
-  it('keeps the requested account on error and retries without showing previous invoices', async () => {
-    const state = createAccountState('invoice-retry-test');
-    bffApi
-      .get('/services/afis/facturen/overzicht?id=branch-reference')
-      .reply(500, { status: 'ERROR', content: null, message: 'Unavailable' });
-    bffApi
-      .get('/services/afis/facturen/overzicht?id=branch-reference')
-      .reply(200, {
-        status: 'OK',
-        content: {
-          ...mockFacturen,
-          open: {
-            state: 'open',
-            count: 1,
-            facturen: [
-              {
-                ...mockFacturen.open!.facturen[0],
-                afzender: 'Herstelde vestiging',
-              },
-            ],
-          },
-        },
-      });
-    const page = render(<RoutedPage state={state} />);
-
-    fireEvent.click(
-      page.getByRole('link', { name: /Vestiging Oost - 000038509490/ })
-    );
-    fireEvent.click(
-      await page.findByRole('button', { name: 'Opnieuw proberen' })
-    );
-
-    expect(page.getByTestId('current-path')).toHaveTextContent(
-      '/facturen-en-betalen/vestiging/branch'
-    );
-    expect(page.queryByText('Company A')).not.toBeInTheDocument();
-    expect(await page.findByText('Herstelde vestiging')).toBeInTheDocument();
-  });
-
-  it('uses the URL account on Betaalvoorkeuren without rendering a selector', async () => {
-    const stateWithAccounts = {
-      ...testState,
-      AFIS: {
-        ...testState.AFIS,
-        content: {
-          ...testState.AFIS.content,
-          accounts: [
-            {
-              id: 'general',
-              name: 'Algemeen',
-              vestigingsnummer: null,
-              businessPartnerIdEncrypted,
-            },
-            {
-              id: 'branch',
-              name: 'Vestiging Oost',
-              vestigingsnummer: '000038509490',
-              businessPartnerIdEncrypted: 'branch-reference',
-            },
-          ],
-          isRestricted: false,
-          selectionKey: 'invoice-switch-test',
-        },
+function commercialState(vestigingen: AfisVestiging[]): AppState {
+  return {
+    ...testState,
+    AFIS: {
+      status: 'OK',
+      content: {
+        isKnown: true,
+        businessPartnerIdEncrypted: null,
+        facturen: null,
+        vestigingen,
+        facturenScopeEncrypted: 'scope-all',
+        selectionKey: 'test-selection',
       },
-    } as AppState;
-    bffApi
-      .get('/services/afis/facturen/overzicht?id=branch-reference')
-      .reply(200, {
-        status: 'OK',
-        content: {
-          ...mockFacturen,
-          open: {
-            state: 'open',
-            count: 1,
-            facturen: [
-              {
-                ...mockFacturen.open!.facturen[0],
-                afzender: 'Vestiging Oost factuur',
-              },
-            ],
-          },
-          afgehandeld: { state: 'afgehandeld', count: 0, facturen: [] },
-        },
-      });
+    },
+  } as AppState;
+}
 
-    const screen = render(<RoutedPage state={stateWithAccounts} />);
+function RoutedComponent() {
+  const { pathname, search } = useLocation();
+  return (
+    <>
+      <output data-testid="current-path">{`${pathname}${search}`}</output>
+      <ApplicationRoutes routes={[...AfisRoutes]} />
+    </>
+  );
+}
+
+function renderRoute(state: AppState, entry: string) {
+  return render(
+    <MockApp
+      routeEntry={entry}
+      routePath="*"
+      component={RoutedComponent}
+      state={state}
+    />
+  );
+}
+
+function breadcrumbs() {
+  return within(documentScreen.getByRole('navigation', { name: 'Kruimelpad' }));
+}
+
+/** The hrefs of the breadcrumb trail, without the hidden link to the current page. */
+function breadcrumbHrefs() {
+  const links = breadcrumbs().getAllByRole('link');
+  return links.slice(0, -1).map((link) => link.getAttribute('href'));
+}
+
+const VESTIGING_A = '000000000001';
+const VESTIGING_B = '000000000002';
+
+describe('<Afis /> for commercial users', () => {
+  beforeEach(() => {
+    useProfileTypeStore.setState({ profileType: 'commercial' });
+  });
+
+  afterEach(() => {
+    useProfileTypeStore.setState({ profileType: 'private' });
+  });
+
+  it('lists every vestiging with its invoice counts on the selection page', async () => {
+    const screen = renderRoute(
+      commercialState([
+        createVestiging(VESTIGING_A, {
+          name: 'Bedrijf A BV',
+          title: 'Bedrijf A BV',
+          facturenCount: { total: 7, open: 4 },
+        }),
+        createVestiging('onbekend', {
+          facturen: null,
+          facturenCount: { total: null, open: null },
+          failedStates: ['open', 'afgehandeld', 'overgedragen'],
+        }),
+      ]),
+      themaConfig.route.path
+    );
+
+    expect(await screen.findByText('Kies een vestiging')).toBeInTheDocument();
+    expect(screen.getByText('Bedrijf A BV')).toHaveAttribute(
+      'href',
+      `/facturen-en-betalen/vestiging/${VESTIGING_A}`
+    );
+    expect(screen.getByText(VESTIGING_A)).toBeInTheDocument();
+    expect(screen.getByText('7')).toBeInTheDocument();
+    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(screen.getByText('Onbekende vestiging')).toHaveAttribute(
+      'href',
+      '/facturen-en-betalen/vestiging/onbekend'
+    );
+    // Unavailable counts are never shown as zero, and the page says why.
+    expect(screen.getAllByText('Niet beschikbaar')).toHaveLength(2);
+    expect(
+      screen.getByText('Niet alle gegevens beschikbaar')
+    ).toBeInTheDocument();
+    // No invoices are shown before a vestiging is chosen.
     expect(screen.queryByText('Company A')).not.toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.getByRole('cell', { name: '1' })).toBeInTheDocument();
-    });
-    fireEvent.click(
-      screen.getByRole('link', { name: /Vestiging Oost - 000038509490/ })
+  });
+
+  it('opens the overview of the chosen vestiging with a breadcrumb to the selection page', async () => {
+    const screen = renderRoute(
+      commercialState([
+        createVestiging(VESTIGING_A),
+        createVestiging(VESTIGING_B),
+      ]),
+      themaConfig.route.path
     );
+
+    fireEvent.click(await screen.findByText(`Vestiging ${VESTIGING_B}`));
+
     await waitFor(() => {
-      expect(screen.queryByText('Company B')).not.toBeInTheDocument();
-      expect(screen.getByText('Vestiging Oost factuur')).toBeInTheDocument();
+      expect(screen.getByTestId('current-path')).toHaveTextContent(
+        `/facturen-en-betalen/vestiging/${VESTIGING_B}`
+      );
     });
-    screen.unmount();
-    bffApi
-      .get('/services/afis/businesspartner?id=branch-reference')
-      .times(2)
-      .reply(200, {
-        status: 'OK',
-        content: {
-          businessPartnerId: 'branch',
-          fullName: 'Vestiging Oost',
-          email: 'oost@example.org',
-        },
-      });
-    bffApi
-      .get('/services/afis/e-mandates?id=branch-reference')
-      .times(2)
-      .reply(200, { status: 'OK', content: [] });
-    const betaalvoorkeuren = render(
-      <MockApp
-        routeEntry="/facturen-en-betalen/vestiging/branch/betaalvoorkeuren"
-        routePath="/facturen-en-betalen/vestiging/:zakenpartnernummer/betaalvoorkeuren"
-        component={AfisBetaalVoorkeuren}
-        state={stateWithAccounts}
-      />
+    expect(await screen.findByText('Company A')).toBeInTheDocument();
+    expect(
+      screen.getByText(`Vestiging ${VESTIGING_B}`, { selector: 'strong' })
+    ).toBeInTheDocument();
+    expect(breadcrumbHrefs()).toEqual(['/', '/facturen-en-betalen']);
+    expect(screen.getByText('F001')).toHaveAttribute(
+      'href',
+      `/facturen-en-betalen/vestiging/${VESTIGING_B}/factuur/open/F001`
     );
     expect(
-      await betaalvoorkeuren.findByText('oost@example.org')
+      screen.getByRole('link', { name: 'Ga naar betaalvoorkeuren' })
+    ).toHaveAttribute(
+      'href',
+      `/facturen-en-betalen/vestiging/${VESTIGING_B}/betaalvoorkeuren`
+    );
+  });
+
+  it('always shows the selection page at the thema root, even after a vestiging was opened', async () => {
+    const state = commercialState([
+      createVestiging(VESTIGING_A),
+      createVestiging(VESTIGING_B),
+    ]);
+    renderRoute(
+      state,
+      `/facturen-en-betalen/vestiging/${VESTIGING_A}`
+    ).unmount();
+
+    const screen = renderRoute(state, themaConfig.route.path);
+
+    expect(await screen.findByText('Kies een vestiging')).toBeInTheDocument();
+    expect(screen.getByTestId('current-path')).toHaveTextContent(
+      /^\/facturen-en-betalen$/
+    );
+  });
+
+  it('skips the selection page when there is one vestiging, also when it is the unknown vestiging', async () => {
+    const screen = renderRoute(
+      commercialState([createVestiging('onbekend')]),
+      themaConfig.route.path
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('current-path')).toHaveTextContent(
+        '/facturen-en-betalen/vestiging/onbekend'
+      );
+    });
+    expect(await screen.findByText('Company A')).toBeInTheDocument();
+    expect(screen.queryByText('Kies een vestiging')).not.toBeInTheDocument();
+    // No redundant breadcrumb to a selection page.
+    expect(breadcrumbHrefs()).toEqual(['/']);
+  });
+
+  it('shows the not found page for a vestiging that does not exist or is not authorized', async () => {
+    const screen = renderRoute(
+      commercialState([createVestiging(VESTIGING_A)]),
+      `/facturen-en-betalen/vestiging/${VESTIGING_B}`
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Pagina niet gevonden' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Company A')).not.toBeInTheDocument();
+  });
+
+  it('asks for a vestiging for an existing invoice link and continues to that invoice', async () => {
+    const screen = renderRoute(
+      commercialState([
+        createVestiging(VESTIGING_A),
+        createVestiging(VESTIGING_B),
+      ]),
+      '/facturen-en-betalen/factuur/open/F001'
+    );
+
+    const link = await screen.findByText(`Vestiging ${VESTIGING_A}`);
+    expect(link).toHaveAttribute(
+      'href',
+      `/facturen-en-betalen/vestiging/${VESTIGING_A}/factuur/open/F001`
+    );
+    fireEvent.click(link);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Factuurgegevens F001' })
+    ).toBeInTheDocument();
+    // Breadcrumbs keep the selection page and the vestiging.
+    expect(
+      breadcrumbs().getByRole('link', { name: 'Facturen en betalen' })
+    ).toHaveAttribute('href', '/facturen-en-betalen');
+    expect(
+      breadcrumbs().getByRole('link', { name: `Vestiging ${VESTIGING_A}` })
+    ).toHaveAttribute('href', `/facturen-en-betalen/vestiging/${VESTIGING_A}`);
+  });
+
+  it('continues an existing link directly when there is one vestiging', async () => {
+    const screen = renderRoute(
+      commercialState([createVestiging(VESTIGING_A)]),
+      '/facturen-en-betalen/factuur/open/F003'
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('current-path')).toHaveTextContent(
+        `/facturen-en-betalen/vestiging/${VESTIGING_A}/factuur/open/F003`
+      );
+    });
+    expect(
+      await screen.findByRole('heading', { name: 'Factuurgegevens F003' })
+    ).toBeInTheDocument();
+  });
+
+  it('says the invoice is not found in the chosen vestiging instead of showing another one', async () => {
+    const screen = renderRoute(
+      commercialState([
+        createVestiging(VESTIGING_A),
+        createVestiging(VESTIGING_B),
+      ]),
+      `/facturen-en-betalen/vestiging/${VESTIGING_A}/factuur/open/DOES-NOT-EXIST`
+    );
+
+    expect(
+      await screen.findByText('Factuur niet gevonden')
     ).toBeInTheDocument();
     expect(
-      betaalvoorkeuren.queryByRole('heading', { name: 'Kies een vestiging' })
-    ).not.toBeInTheDocument();
-    betaalvoorkeuren.unmount();
+      screen.getByRole('link', { name: 'kies een andere vestiging' })
+    ).toHaveAttribute('href', '/facturen-en-betalen');
+  });
+
+  it('shows which debiteurnummer the payment preferences belong to when a vestiging has several', async () => {
+    bffApi
+      .get(`/services/afis/businesspartner?id=bp-${VESTIGING_A}`)
+      .reply(200, { content: businessPartnerDetails, status: 'OK' });
+    bffApi
+      .get(`/services/afis/e-mandates?id=bp-${VESTIGING_A}`)
+      .reply(200, { content: [], status: 'OK' });
+
+    const screen = renderRoute(
+      commercialState([
+        createVestiging(VESTIGING_A, { accountCount: 2 }),
+        createVestiging(VESTIGING_B),
+      ]),
+      `/facturen-en-betalen/vestiging/${VESTIGING_A}/betaalvoorkeuren`
+    );
+
+    expect(
+      await screen.findByText('Meerdere debiteurnummers')
+    ).toBeInTheDocument();
+    expect(await screen.findByText('515177')).toBeInTheDocument();
+    expect(
+      breadcrumbs().getByRole('link', { name: `Vestiging ${VESTIGING_A}` })
+    ).toHaveAttribute('href', `/facturen-en-betalen/vestiging/${VESTIGING_A}`);
+  });
+});
+
+describe('<Afis /> for private users', () => {
+  it('keeps the existing routes', async () => {
+    const screen = renderRoute(
+      testState,
+      '/facturen-en-betalen/factuur/open/F001'
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Factuurgegevens F001' })
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('current-path')).toHaveTextContent(
+      '/facturen-en-betalen/factuur/open/F001'
+    );
+  });
+
+  it('shows the not found page for vestiging urls', async () => {
+    const screen = renderRoute(
+      testState,
+      `/facturen-en-betalen/vestiging/${VESTIGING_A}`
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Pagina niet gevonden' })
+    ).toBeInTheDocument();
   });
 });

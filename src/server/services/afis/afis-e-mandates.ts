@@ -5,7 +5,8 @@ import slug from 'slugme';
 import thenBy from 'thenby';
 
 import {
-  getAfisAccountRoutePath,
+  afisVestigingRoutePatterns,
+  getAfisVestigingPath,
   themaConfig,
 } from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
 import { IS_DEVELOPMENT } from '../../../universal/config/env.ts';
@@ -69,6 +70,7 @@ import type {
   AfisEMandateSource,
   AfisEMandatesResponseDataSource,
   AfisEMandateUpdatePayload,
+  AfisVestigingId,
   BusinessPartnerId,
   BusinessPartnerIdPayload,
   EMandateSignRequestNotificationPayload,
@@ -322,15 +324,22 @@ export async function updateAfisEMandate(
   return requestData<unknown>(config);
 }
 
+function getEMandateDetailPath(id: string, vestigingId?: AfisVestigingId) {
+  const path = generatePath(themaConfig.detailPageEMandate.route.path, { id });
+  return vestigingId ? getAfisVestigingPath(path, vestigingId) : path;
+}
+
 function getSignRequestApiUrl(
   sessionID: SessionID,
   businessPartnerId: BusinessPartnerId,
-  creditor: AfisEMandateCreditor
+  creditor: AfisEMandateCreditor,
+  vestigingId?: AfisVestigingId
 ) {
   const signRequestPayload: EMandateSignRequestPayload = {
     creditorIBAN: creditor.iban,
     businessPartnerId,
     eMandateSignDate: new Date().toISOString(),
+    ...(vestigingId ? { vestigingId } : {}),
   };
 
   const url = generateFullApiUrlBFF(
@@ -368,7 +377,8 @@ function addEmandateApiUrls(
   businessPartnerId: BusinessPartnerId,
   eMandate: AfisEMandateFrontend,
   creditor: AfisEMandateCreditor,
-  afisEMandateSource: AfisEMandateSource | null
+  afisEMandateSource: AfisEMandateSource | null,
+  vestigingId?: AfisVestigingId
 ) {
   if (afisEMandateSource?.IMandateId) {
     eMandate.deactivateUrl = getEmandateApiUrl(
@@ -388,7 +398,8 @@ function addEmandateApiUrls(
   eMandate.signRequestUrl = getSignRequestApiUrl(
     sessionID,
     businessPartnerId,
-    creditor
+    creditor,
+    vestigingId
   );
 
   eMandate.signRequestStatusUrl = generateFullApiUrlBFF(
@@ -400,7 +411,8 @@ function transformEMandateSource(
   sessionID: SessionID,
   businessPartnerId: BusinessPartnerId,
   creditor: AfisEMandateCreditor,
-  eMandatesSource: AfisEMandateSource[]
+  eMandatesSource: AfisEMandateSource[],
+  vestigingId?: AfisVestigingId
 ): Readonly<AfisEMandateFrontend> {
   const eMandatesSourceTransformed = eMandatesSource.map(
     (afisEMandateSource) => {
@@ -480,7 +492,7 @@ function transformEMandateSource(
       .map((eMandateCompact) => omit(eMandateCompact, ['currentStatus']))
       .toSorted(sortByNumber('eMandateIdSource', 'desc')),
     link: {
-      to: generatePath(themaConfig.detailPageEMandate.route.path, { id }),
+      to: getEMandateDetailPath(id, vestigingId),
       title: creditor.name,
     },
   };
@@ -490,7 +502,8 @@ function transformEMandateSource(
     businessPartnerId,
     eMandate,
     creditor,
-    lastEmandateSource
+    lastEmandateSource,
+    vestigingId
   );
 
   return eMandate;
@@ -508,7 +521,8 @@ function getEMandatesSourceByCreditor(
 function transformEMandatesResponse(
   responseData: AfisEMandatesResponseDataSource,
   sessionID: SessionID,
-  businessPartnerId: BusinessPartnerId
+  businessPartnerId: BusinessPartnerId,
+  vestigingId?: AfisVestigingId
 ): AfisEMandateFrontend[] {
   const sourceMandatesASC = getFeedEntryProperties(responseData).toSorted(
     sortByNumber('IMandateId', 'asc')
@@ -524,7 +538,8 @@ function transformEMandatesResponse(
       sessionID,
       businessPartnerId,
       creditor,
-      afisEMandatesSource
+      afisEMandatesSource,
+      vestigingId
     );
 
     return eMandate;
@@ -578,7 +593,8 @@ export async function fetchEMandates(
       transformEMandatesResponse(
         responseData,
         sessionID,
-        payload.businessPartnerId
+        payload.businessPartnerId,
+        payload.vestigingId
       ),
     validateStatus(status) {
       // Afis api's are wired through a proxy that handles errors poorly. The SAP api responds with a 400 error that is translated to a 500 error by the proxy.
@@ -603,16 +619,17 @@ function createEMandateSignRequestPayload(
   creditor: AfisEMandateCreditor,
   signRequestPayload: EMandateSignRequestPayload
 ): POMSignRequestUrlPayload {
+  // Commercial users return to the vestiging they started from. Private users keep the existing route.
   const returnUrl = generateFullApiUrlBFF(
-    getAfisAccountRoutePath(
-      themaConfig.detailPageEMandate.route.path,
-      businessPartner.businessPartnerId
-    ),
+    signRequestPayload.vestigingId
+      ? afisVestigingRoutePatterns.eMandate.replace(
+          ':vestiging',
+          encodeURIComponent(signRequestPayload.vestigingId)
+        )
+      : themaConfig.detailPageEMandate.route.path,
     [
       // In development we mock the API responses from the payment provider, for convenience we add the creditor IBAN to the URL so we can determine in the mock API which response to return.
-      {
-        ...(IS_DEVELOPMENT ? { iban: creditor.iban } : {}),
-      },
+      IS_DEVELOPMENT ? { iban: creditor.iban } : {},
       { id: slug(creditor.name) },
     ],
     MA_FRONTEND_URL

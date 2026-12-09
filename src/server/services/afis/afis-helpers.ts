@@ -1,7 +1,8 @@
 import { parseISO } from 'date-fns';
 import createDebugger from 'debug';
+import thenby from 'thenby';
 
-import { toDateFormatted } from '../../../universal/helpers/date.ts';
+import { dateSort, toDateFormatted } from '../../../universal/helpers/date.ts';
 import type { DataRequestConfig } from '../../config/source-api.ts';
 import { getFromEnv } from '../../helpers/env.ts';
 import { getApiConfig } from '../../helpers/source-api-helpers.ts';
@@ -13,6 +14,8 @@ import {
 } from './afis-e-mandates-config.ts';
 import type {
   AfisApiFeedResponseSource,
+  AfisFactuur,
+  AfisFactuurState,
   BusinessPartnerId,
 } from './afis-types.ts';
 
@@ -94,4 +97,34 @@ export function formatBusinessPartnerId(
   businessPartnerId: BusinessPartnerId
 ): string {
   return businessPartnerId.padStart(10, '0');
+}
+
+/** Sorts invoices in place, in the order used for each invoice category. */
+export function sortAfisFacturen(
+  state: AfisFactuurState,
+  facturen: AfisFactuur[]
+): AfisFactuur[] {
+  switch (state) {
+    case 'open':
+      return facturen.sort(
+        thenby
+          .firstBy((factuur: AfisFactuur) =>
+            factuur.status === 'herinnering' ? -1 : 1
+          )
+          .thenBy((factuur: AfisFactuur) =>
+            [
+              'gedeeltelijke-betaling',
+              'handmatig-betalen',
+              'openstaand',
+            ].includes(factuur.status)
+              ? -1
+              : 1
+          )
+          .thenBy(dateSort('paymentDueDate', 'asc'))
+      );
+    case 'afgehandeld':
+      return facturen.sort(dateSort('debtClearingDate', 'desc'));
+    default:
+      return facturen.sort(dateSort('paymentDueDate', 'asc'));
+  }
 }

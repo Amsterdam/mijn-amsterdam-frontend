@@ -1,16 +1,14 @@
 import { useEffect } from 'react';
 
 import { Paragraph } from '@amsterdam/design-system-react';
+import { useParams } from 'react-router';
 
 import type {
   AfisEMandateFrontend,
   AfisEMandateSignRequestStatusResponse,
 } from '../../../../../../server/services/afis/afis-types.ts';
 import { useBffApi } from '../../../../../hooks/api/useBffApi.ts';
-import {
-  useLocalStorage,
-  useSessionStorage,
-} from '../../../../../hooks/storage.hook.ts';
+import { useLocalStorage } from '../../../../../hooks/storage.hook.ts';
 import { useAppStateStore } from '../../../../../hooks/useAppStateStore.ts';
 import {
   AFIS_EMANDATE_LONG_DURATION_THRESHOLD_MS,
@@ -26,25 +24,18 @@ type AfisEmandateStatusCheckPayload = {
   isReplacement: 'true' | 'false';
 };
 
-export function useSignRequestPayloadStorage(
-  businessPartnerId?: string | null
-) {
-  const content = useAppStateStore((state) => state.AFIS.content);
-  const [selectedId] = useSessionStorage<string | null>(
-    `afis-account:${content?.selectionKey ?? 'legacy'}`,
-    null
+/**
+ * Pending sign requests are stored per vestiging (and login) for commercial users,
+ * so a status check never runs against the mandates of another vestiging. Private users keep the existing key.
+ */
+export function useSignRequestPayloadStorage() {
+  const selectionKey = useAppStateStore(
+    (state) => state.AFIS.content?.selectionKey
   );
-  const account =
-    content?.accounts?.find(
-      (option) => option.id === (businessPartnerId ?? selectedId)
-    ) ??
-    content?.accounts?.find(
-      (option) =>
-        option.businessPartnerIdEncrypted === content.businessPartnerIdEncrypted
-    );
+  const { vestiging } = useParams<{ vestiging?: string }>();
   const storageKey =
-    content?.selectionKey && account
-      ? `afis-emandate-status-check-payload:${content.selectionKey}:${account.id}`
+    selectionKey && vestiging
+      ? `afis-emandate-status-check-payload:${selectionKey}:${vestiging}`
       : 'afis-emandate-status-check-payload';
   const [payloads, setValue] = useLocalStorage<
     AfisEmandateStatusCheckPayload[]
@@ -129,10 +120,9 @@ export function useSignRequestPayloadStorage(
 }
 
 export function useSignRequestPayloadStorageCleanup(
-  EMandatesSource: AfisEMandateFrontend[],
-  businessPartnerId?: string | null
+  EMandatesSource: AfisEMandateFrontend[]
 ) {
-  const payloadStorage = useSignRequestPayloadStorage(businessPartnerId);
+  const payloadStorage = useSignRequestPayloadStorage();
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing hook dependency exclusion.
   useEffect(() => {
@@ -159,9 +149,7 @@ export function useSignRequestPayloadStorageCleanup(
 // This is primarily relevant for the cancelled singing flow where we don't receive feedback from the eMandate provider and thus need to check the status to know if the signing was cancelled or
 // if the customer just returned to Mijn Amsterdam before completing the signing process.
 export function useSignRequestStatusCheck(eMandate: AfisEMandateFrontend) {
-  const payloadStorage = useSignRequestPayloadStorage(
-    eMandate.businessPartnerId
-  );
+  const payloadStorage = useSignRequestPayloadStorage();
   const payload = payloadStorage.get(eMandate.id)?.getPayload();
 
   // Only perform the status check if there's a payload in storage and the mandate is not active yet (to prevent unnecessary checks after activation).

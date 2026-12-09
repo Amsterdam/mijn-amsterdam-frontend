@@ -6,7 +6,6 @@ import type {
   AfisFactuur,
   AfisFactuurState,
   AfisFactuurStateFrontend,
-  AfisThemaResponse,
 } from '../../../../../../server/services/afis/afis-types.ts';
 import { capitalizeFirstLetter } from '../../../../../../universal/helpers/text.ts';
 import { entries, omit } from '../../../../../../universal/helpers/utils.ts';
@@ -22,7 +21,6 @@ import type {
   AfisFacturenByStateFrontend,
   AfisFactuurFrontend,
 } from './Afis-thema-config.ts';
-import { getAfisAccountRoutePath } from './Afis-thema-config.ts';
 
 // A very basic helper that performs a simple check to see if the text contains HTML tags.
 // Some of the status descriptions may contain HTML tags that need to be rendered as React components.
@@ -83,16 +81,9 @@ export function getFactuurNummerLink(
   );
 }
 
-function transformFactuur(
-  factuur: AfisFactuur,
-  zakenpartnernummer?: string
-): AfisFactuurFrontend {
-  const factuurNummerEl: ReactNode = getFactuurNummerLink(
-    factuur,
-    zakenpartnernummer
-      ? getAfisAccountRoutePath(factuur.link.to, zakenpartnernummer)
-      : undefined
-  );
+function transformFactuur(factuur: AfisFactuur): AfisFactuurFrontend {
+  // For commercial users the server already points the link into the vestiging of the invoice.
+  const factuurNummerEl: ReactNode = getFactuurNummerLink(factuur);
 
   return {
     ...factuur,
@@ -102,8 +93,7 @@ function transformFactuur(
 }
 
 export function useTransformFacturen(
-  facturenByState: Partial<AfisFacturenOverviewResponse> | null,
-  zakenpartnernummer?: string
+  facturenByState: Partial<AfisFacturenOverviewResponse> | null
 ): AfisFacturenByStateFrontend | null {
   const facturenByStateTransformed: AfisFacturenByStateFrontend | null =
     useMemo(() => {
@@ -123,15 +113,13 @@ export function useTransformFacturen(
               {
                 ...omit(facturenResponse, ['facturen']),
                 facturen:
-                  facturenResponse?.facturen?.map((factuur) =>
-                    transformFactuur(factuur, zakenpartnernummer)
-                  ) ?? [],
+                  facturenResponse?.facturen?.map(transformFactuur) ?? [],
               },
             ])
         );
       }
       return null;
-    }, [facturenByState, zakenpartnernummer]);
+    }, [facturenByState]);
 
   return facturenByStateTransformed;
 }
@@ -142,17 +130,14 @@ export function useTransformFacturen(
  */
 
 export function useAfisFacturenApi(
-  businessPartnerIdEncrypted:
-    | AfisThemaResponse['businessPartnerIdEncrypted']
-    | undefined,
-  state: AfisFactuurState,
-  zakenpartnernummer?: string
+  facturenScopeEncrypted: string | null | undefined,
+  state: AfisFactuurState
 ) {
   const url =
-    businessPartnerIdEncrypted && state && state !== 'open'
+    facturenScopeEncrypted && state && state !== 'open'
       ? generateBffApiUrlWithEncryptedPayloadQuery(
           'AFIS_FACTUREN',
-          businessPartnerIdEncrypted,
+          facturenScopeEncrypted,
           {
             state,
           },
@@ -160,21 +145,24 @@ export function useAfisFacturenApi(
         )
       : null;
 
-  const { data, isError, isLoading } = useBffApi<AfisFacturenResponse>(url);
+  const { data, isError, isLoading, fetch } =
+    useBffApi<AfisFacturenResponse>(url);
   const facturenResponse = data?.content ?? null;
   const facturenByStateApiUpdated = useTransformFacturen(
     facturenResponse
       ? {
           [facturenResponse.state]: facturenResponse,
         }
-      : null,
-    zakenpartnernummer
+      : null
   );
 
   return {
     facturenByState: facturenByStateApiUpdated,
     isLoading,
     isError,
+    // Some of the accounts in a vestiging could not be retrieved.
+    isIncomplete: data?.status === 'OK' && !!data.failedDependencies,
+    retry: () => fetch(),
   } as const;
 }
 

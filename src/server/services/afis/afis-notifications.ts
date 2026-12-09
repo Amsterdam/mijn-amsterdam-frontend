@@ -1,7 +1,7 @@
 import { themaConfig } from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
 import {
+  apiDependencyError,
   apiSuccessResult,
-  hasFailedDependency,
 } from '../../../universal/helpers/api.ts';
 import {
   type MyNotification,
@@ -9,8 +9,7 @@ import {
 } from '../../../universal/types/App.types.ts';
 import type { AuthProfileAndToken } from '../../auth/auth-types.ts';
 import { sanitizeStringTemplate } from '../../helpers/text.ts';
-import { fetchAfisAccounts } from './afis.ts';
-import { fetchAfisFacturenOverview } from './afis-facturen.ts';
+import { fetchIsKnownInAFIS } from './afis.ts';
 import type { AfisFactuur, AfisFactuurStatus } from './afis-types.ts';
 
 const facturenOpen: AfisFactuurStatus[] = [
@@ -71,49 +70,48 @@ export function createAfisFacturenNotification(
   };
 }
 
+function createAfisFacturenUnavailableNotification(): MyNotification {
+  return {
+    id: 'facturen-open-notification',
+    themaID: themaConfig.id,
+    themaTitle: themaConfig.title,
+    title: 'Aantal openstaande facturen niet beschikbaar',
+    description:
+      'Wij kunnen het totale aantal openstaande facturen nu niet tonen. Probeer het later opnieuw.',
+    datePublished: new Date().toISOString(),
+    hideDatePublished: true,
+    sortPriority: NOTIFICATION_SORTPRIORITY.high,
+    link: { to: themaConfig.route.path, title: 'Bekijk uw facturen' },
+  };
+}
+
+/**
+ * One notification that summarizes the open invoices of every account the current login is authorized for.
+ * The link goes to the thema root, which shows the vestiging selection when there is more than one vestiging.
+ */
 export async function fetchAfisNotifications(
   authProfileAndToken: AuthProfileAndToken
 ) {
-  const accounts = await fetchAfisAccounts(authProfileAndToken);
-  const results =
-    accounts.status === 'OK'
-      ? await Promise.all(
-          (accounts.content ?? []).map((account) =>
-            fetchAfisFacturenOverview(authProfileAndToken.profile.sid, {
-              businessPartnerID: account.businessPartnerId,
-            })
-          )
-        )
-      : [];
-  const isIncomplete =
-    accounts.status !== 'OK' ||
-    results.some(
-      (result) =>
-        result.status !== 'OK' ||
-        hasFailedDependency(result, 'open') ||
-        !result.content?.open
-    );
+  const afisKnownResponse = await fetchIsKnownInAFIS(authProfileAndToken);
 
-  if (isIncomplete) {
-    const warning: MyNotification = {
-      id: 'facturen-open-notification',
-      themaID: themaConfig.id,
-      themaTitle: themaConfig.title,
-      title: 'Aantal openstaande facturen niet beschikbaar',
-      description:
-        'Wij kunnen het totale aantal openstaande facturen nu niet tonen. Probeer het later opnieuw.',
-      datePublished: new Date().toISOString(),
-      hideDatePublished: true,
-      sortPriority: NOTIFICATION_SORTPRIORITY.high,
-      link: { to: themaConfig.route.path, title: 'Bekijk uw facturen' },
-    };
-    return apiSuccessResult({ notifications: [warning] });
+  if (afisKnownResponse.status === 'ERROR') {
+    return apiDependencyError({ afis: afisKnownResponse });
   }
 
-  const facturen = results.flatMap(
-    (result) => result.content?.open?.facturen ?? []
-  );
+  const vestigingen = afisKnownResponse.content?.vestigingen;
+
+  // Never present a partial total: when the open invoices of any vestiging are missing, say so instead.
+  if (vestigingen?.some(({ failedStates }) => failedStates.includes('open'))) {
+    return apiSuccessResult({
+      notifications: [createAfisFacturenUnavailableNotification()],
+    });
+  }
+
+  const facturen = vestigingen
+    ? vestigingen.flatMap(({ facturen }) => facturen?.open?.facturen ?? [])
+    : (afisKnownResponse.content?.facturen?.open?.facturen ?? []);
   const notification = createAfisFacturenNotification(facturen);
+
   return apiSuccessResult({
     notifications: notification ? [notification] : [],
   });

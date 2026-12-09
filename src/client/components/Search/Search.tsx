@@ -140,6 +140,7 @@ export function Search({
     setTerm: setTerm_,
     resultsMA,
     resultsAM,
+    incompleteNotices,
   } = useSearchIndex(extendedAMResults);
 
   const setTerm = useCallback(
@@ -317,6 +318,12 @@ export function Search({
               noResultsMessage="Niets gevonden op Mijn Amsterdam"
               onClickResult={() => onFinish('Resultaat geklikt')}
             />
+            {!!term &&
+              incompleteNotices.map((notice) => (
+                <Paragraph key={notice} size="small" className="ams-mb-m">
+                  {notice}
+                </Paragraph>
+              ))}
 
             <ResultSet
               title="Overige informatie op Amsterdam.nl"

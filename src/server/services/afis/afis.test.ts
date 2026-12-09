@@ -18,6 +18,10 @@ import { handleAfisRequestWithEncryptedPayloadQueryParam } from './afis-route-ha
 
 const BASE_ROUTE = '/afis/RESTAdapter';
 
+function decryptPayload(encrypted: string) {
+  return JSON.parse(decrypt(encrypted)).payload;
+}
+
 const ROUTES = {
   businesspartnerBSN: `${BASE_ROUTE}/businesspartner/BSN/`,
   businesspartnerKVK: `${BASE_ROUTE}/businesspartner/KVK/`,
@@ -156,22 +160,36 @@ describe('fetchIsKnownInAFIS ', () => {
       expect(response).toStrictEqual(TRANSFORMED_RESPONSES.isNotKnown);
     });
 
-    it('Does a request with KVK and transforms the output', async () => {
+    it('Does a request with KVK and groups the account into the unknown vestiging', async () => {
       remoteApi
         .post(ROUTES.businesspartnerKVK)
         .reply(200, RESPONSE_BODIES.KVKFound);
-      remoteApi.get(/\/vestigingen/).reply(200, {
-        _embedded: {
-          vestigingen: [{}],
-        },
-      });
-      remoteApi.get(ROUTES.facturen).times(9).reply(200, {});
+      remoteApi.get(ROUTES.facturen).times(20).reply(200, {});
 
       const response = await fetchIsKnownInAFIS(
         getAuthProfileAndToken('commercial')
       );
 
-      expect(response).toMatchObject(TRANSFORMED_RESPONSES.isKnown);
+      expect(response.status).toBe('OK');
+      expect(response.content).toMatchObject({
+        isKnown: true,
+        businessPartnerIdEncrypted: null,
+        facturen: null,
+        facturenScopeEncrypted: expect.any(String),
+        selectionKey: expect.any(String),
+        vestigingen: [
+          {
+            id: 'onbekend',
+            vestigingsnummer: null,
+            title: 'Onbekende vestiging',
+            accountCount: 1,
+            businessPartnerIdEncrypted: expect.any(String),
+            facturenScopeEncrypted: expect.any(String),
+            facturenCount: { total: 0, open: 0 },
+            failedStates: [],
+          },
+        ],
+      });
     });
 
     it("Transforms response to '{isKnown: false }' when KVK is not found", async () => {
@@ -234,7 +252,7 @@ describe('fetchIsKnownInAFIS ', () => {
       expect(response.status).toBe('OK');
     });
 
-    it('loads all eligible account options and immediately selects the general account without KvK', async () => {
+    it('groups authorized accounts by vestigingsnummer without exposing account ids', async () => {
       remoteApi.post(ROUTES.businesspartnerKVK).reply(200, {
         Record: [
           {
@@ -247,6 +265,12 @@ describe('fetchIsKnownInAFIS ', () => {
           {
             KVK: 11111111,
             Zakenpartnernummer: '96',
+            Gevonden: 'Ja',
+            Blokkade: 'Nee',
+          },
+          {
+            KVK: 11111111,
+            Zakenpartnernummer: '95',
             Gevonden: 'Ja',
             Blokkade: 'Nee',
           },
@@ -266,7 +290,6 @@ describe('fetchIsKnownInAFIS ', () => {
       });
       remoteApi
         .get((uri) => uri.includes('A_BusinessPartner?'))
-        .times(2)
         .reply(200, {
           feed: {
             entry: [
@@ -278,25 +301,85 @@ describe('fetchIsKnownInAFIS ', () => {
             ],
           },
         });
-      remoteApi.get(ROUTES.facturen).times(9).reply(200, {});
+      remoteApi.get(ROUTES.facturen).times(60).reply(200, {});
 
       const response = await fetchIsKnownInAFIS(
         getAuthProfileAndToken('commercial')
       );
 
       expect(response.status).toBe('OK');
-      expect(response.content?.accounts).toHaveLength(2);
       expect(
-        response.content?.accounts?.map((account) => account.vestigingsnummer)
-      ).toEqual(['000021946485', null]);
-      expect(response.content?.accounts?.[0].name).toBe('Mijn bedrijf');
-      expect(response.content?.businessPartnerIdEncrypted).toBe(
-        response.content?.accounts?.[1].businessPartnerIdEncrypted
+        response.content?.vestigingen?.map(
+          ({ id, title, name, accountCount }) => ({
+            id,
+            title,
+            name,
+            accountCount,
+          })
+        )
+      ).toEqual([
+        {
+          id: '000021946485',
+          title: 'Mijn bedrijf',
+          name: 'Mijn bedrijf',
+          accountCount: 1,
+        },
+        {
+          id: 'onbekend',
+          title: 'Onbekende vestiging',
+          name: null,
+          accountCount: 2,
+        },
+      ]);
+
+      const serialized = JSON.stringify(response.content);
+      for (const id of ['0000000113', '0000000096', '0000000095']) {
+        expect(serialized).not.toContain(id);
+      }
+    });
+
+    it('shows the payment preferences of the lowest debiteurnummer of a vestiging', async () => {
+      remoteApi.post(ROUTES.businesspartnerKVK).reply(200, {
+        Record: [
+          {
+            KVK: 11111111,
+            Zakenpartnernummer: '96',
+            Gevonden: 'Ja',
+            Blokkade: 'Nee',
+          },
+          {
+            KVK: 11111111,
+            Zakenpartnernummer: '95',
+            Gevonden: 'Ja',
+            Blokkade: 'Nee',
+          },
+        ],
+      });
+      remoteApi.get(ROUTES.facturen).times(40).reply(200, {});
+
+      const response = await fetchIsKnownInAFIS(
+        getAuthProfileAndToken('commercial')
       );
-      expect(response.content).not.toHaveProperty('businessPartnerId');
-      expect(response.content?.accounts?.[0]).not.toHaveProperty(
-        'businessPartnerId'
+
+      const [vestiging] = response.content?.vestigingen ?? [];
+      expect(decryptPayload(vestiging.businessPartnerIdEncrypted)).toEqual({
+        businessPartnerId: '0000000095',
+        vestigingId: 'onbekend',
+      });
+      expect(decryptPayload(vestiging.facturenScopeEncrypted)).toMatchObject({
+        businessPartnerIds: ['0000000095', '0000000096'],
+        vestigingId: 'onbekend',
+      });
+    });
+
+    it('returns an error instead of an empty result when account discovery fails', async () => {
+      remoteApi.post(ROUTES.businesspartnerKVK).reply(500, {});
+
+      const response = await fetchIsKnownInAFIS(
+        getAuthProfileAndToken('commercial')
       );
+
+      expect(response.status).toBe('ERROR');
     });
 
     it('sends and enforces the token restriction when resolving accounts', async () => {

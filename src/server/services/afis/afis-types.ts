@@ -53,21 +53,48 @@ export type AfisFacturenOverviewResponse = {
   [key in AfisFactuurStateFrontend]: AfisFacturenResponse | null;
 };
 
-export type AfisAccount = {
-  id: string;
-  businessPartnerIdEncrypted: string;
+/** Route segment that identifies a vestiging group: the vestigingsnummer, or `onbekend` for accounts without one. */
+export type AfisVestigingId = string;
+
+export type AfisFacturenCount = {
+  /** `null` when one of the invoice categories could not be retrieved. */
+  total: number | null;
+  /** `null` when the open invoices could not be retrieved. */
+  open: number | null;
+};
+
+/**
+ * A group of authorized AFIS accounts (zakenpartnernummers) that share a vestigingsnummer.
+ * Never contains plain account ids: everything that refers to an account is encrypted and bound to the session.
+ */
+export type AfisVestiging = {
+  id: AfisVestigingId;
   vestigingsnummer: string | null;
+  /** Unambiguous AFIS debiteurnaam of the accounts in this group, not an official KvK establishment name. */
   name: string | null;
+  title: string;
+  accountCount: number;
+  /** The account (lowest zakenpartnernummer) whose payment preferences and mandates are shown. */
+  businessPartnerIdEncrypted: string;
+  /** All accounts in this group, used to retrieve invoices. */
+  facturenScopeEncrypted: string;
+  facturen: AfisFacturenOverviewResponse | null;
+  facturenCount: AfisFacturenCount;
+  failedStates: AfisFactuurStateFrontend[];
 };
 
 export type AfisThemaResponse = {
   isKnown: boolean;
+  /** Private: the single account. Commercial: `null`, accounts are reached through `vestigingen`. */
   businessPartnerIdEncrypted: string | null;
-  businessPartnerId?: string | null;
-  accounts?: AfisAccount[];
-  isRestricted?: boolean;
-  selectionKey?: string;
+  /** Private: invoice overview of the single account. Commercial: `null`, see `vestigingen`. */
   facturen: AfisFacturenOverviewResponse | null;
+  /** Commercial only. */
+  vestigingen?: AfisVestiging[];
+  /** Commercial only: all authorized accounts, used for invoices outside of the Facturen en betalen thema. */
+  facturenScopeEncrypted?: string | null;
+  /** Commercial only: scopes client side storage to the current login. */
+  selectionKey?: string;
 };
 
 export type AfisApiFeedResponseSource<T> = {
@@ -256,6 +283,16 @@ export type AfisFactuur = {
   documentDownloadLink: string | null;
   statusDescription: string;
   link: LinkProps;
+  /** Commercial only: the vestiging this invoice belongs to. */
+  vestigingTitle?: string;
+  /** Commercial only: the account that owns this invoice, used for invoice related mandate information. */
+  accountContext?: AfisFactuurAccountContext;
+};
+
+export type AfisFactuurAccountContext = {
+  businessPartnerIdEncrypted: string;
+  /** Whether the owning account is the one whose payment preferences are shown for the vestiging. */
+  isPaymentPreferencesAccount: boolean;
 };
 
 export type AfisFactuurStatus =
@@ -470,6 +507,8 @@ export type EMandateSignRequestPayload = {
   creditorIBAN: AfisEMandateCreditor['iban'];
   businessPartnerId: BusinessPartnerId;
   eMandateSignDate: string;
+  /** Commercial only: the vestiging the user returns to after signing. */
+  vestigingId?: AfisVestigingId;
 };
 
 export type EMandateSignRequestNotificationPayload = {
@@ -480,6 +519,16 @@ export type EMandateSignRequestNotificationPayload = {
 
 export type BusinessPartnerIdPayload = {
   businessPartnerId: BusinessPartnerId;
+  /** Commercial only: the vestiging this account is shown in. */
+  vestigingId?: AfisVestigingId;
+};
+
+/** Invoices of several accounts, combined into one result. */
+export type AfisFacturenScopePayload = {
+  businessPartnerIds: BusinessPartnerId[];
+  /** Set when the scope is one vestiging; invoice links then point into that vestiging. */
+  vestigingId?: AfisVestigingId;
+  vestigingTitle?: string;
 };
 
 export type EMandateSignRequestStatusPayload = {
