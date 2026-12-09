@@ -34,6 +34,10 @@ function JeugdDetailContent({ voorziening }: ContentProps) {
               label: 'maCategorie',
               content: voorziening.maCategorie?.join(', '),
             },
+            {
+              label: 'isActual',
+              content: voorziening.isActual ? 'Ja' : 'Nee',
+            },
           ]}
         />
         {!!rows.length && <Datalist rows={rows} />}

@@ -55,6 +55,10 @@ function WMODetailContent({ voorziening }: WMODetailContentProps) {
               label: 'maCategorie',
               content: voorziening.maCategorie?.join(', '),
             },
+            {
+              label: 'isActual',
+              content: voorziening.isActual ? 'Ja' : 'Nee',
+            },
           ]}
         />
         <Datalist rows={rows} />
