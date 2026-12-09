@@ -13,6 +13,7 @@ import { TableV2 } from '../../../../../components/Table/TableV2.tsx';
 import { ThemaDetailPagina } from '../../../../../components/Thema/ThemaDetailPagina.tsx';
 import { useWidescreen } from '../../../../../hooks/media.hook.ts';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
+import { NotFound } from '../../NotFound/NotFound.tsx';
 import {
   EMANDATE_STATUS_ACTIVE,
   eMandateHistoryDisplayProps,
@@ -28,6 +29,7 @@ import {
 } from './useAfisEMandatesSignRequest.tsx';
 import { useEmandateApis } from './useAfisEmandateActionsApi.tsx';
 import { useAfisEMandatesApi } from './useAfisEmandatesApi.tsx';
+import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
 
 function EmandateHistorySectionSmallScreen({
   eMandateHistory,
@@ -237,6 +239,10 @@ function EMandate({ eMandate }: EMandateProps) {
 }
 
 export function AfisEMandateDetail() {
+  const { isVestigingNotFound } = useAfisVestigingContext();
+  if (isVestigingNotFound) {
+    return <NotFound />;
+  }
   return <AfisEMandateDetailContent />;
 }
 
@@ -254,9 +260,7 @@ function AfisEMandateDetailContent() {
     isThemaPaginaError,
   } = useAfisEMandatesApi();
 
-  const payloadStorage = useSignRequestPayloadStorage(
-    eMandate?.businessPartnerId
-  );
+  const payloadStorage = useSignRequestPayloadStorage();
 
   return (
     <ThemaDetailPagina

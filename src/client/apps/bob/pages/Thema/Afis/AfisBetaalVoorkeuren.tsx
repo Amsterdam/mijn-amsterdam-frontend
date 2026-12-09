@@ -19,12 +19,14 @@ import type { DisplayProps } from '../../../../../components/Table/TableV2.types
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { ThemaPaginaDataView } from '../../../../../components/Thema/ThemaPaginaDataView.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
+import { NotFound } from '../../NotFound/NotFound.tsx';
 import styles from './AfisBetaalVoorkeuren.module.scss';
 import { AfisEmandateRefetchInterval } from './AfisEmandateFetchInterval.tsx';
 import { useAfisBetaalVoorkeurenData } from './useAfisBetaalVoorkeurenData.tsx';
 import { useSignRequestPayloadStorage } from './useAfisEMandatesSignRequest.tsx';
 import { useAfisEMandatesApi } from './useAfisEmandatesApi.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
+import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
 
 type AfisBusinessPartnerProps = {
   businesspartner: Omit<
@@ -89,9 +91,40 @@ function AfisBusinessPartnerDetails({
 }
 
 export function AfisBetaalVoorkeuren() {
+  const { isVestigingNotFound } = useAfisVestigingContext();
+  if (isVestigingNotFound) {
+    return <NotFound />;
+  }
+  return <AfisBetaalVoorkeurenContent />;
+}
+
+/**
+ * Shown when a vestiging has more than one debiteurnummer: only the payment preferences of one of them
+ * (the lowest debiteurnummer) are shown. The Facturatiegegevens identify which one.
+ * NOTE: Provisional, see the business clarification in the AFIS vestigingen change request.
+ */
+function AfisMultipleDebiteurnummersInfo() {
+  return (
+    <PageContentCell>
+      <Alert
+        heading="Meerdere debiteurnummers"
+        headingLevel={3}
+        className="ams-mb-m"
+      >
+        <Paragraph>
+          Deze vestiging heeft meerdere debiteurnummers. Hieronder ziet u de
+          facturatiegegevens en automatische incasso&apos;s van één
+          debiteurnummer. De facturen van alle debiteurnummers ziet u in het
+          overzicht van deze vestiging.
+        </Paragraph>
+      </Alert>
+    </PageContentCell>
+  );
+}
+
+function AfisBetaalVoorkeurenContent() {
   const {
     businessPartnerIdEncrypted,
-    businessPartnerId,
     isThemaPaginaError,
     isThemaPaginaLoading,
     pageLinks,
@@ -99,7 +132,7 @@ export function AfisBetaalVoorkeuren() {
     themaConfig,
     themaId,
     belastingenLinkListItem,
-    accountRoutePath,
+    vestiging,
   } = useAfisThemaData();
 
   useHTMLDocumentTitle(themaConfig.detailPageBetaalvoorkeuren.route);
@@ -123,12 +156,7 @@ export function AfisBetaalVoorkeuren() {
     fetchEMandates,
   } = useAfisEMandatesApi();
 
-  const payloadStorage = useSignRequestPayloadStorage(businessPartnerId);
-  const accountBreadcrumbs = breadcrumbs.map((breadcrumb) =>
-    accountRoutePath && breadcrumb.to === themaConfig.route.path
-      ? { ...breadcrumb, to: accountRoutePath }
-      : breadcrumb
-  );
+  const payloadStorage = useSignRequestPayloadStorage();
   const isLoadingAllAPis =
     isThemaPaginaLoading ||
     isLoadingBusinessPartnerDetails ||
@@ -214,6 +242,9 @@ export function AfisBetaalVoorkeuren() {
 
   const pageContentMain = (
     <>
+      {!!vestiging && vestiging.accountCount > 1 && (
+        <AfisMultipleDebiteurnummersInfo />
+      )}
       <AfisBusinessPartnerDetails
         businesspartner={businesspartnerDetails}
         labels={businessPartnerDetailsLabels}
@@ -274,7 +305,7 @@ export function AfisBetaalVoorkeuren() {
       }
       errorAlertContent={errorAlertContent}
       isLoading={isLoadingAllAPis}
-      breadcrumbs={accountBreadcrumbs}
+      breadcrumbs={breadcrumbs}
       pageLinks={pageLinks}
       pageContentTop={pageContentTop}
       pageContentMain={pageContentMain}

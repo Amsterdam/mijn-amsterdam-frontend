@@ -5,21 +5,23 @@ import { describe, expect, it, vi } from 'vitest';
 import { themaConfig } from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
 import { getAuthProfileAndToken } from '../../../testing/utils.ts';
 import type { ApiErrorResponse } from '../../../universal/helpers/api.ts';
-import { apiSuccessResult } from '../../../universal/helpers/api.ts';
-import { fetchAfisAccounts } from './afis.ts';
-import { fetchAfisFacturenOverview } from './afis-facturen.ts';
+import {
+  apiDependencyError,
+  apiSuccessResult,
+} from '../../../universal/helpers/api.ts';
+import { fetchIsKnownInAFIS } from './afis.ts';
 import {
   createAfisFacturenNotification,
   fetchAfisNotifications,
 } from './afis-notifications.ts';
-import type { AfisFactuur, AfisFactuurStatus } from './afis-types.ts';
+import type {
+  AfisFactuur,
+  AfisFactuurStatus,
+  AfisVestiging,
+} from './afis-types.ts';
 
 vi.mock('./afis', () => ({
-  fetchAfisAccounts: vi.fn(),
-}));
-
-vi.mock('./afis-facturen', () => ({
-  fetchAfisFacturenOverview: vi.fn(),
+  fetchIsKnownInAFIS: vi.fn(),
 }));
 
 function createAfisFactuur(
@@ -116,30 +118,41 @@ describe('createAfisFacturenNotification', () => {
   });
 });
 
+function vestiging(
+  id: string,
+  facturen: AfisFactuur[],
+  failedStates: AfisVestiging['failedStates'] = []
+): AfisVestiging {
+  return {
+    id,
+    vestigingsnummer: id === 'onbekend' ? null : id,
+    name: null,
+    title: id,
+    accountCount: 1,
+    businessPartnerIdEncrypted: `encrypted-${id}`,
+    facturenScopeEncrypted: `scope-${id}`,
+    facturen: failedStates.includes('open')
+      ? null
+      : {
+          open: { state: 'open', count: facturen.length, facturen },
+          afgehandeld: null,
+          overgedragen: null,
+        },
+    facturenCount: { total: null, open: facturen.length },
+    failedStates,
+  };
+}
+
 describe('fetchAfisNotifications', () => {
   const authProfileAndToken = getAuthProfileAndToken();
-
-  beforeEach(() => {
-    (fetchAfisAccounts as Mock).mockResolvedValue(
-      apiSuccessResult([
-        {
-          id: '96',
-          businessPartnerId: '96',
-          businessPartnerIdEncrypted: 'reference-a',
-          vestigingsnummer: null,
-          name: null,
-        },
-      ])
-    );
-  });
 
   it('should return notifications if fetchIsKnownInAFIS is successful', async () => {
     const facturen: AfisFactuur[] = [
       createAfisFactuur('1', 'openstaand', '123', '2022-12-31'),
     ];
-    (fetchAfisFacturenOverview as Mock).mockResolvedValue({
+    (fetchIsKnownInAFIS as Mock).mockResolvedValue({
       status: 'OK',
-      content: { open: { facturen } },
+      content: { facturen: { open: { facturen } } },
     });
 
     const result = await fetchAfisNotifications(authProfileAndToken);
@@ -165,75 +178,66 @@ describe('fetchAfisNotifications', () => {
     );
   });
 
-  it('shows a total-unavailable warning if account discovery fails', async () => {
+  it('should return an error if fetchIsKnownInAFIS fails', async () => {
     const errorResponse: ApiErrorResponse<null> = {
       status: 'ERROR',
       message: 'An error occurred',
       content: null,
     };
-    (fetchAfisAccounts as Mock).mockResolvedValue(errorResponse);
+    (fetchIsKnownInAFIS as Mock).mockResolvedValue(errorResponse);
 
     const result = await fetchAfisNotifications(authProfileAndToken);
-    expect(result.content?.notifications).toEqual([
-      expect.objectContaining({
-        title: 'Aantal openstaande facturen niet beschikbaar',
-      }),
-    ]);
+    // A failed discovery is never presented as "no open invoices".
+    expect(result).toEqual(apiDependencyError({ afis: errorResponse }));
   });
 
-  it('aggregates invoices from all authorized accounts into a single summary', async () => {
-    (fetchAfisAccounts as Mock).mockResolvedValue(
-      apiSuccessResult([
-        { businessPartnerId: '96' },
-        { businessPartnerId: '113' },
-      ])
-    );
-    (fetchAfisFacturenOverview as Mock).mockImplementation(
-      async (_sessionID, payload) =>
-        apiSuccessResult({
-          open: {
-            facturen: [
-              createAfisFactuur(
-                payload.businessPartnerID,
-                'openstaand',
-                'same-invoice-number',
-                '2026-11-13'
-              ),
-            ],
-          },
-        })
+  it('summarizes the open invoices of all vestigingen, including the unknown vestiging', async () => {
+    (fetchIsKnownInAFIS as Mock).mockResolvedValue(
+      apiSuccessResult({
+        isKnown: true,
+        businessPartnerIdEncrypted: null,
+        facturen: null,
+        vestigingen: [
+          vestiging('000038509490', [
+            createAfisFactuur('1', 'openstaand', '1', '2026-11-13'),
+          ]),
+          vestiging('onbekend', [
+            createAfisFactuur('2', 'herinnering', '2', '2026-11-14'),
+          ]),
+        ],
+      })
     );
 
-    const result = await fetchAfisNotifications(authProfileAndToken);
+    const result = await fetchAfisNotifications(
+      getAuthProfileAndToken('commercial')
+    );
 
     expect(result.content?.notifications).toHaveLength(1);
-    expect(result.content?.notifications[0].description).toContain(
-      '2 openstaande facturen'
-    );
+    expect(result.content?.notifications[0]).toMatchObject({
+      description: expect.stringContaining('U heeft 2 openstaande facturen.'),
+      // The thema root decides between the selection page and the single vestiging.
+      link: { to: '/facturen-en-betalen' },
+    });
   });
 
-  it('does not present a partial total when an authorized account fails', async () => {
-    (fetchAfisAccounts as Mock).mockResolvedValue(
-      apiSuccessResult([
-        { businessPartnerId: '96' },
-        { businessPartnerId: '113' },
-      ])
+  it('does not present a partial total when the open invoices of a vestiging are missing', async () => {
+    (fetchIsKnownInAFIS as Mock).mockResolvedValue(
+      apiSuccessResult({
+        isKnown: true,
+        businessPartnerIdEncrypted: null,
+        facturen: null,
+        vestigingen: [
+          vestiging('000038509490', [
+            createAfisFactuur('1', 'openstaand', '1', '2026-11-13'),
+          ]),
+          vestiging('onbekend', [], ['open']),
+        ],
+      })
     );
-    (fetchAfisFacturenOverview as Mock)
-      .mockResolvedValueOnce(
-        apiSuccessResult({
-          open: {
-            facturen: [createAfisFactuur('1', 'openstaand', '1', '2026-11-13')],
-          },
-        })
-      )
-      .mockResolvedValueOnce({
-        status: 'ERROR',
-        content: null,
-        message: 'Unavailable',
-      });
 
-    const result = await fetchAfisNotifications(authProfileAndToken);
+    const result = await fetchAfisNotifications(
+      getAuthProfileAndToken('commercial')
+    );
 
     expect(result.content?.notifications).toEqual([
       expect.objectContaining({
@@ -243,5 +247,22 @@ describe('fetchAfisNotifications', () => {
     expect(result.content?.notifications[0].description).not.toContain(
       '1 openstaande'
     );
+  });
+
+  it('has no notification when there are no open invoices', async () => {
+    (fetchIsKnownInAFIS as Mock).mockResolvedValue(
+      apiSuccessResult({
+        isKnown: true,
+        businessPartnerIdEncrypted: null,
+        facturen: null,
+        vestigingen: [vestiging('000038509490', [])],
+      })
+    );
+
+    const result = await fetchAfisNotifications(
+      getAuthProfileAndToken('commercial')
+    );
+
+    expect(result.content?.notifications).toEqual([]);
   });
 });

@@ -95,24 +95,67 @@ export const themaConfig = {
   },
 } as const satisfies AfisThemaConfig;
 
-const AFIS_ACCOUNT_ROUTE_SEGMENT = '/vestiging/:zakenpartnernummer';
+// Commercial users see their invoices per vestiging. Private users keep the routes of `themaConfig`.
+export const AFIS_VESTIGING_ONBEKEND = 'onbekend';
+export const AFIS_VESTIGING_ONBEKEND_TITLE = 'Onbekende vestiging';
+// Query parameter on the selection page that holds the original (deep link) destination within a vestiging.
+export const AFIS_VESTIGING_NEXT_PARAM = 'next';
 
-export const afisAccountRoutePatterns = {
-  overview: `${themaConfig.route.path}${AFIS_ACCOUNT_ROUTE_SEGMENT}`,
-  listPage: `${themaConfig.route.path}${AFIS_ACCOUNT_ROUTE_SEGMENT}/facturen/lijst/:state/:page?`,
-  detailPage: `${themaConfig.route.path}${AFIS_ACCOUNT_ROUTE_SEGMENT}/factuur/:state/:factuurNummer`,
-  betaalVoorkeuren: `${themaConfig.route.path}${AFIS_ACCOUNT_ROUTE_SEGMENT}/betaalvoorkeuren`,
-  eMandate: `${themaConfig.route.path}${AFIS_ACCOUNT_ROUTE_SEGMENT}/betaalvoorkeuren/emandate/:id`,
-} as const;
+const AFIS_VESTIGING_ROUTE_SEGMENT = '/vestiging/:vestiging';
 
-export function getAfisAccountRoutePath(
-  path: string,
-  zakenpartnernummer: string
-) {
+function toVestigingRoutePattern(path: string) {
   return path.replace(
     themaConfig.route.path,
-    `${themaConfig.route.path}/vestiging/${encodeURIComponent(zakenpartnernummer)}`
+    `${themaConfig.route.path}${AFIS_VESTIGING_ROUTE_SEGMENT}`
   );
+}
+
+export const afisVestigingRoutePatterns = {
+  overview: toVestigingRoutePattern(themaConfig.route.path),
+  listPage: toVestigingRoutePattern(themaConfig.listPage.route.path),
+  detailPage: toVestigingRoutePattern(themaConfig.detailPage.route.path),
+  betaalVoorkeuren: toVestigingRoutePattern(
+    themaConfig.detailPageBetaalvoorkeuren.route.path
+  ),
+  eMandate: toVestigingRoutePattern(themaConfig.detailPageEMandate.route.path),
+} as const;
+
+/** Converts a (generated) Facturen en betalen path into the same path within a vestiging. */
+export function getAfisVestigingPath(path: string, vestigingId: string) {
+  if (!path.startsWith(themaConfig.route.path)) {
+    return path;
+  }
+  return `${themaConfig.route.path}/vestiging/${encodeURIComponent(vestigingId)}${path.slice(themaConfig.route.path.length)}`;
+}
+
+/**
+ * Returns the part of a Facturen en betalen path below the thema root, e.g. `/factuur/open/123`.
+ * Returns null for paths that do not belong to the thema or that already contain a vestiging.
+ */
+export function getAfisPathWithinThema(path: string): string | null {
+  const root = themaConfig.route.path;
+  if (path !== root && !path.startsWith(`${root}/`)) {
+    return null;
+  }
+  const rest = path.slice(root.length);
+  if (rest.startsWith('/vestiging/') || rest === '/vestiging') {
+    return null;
+  }
+  return rest;
+}
+
+/** Only allows destinations below the thema root, so the selection page cannot be used as an open redirect. */
+export function sanitizeAfisNextPath(next: string | null | undefined) {
+  if (
+    !next ||
+    !next.startsWith('/') ||
+    next.startsWith('//') ||
+    /\\|(^|\/)\.\.?(\/|\?|#|$)/.test(next)
+  ) {
+    return null;
+  }
+  const path = getAfisPathWithinThema(`${themaConfig.route.path}${next}`);
+  return path || null;
 }
 
 // E-Mandates are always recurring and have a default date far in the future!

@@ -41,7 +41,10 @@ export function generateSearchIndexPageEntry(
   apiConfig: ApiSearchConfig
 ): SearchEntry {
   const props: Array<
-    Exclude<keyof ApiSearchConfig, 'getApiBaseItems' | 'stateKey' | 'isEnabled'>
+    Exclude<
+      keyof ApiSearchConfig,
+      'getApiBaseItems' | 'stateKey' | 'isEnabled' | 'getIncompleteNotice'
+    >
   > = [
     'keywordsGeneratedFromProps',
     'displayTitle',
@@ -319,6 +322,34 @@ function createFuseInstanceFromSearchEntries(
   return new Fuse(entries, fuseOptions);
 }
 
+/** Notices for api's whose data could only partially be retrieved. */
+export function getSearchIncompleteNotices(
+  profileType: ProfileType,
+  appState: AppState,
+  apiSearchConfigs: ApiSearchConfig[]
+): string[] {
+  return apiSearchConfigs.flatMap((apiConfig) => {
+    if (
+      !apiConfig.getIncompleteNotice ||
+      !apiConfig.profileTypes?.includes(profileType)
+    ) {
+      return [];
+    }
+    const stateSlice = appState[apiConfig.stateKey as keyof AppState];
+    if (!stateSlice?.content || isError(stateSlice)) {
+      return [];
+    }
+    const notice = apiConfig.getIncompleteNotice(stateSlice.content);
+    return notice ? [notice] : [];
+  });
+}
+
+function useSearchIncompleteNotices() {
+  const appState = useAppStateGetter();
+  const profileType = useProfileTypeValue();
+  return getSearchIncompleteNotices(profileType, appState, apiSearchConfigs);
+}
+
 export function useDynamicSearchEntries(
   remoteApiSearchConfigs: RemoteApiSearchConfigs | null
 ) {
@@ -379,11 +410,14 @@ export function useSearchIndex(extendedAMResults: boolean) {
     }
   }, [term, fetch, fuseInstance, setResults, isLoading, isDirty]);
 
+  const incompleteNotices = useSearchIncompleteNotices();
+
   return {
     term,
     setTerm,
     resultsMA: results.ma,
     resultsAM: results.am,
+    incompleteNotices,
   };
 }
 

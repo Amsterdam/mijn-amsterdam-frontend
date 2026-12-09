@@ -15,7 +15,6 @@ import {
   fetchEMandates,
   fetchEmandateSignRequestRedirectUrlFromPaymentProvider,
 } from './afis-e-mandates.ts';
-import { fetchAfisFacturenOverview } from './afis-facturen.ts';
 import {
   type AfisFacturenRouteParams,
   handleAfisEMandateSignRequestStatus,
@@ -23,12 +22,14 @@ import {
   handleAfisRequestWithEncryptedPayloadQueryParam,
   handleEmandateLifetimeUpdate,
   handleFetchAfisFacturen,
+  handleFetchAfisFacturenOverview,
 } from './afis-route-handlers.ts';
 import {
   OAUTH_ROLE_AFIS_EMANDATE_SIGN_REQUEST_STATUS_NOTIFY,
   routes,
 } from './afis-service-config.ts';
 import type {
+  AfisFacturenScopePayload,
   BusinessPartnerIdPayload,
   EMandateLifetimeChangePayload,
   EMandateSignRequestPayload,
@@ -47,18 +48,15 @@ attachDocumentDownloadRoute(
 
 const PAYLOAD_QUERY_PARAM_NAME = 'id';
 
+/**
+ * Fetches the invoice overview of one account or of all accounts of a vestiging.
+ */
 routerProtected.get(
   routes.protected.AFIS_FACTUREN_OVERVIEW,
   handleAfisRequestWithEncryptedPayloadQueryParam<
-    BusinessPartnerIdPayload,
-    ReturnType<typeof fetchAfisFacturenOverview>
-  >(
-    (payload, sessionID) =>
-      fetchAfisFacturenOverview(sessionID, {
-        businessPartnerID: payload.businessPartnerId,
-      }),
-    PAYLOAD_QUERY_PARAM_NAME
-  )
+    BusinessPartnerIdPayload | AfisFacturenScopePayload,
+    ReturnType<typeof handleFetchAfisFacturenOverview>
+  >(handleFetchAfisFacturenOverview, PAYLOAD_QUERY_PARAM_NAME)
 );
 
 {
@@ -83,9 +81,9 @@ routerProtected.get(
 
 {
   /**
-   * Fetches Afis Facturen for a given business partner ID.
+   * Fetches Afis Facturen for a given business partner ID or for all accounts of a vestiging.
    */
-  type QueryPayload = BusinessPartnerIdPayload;
+  type QueryPayload = BusinessPartnerIdPayload | AfisFacturenScopePayload;
   type ServiceReturnType = ReturnType<typeof handleFetchAfisFacturen>;
 
   routerProtected.get(

@@ -609,7 +609,7 @@ describe('afis-e-mandates service (with nock)', () => {
         payment_reference: 'ref-123',
         request_id: 'ref-123-2025-07-10T00:00:00.000Z',
         return_url:
-          'http://frontend-host/facturen-en-betalen/vestiging/123/betaalvoorkeuren/emandate/test?iban=NL35BOOG9343513650',
+          'http://frontend-host/facturen-en-betalen/betaalvoorkeuren/emandate/test?iban=NL35BOOG9343513650',
         variable1: 'NL21RABO0110055004',
         invoices: [
           {
@@ -621,6 +621,24 @@ describe('afis-e-mandates service (with nock)', () => {
           },
         ],
       });
+    });
+
+    it('createEMandateProviderPayload returns commercial users to their vestiging', () => {
+      const payload = emandates.forTesting.createEMandateSignRequestPayload(
+        { firstName: 'John', lastName: 'Doe', businessPartnerId: '123' },
+        {
+          iban: validSenderIBAN,
+          name: 'Test',
+          refId: 'ref',
+          subId: 'sub123',
+        },
+        { ...validPayload, vestigingId: '000038509490' }
+      );
+
+      // The return url contains the vestigingsnummer, never the debiteurnummer.
+      expect(payload.return_url).toBe(
+        'http://frontend-host/facturen-en-betalen/vestiging/000038509490/betaalvoorkeuren/emandate/test?iban=NL35BOOG9343513650'
+      );
     });
 
     it('getEMandateSourceByCreditor finds the correct source', () => {

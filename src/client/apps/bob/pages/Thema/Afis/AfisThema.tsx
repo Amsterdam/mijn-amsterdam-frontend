@@ -2,23 +2,35 @@ import React from 'react';
 
 import {
   Alert,
+  Button,
   Heading,
   Link,
   Paragraph,
   UnorderedList,
 } from '@amsterdam/design-system-react';
-import { useParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 
 import { entries } from '../../../../../../universal/helpers/utils.ts';
 import { MaButtonRouterLink } from '../../../../../components/MaLink/MaLink.tsx';
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
-import { getAfisAccountRoutePath } from './Afis-thema-config.ts';
-import { AfisAccountSelector } from './AfisAccountSelector.tsx';
+import { NotFound } from '../../NotFound/NotFound.tsx';
+import {
+  AFIS_VESTIGING_NEXT_PARAM,
+  getAfisVestigingPath,
+  sanitizeAfisNextPath,
+  themaConfig,
+} from './Afis-thema-config.ts';
 import { AfisFacturenTables } from './AfisFacturenTables.tsx';
+import { reloadAfisData } from './AfisIncompleteAlert.tsx';
+import { AfisVestigingSelection } from './AfisVestigingSelection.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
+import {
+  useAfisBreadcrumbs,
+  useAfisVestigingContext,
+} from './useAfisVestiging.hook.tsx';
 
 function PageContentTop({
   urlNaarBelastingen,
@@ -94,9 +106,66 @@ export function AfisDisclaimerOvergedragenFacturen() {
 }
 
 export function AfisThema() {
-  const { zakenpartnernummer } = useParams<{
-    zakenpartnernummer?: string;
-  }>();
+  const {
+    AFIS,
+    isCommercial,
+    isVestigingNotFound,
+    vestigingParam,
+    vestigingen,
+  } = useAfisVestigingContext();
+  const [searchParams] = useSearchParams();
+
+  if (isVestigingNotFound) {
+    return <NotFound />;
+  }
+
+  // Commercial users always enter through the thema root. With one vestiging they go straight to its
+  // overview, with multiple vestigingen they choose one. A previous choice is deliberately not reused.
+  if (isCommercial && !vestigingParam && AFIS.status === 'OK') {
+    const next = sanitizeAfisNextPath(
+      searchParams.get(AFIS_VESTIGING_NEXT_PARAM)
+    );
+    if (vestigingen.length === 1) {
+      return (
+        <Navigate
+          replace
+          to={getAfisVestigingPath(
+            `${themaConfig.route.path}${next ?? ''}`,
+            vestigingen[0].id
+          )}
+        />
+      );
+    }
+    if (vestigingen.length > 1) {
+      return <AfisVestigingSelection next={next} />;
+    }
+  }
+
+  return <AfisThemaOverview />;
+}
+
+function AfisVestigingHeader() {
+  const { vestiging } = useAfisVestigingContext();
+  if (!vestiging) {
+    return null;
+  }
+  return (
+    <PageContentCell spanWide={8}>
+      <Paragraph className="ams-mb-m">
+        U bekijkt de facturen van{' '}
+        <strong>
+          {vestiging.title}
+          {vestiging.vestigingsnummer && vestiging.name
+            ? ` (vestigingsnummer ${vestiging.vestigingsnummer})`
+            : ''}
+        </strong>
+        .
+      </Paragraph>
+    </PageContentCell>
+  );
+}
+
+function AfisThemaOverview() {
   const {
     dependencyErrors,
     isThemaPaginaError,
@@ -104,18 +173,12 @@ export function AfisThema() {
     listPageTitle,
     pageLinks,
     belastingenLinkListItem,
-    accountRoutePath,
-    isAccountSelected,
-    isAccountInvalid,
+    vestiging,
     title,
     themaId,
     themaConfig,
   } = useAfisThemaData();
-  const selectedAccountRoutePath =
-    accountRoutePath ??
-    (zakenpartnernummer
-      ? getAfisAccountRoutePath(themaConfig.route.path, zakenpartnernummer)
-      : null);
+  const breadcrumbs = useAfisBreadcrumbs('overview');
 
   useHTMLDocumentTitle(themaConfig.route);
 
@@ -123,50 +186,51 @@ export function AfisThema() {
     ([, hasError]) => hasError
   );
 
-  const pageContentSecondary = isAccountSelected && (
-    <>
-      <PageContentCell>
-        <Heading level={2}>Automatische incasso</Heading>
-        <Paragraph className="ams-mb-s">
-          Facturatiegegevens bekijken en een automatische incasso instellen.
-        </Paragraph>
-        {(selectedAccountRoutePath || isAccountSelected) && (
-          <MaButtonRouterLink
-            className="ams-mb-m"
-            variant="secondary"
-            href={
-              selectedAccountRoutePath
-                ? `${selectedAccountRoutePath}/betaalvoorkeuren`
-                : themaConfig.detailPageBetaalvoorkeuren.route.path
-            }
-          >
-            Ga naar betaalvoorkeuren
-          </MaButtonRouterLink>
-        )}
+  const pageContentSecondary = (
+    <PageContentCell>
+      <Heading level={2}>Automatische incasso</Heading>
+      <Paragraph className="ams-mb-s">
+        Facturatiegegevens bekijken en een automatische incasso instellen.
+      </Paragraph>
+      <MaButtonRouterLink
+        className="ams-mb-m"
+        variant="secondary"
+        href={
+          vestiging
+            ? getAfisVestigingPath(
+                themaConfig.detailPageBetaalvoorkeuren.route.path,
+                vestiging.id
+              )
+            : themaConfig.detailPageBetaalvoorkeuren.route.path
+        }
+      >
+        Ga naar betaalvoorkeuren
+      </MaButtonRouterLink>
 
-        <AfisDisclaimer />
-      </PageContentCell>
-    </>
+      <AfisDisclaimer />
+    </PageContentCell>
   );
 
   const pageContentErrorAlert = (
     <>
-      {isAccountInvalid && (
+      We kunnen niet alle gegevens tonen.{' '}
+      {entries(dependencyErrors)
+        .filter(([, hasError]) => hasError)
+        .map(([state]) => (
+          <React.Fragment key={state}>
+            <br />- {listPageTitle[state]} kunnen nu niet getoond worden.
+          </React.Fragment>
+        ))}
+      {vestiging && isPartialError && (
         <>
-          Deze vestiging is niet beschikbaar. Kies een vestiging via het
-          overzicht.
-        </>
-      )}
-      {!isAccountInvalid && (
-        <>
-          We kunnen niet alle gegevens tonen.{' '}
-          {entries(dependencyErrors)
-            .filter(([, hasError]) => hasError)
-            .map(([state]) => (
-              <React.Fragment key={state}>
-                <br />- {listPageTitle[state]} kunnen nu niet getoond worden.
-              </React.Fragment>
-            ))}
+          <br />
+          <Button
+            variant="secondary"
+            className="ams-mt-s"
+            onClick={reloadAfisData}
+          >
+            Opnieuw proberen
+          </Button>
         </>
       )}
     </>
@@ -181,19 +245,17 @@ export function AfisThema() {
       errorAlertContent={pageContentErrorAlert}
       isLoading={!isThemaPaginaError && isThemaPaginaLoading}
       pageLinks={pageLinks}
-      breadcrumbs={
-        selectedAccountRoutePath
-          ? [{ to: themaConfig.route.path, title: themaConfig.title }]
-          : undefined
-      }
+      breadcrumbs={breadcrumbs}
       pageContentTop={
-        <PageContentTop urlNaarBelastingen={belastingenLinkListItem.to} />
+        <>
+          <AfisVestigingHeader />
+          <PageContentTop urlNaarBelastingen={belastingenLinkListItem.to} />
+        </>
       }
-      pageContentTopSecondary={<AfisAccountSelector />}
       pageContentMain={
         <>
           {pageContentSecondary}
-          {isAccountSelected && <AfisFacturenTables />}
+          <AfisFacturenTables />
         </>
       }
     />

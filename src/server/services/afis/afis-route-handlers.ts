@@ -34,13 +34,17 @@ import {
   updateAfisEMandate,
 } from './afis-e-mandates.ts';
 import { EMANDATE_CREATION_FAILED_ALERT_MESSAGE } from './afis-e-mandates-config.ts';
-import { fetchAfisFacturenByState } from './afis-facturen.ts';
+import {
+  fetchAfisFacturenByState,
+  fetchAfisFacturenOverview,
+} from './afis-facturen.ts';
 import {
   debugEmandates,
   getEmandateValidityDateFormatted,
 } from './afis-helpers.ts';
 import type {
   AfisEMandateUpdatePayload,
+  AfisFacturenScopePayload,
   AfisFactuurState,
   BusinessPartnerIdPayload,
   EMandateSignRequestNotificationPayload,
@@ -49,6 +53,10 @@ import type {
   EMandateUpdatePayload,
   POMEMandateSignRequestPayload,
 } from './afis-types.ts';
+import {
+  fetchAfisFacturenByStateForScope,
+  fetchAfisFacturenOverviewForScope,
+} from './afis-vestigingen.ts';
 
 function isPostiveInt(str: string) {
   return /^\d+$/.test(str);
@@ -77,7 +85,7 @@ export interface AfisFacturenRouteParams extends ParamsDictionary {
  *    for example `$top=4` will get you four invoices out of potentially 200.
  */
 export async function handleFetchAfisFacturen(
-  payload: BusinessPartnerIdPayload,
+  payload: BusinessPartnerIdPayload | AfisFacturenScopePayload,
   sessionID: SessionID,
   req: RequestWithEncryptedPayloadQueryParam<
     AfisFacturenRouteParams,
@@ -90,10 +98,50 @@ export async function handleFetchAfisFacturen(
     top = undefined;
   }
 
+  if (!isAfisFacturenStateParam(req.params.state)) {
+    return apiErrorResult('Unknown state', null, HttpStatusCode.BadRequest);
+  }
+
+  if ('businessPartnerIds' in payload) {
+    return fetchAfisFacturenByStateForScope(
+      sessionID,
+      payload,
+      req.params.state,
+      top
+    );
+  }
+
   return fetchAfisFacturenByState(sessionID, {
     state: req.params.state,
     businessPartnerID: payload.businessPartnerId,
     top,
+  });
+}
+
+function isAfisFacturenStateParam(
+  state: unknown
+): state is Exclude<AfisFactuurState, 'open'> {
+  return (
+    typeof state === 'string' &&
+    [
+      'afgehandeld',
+      'overgedragen',
+      'deelbetalingen',
+      'afgehandeldeIncassoTermijnen',
+    ].includes(state)
+  );
+}
+
+/** Route handler for the invoice overview of one account or of a scope of accounts (vestiging). */
+export function handleFetchAfisFacturenOverview(
+  payload: BusinessPartnerIdPayload | AfisFacturenScopePayload,
+  sessionID: SessionID
+) {
+  if ('businessPartnerIds' in payload) {
+    return fetchAfisFacturenOverviewForScope(sessionID, payload);
+  }
+  return fetchAfisFacturenOverview(sessionID, {
+    businessPartnerID: payload.businessPartnerId,
   });
 }
 
@@ -129,7 +177,9 @@ export function handleAfisRequestWithEncryptedPayloadQueryParam<
 
     const authorization = await authorizeAfisAccount(
       res.locals.authProfileAndToken,
-      payloadDecrypted.businessPartnerId
+      'businessPartnerIds' in payloadDecrypted
+        ? payloadDecrypted.businessPartnerIds
+        : payloadDecrypted.businessPartnerId
     );
     if (authorization.status !== 'OK') {
       return sendResponse(res, authorization);
