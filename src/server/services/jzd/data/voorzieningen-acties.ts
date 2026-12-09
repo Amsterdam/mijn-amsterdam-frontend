@@ -3,34 +3,7 @@ import { parseVoorzieningenCsv } from '../jzd-voorzieningen-acties-parser.ts';
 // Keep the tab-separated source easy to copy to and from a spreadsheet.
 export const jzdVoorzieningenActiesCsvData = `
 Identificatie	Voorzieningsoortcode	Leveringsvorm	maActies	maCategorie
-10	AUT	PGB	stopzetten
-10	AUT	ZIN	stopzetten	D-01
-10	AUT
-1012	WMH	PGB	stopzetten	C-01
-1012	WMH	ZIN	stopzetten-niet-via-formulier	B-WMO
-1012	WMH		stopzetten-niet-via-formulier	B-WMO
-01A01	WMH	PGB	stopzetten	C-01
-01A01	WMH	ZIN	stopzetten-niet-via-formulier	B-WMO
-01A01	WMH		stopzetten-niet-via-formulier	B-WMO
-02A02	AWBG	PGB	stopzetten	C-02
-02A02	AWBG	ZIN	stopzetten-niet-via-formulier	B-WMO
-02A02	AWBG		stopzetten-niet-via-formulier	B-WMO
-31	PER	PGB	stopzetten-niet-via-formulier
-31	PER	ZIN	stopzetten-niet-via-formulier
-31	PER
-#N/B	DBS	PGB	stopzetten	C-02
-#N/B	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
-#N/B	DBS		stopzetten-niet-via-formulier	B-WMO
-07A08	DBS	PGB	stopzetten	C-02
-07A08	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
-07A08	DBS		stopzetten-niet-via-formulier	B-WMO
-07A09	DBS	PGB	stopzetten	C-02
-07A09	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
-07A09	DBS		stopzetten-niet-via-formulier	B-WMO
-07A10	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
-07A10	DBS	PGB	stopzetten	C-02
-07A10	DBS		stopzetten-niet-via-formulier	B-WMO
-12120	GBW	PGB	stopzetten
+112120	GBW	PGB	stopzetten
 12120	GBW	ZIN	stopzetten	D-01
 12120	GBW
 1213	WMH		stopzetten-niet-via-formulier	B-WMO
@@ -368,18 +341,45 @@ Identificatie	Voorzieningsoortcode	Leveringsvorm	maActies	maCategorie
 16930	MAO		stopzetten-niet-via-formulier	B-WMO
 16930	MAO	PGB	stopzetten	C-02
 16930	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+10	AUT	PGB	stopzetten
+10	AUT	ZIN	stopzetten	D-01
+10	AUT
+1012	WMH	PGB	stopzetten	C-01
+1012	WMH	ZIN	stopzetten-niet-via-formulier	B-WMO
+1012	WMH		stopzetten-niet-via-formulier	B-WMO
+01A01	WMH	PGB	stopzetten	C-01
+01A01	WMH	ZIN	stopzetten-niet-via-formulier	B-WMO
+01A01	WMH		stopzetten-niet-via-formulier	B-WMO
+02A02	AWBG	PGB	stopzetten	C-02
+02A02	AWBG	ZIN	stopzetten-niet-via-formulier	B-WMO
+02A02	AWBG		stopzetten-niet-via-formulier	B-WMO
 02A13	AO5	PGB	stopzetten	C-02
 02A13	AO5	ZIN	stopzetten-niet-via-formulier	B-WMO
 02A13	AO5		stopzetten-niet-via-formulier	B-WMO
 02L15	AO5	ZIN	stopzetten-niet-via-formulier	B-WMO
 02L15	AO5	PGB	stopzetten	C-02
 02L15	AO5		stopzetten-niet-via-formulier	B-WMO
+31	PER	PGB	stopzetten-niet-via-formulier
+31	PER	ZIN	stopzetten-niet-via-formulier
+31	PER
 04A00	KVB		stopzetten-niet-via-formulier	B-WMO
 04A00	KVB	PGB	stopzetten	C-02
 04A00	KVB	ZIN	stopzetten-niet-via-formulier	B-WMO
 04A01	LGO	PGB	stopzetten	C-02
 04A01	LGO	ZIN	stopzetten-niet-via-formulier	B-WMO
 04A01	LGO		stopzetten-niet-via-formulier	B-WMO
+07A02	DBS	PGB	stopzetten	C-02
+07A02	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
+07A02	DBS		stopzetten-niet-via-formulier	B-WMO
+07A08	DBS	PGB	stopzetten	C-02
+07A08	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
+07A08	DBS		stopzetten-niet-via-formulier	B-WMO
+07A09	DBS	PGB	stopzetten	C-02
+07A09	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
+07A09	DBS		stopzetten-niet-via-formulier	B-WMO
+07A10	DBS	ZIN	stopzetten-niet-via-formulier	B-WMO
+07A10	DBS	PGB	stopzetten	C-02
+07A10	DBS		stopzetten-niet-via-formulier	B-WMO
 11H01	ROL	PGB	stopzetten	D-02
 11H01	ROL	ZIN	stopzetten	D-01
 11H01	ROL
@@ -533,6 +533,18 @@ Identificatie	Voorzieningsoortcode	Leveringsvorm	maActies	maCategorie
 168WC	MAO		stopzetten-niet-via-formulier	B-WMO
 168WC	MAO	PGB	stopzetten	C-02
 168WC	MAO	ZIN	stopzetten-niet-via-formulier	B-WMO
+LLVOVA	LLV		stopzetten	A-LLV
+LLVOVA	LLV		stopzetten-tijdelijk	A-LLV
+LLVOVA	LLV	PGB	stopzetten	A-LLV
+LLVOVA	LLV	PGB	stopzetten-tijdelijk	A-LLV
+LLVOVA	LLV	ZIN	stopzetten	A-LLV
+LLVOVA	LLV	ZIN	stopzetten-tijdelijk	A-LLV
+LLVOVA	LLV		stopzetten	A-LLV
+LLVOVA	LLV		stopzetten-tijdelijk	A-LLV
+LLVOVA	LLV	PGB	stopzetten	A-LLV
+LLVOVA	LLV	PGB	stopzetten-tijdelijk	A-LLV
+LLVOVA	LLV	ZIN	stopzetten	A-LLV
+LLVOVA	LLV	ZIN	stopzetten-tijdelijk	A-LLV
 LLVEV	LLV		stopzetten	A-LLV
 LLVEV	LLV		stopzetten-tijdelijk	A-LLV
 LLVEV	LLV	PGB	stopzetten	A-LLV
@@ -557,18 +569,6 @@ LLVOVV	LLV	PGB	stopzetten	A-LLV
 LLVOVV	LLV	PGB	stopzetten-tijdelijk	A-LLV
 LLVOVV	LLV	ZIN	stopzetten	A-LLV
 LLVOVV	LLV	ZIN	stopzetten-tijdelijk	A-LLV
-LLVAV	LLV		stopzetten	A-LLV
-LLVAV	LLV		stopzetten-tijdelijk	A-LLV
-LLVAV	LLV	PGB	stopzetten	A-LLV
-LLVAV	LLV	PGB	stopzetten-tijdelijk	A-LLV
-LLVAV	LLV	ZIN	stopzetten	A-LLV
-LLVAV	LLV	ZIN	stopzetten-tijdelijk	A-LLV
-LLVAVG	LLV		stopzetten	A-LLV
-LLVAVG	LLV		stopzetten-tijdelijk	A-LLV
-LLVAVG	LLV	PGB	stopzetten	A-LLV
-LLVAVG	LLV	PGB	stopzetten-tijdelijk	A-LLV
-LLVAVG	LLV	ZIN	stopzetten	A-LLV
-LLVAVG	LLV	ZIN	stopzetten-tijdelijk	A-LLV
 13W10	WRA1	PGB	stopzetten	D-04
 13W10	WRA1	ZIN	stopzetten	D-05
 13W10	WRA1		stopzetten	D-05
@@ -602,9 +602,9 @@ LLVAVG	LLV	ZIN	stopzetten-tijdelijk	A-LLV
 13W25	WRA2	PGB	stopzetten	D-04
 13W25	WRA2	ZIN	stopzetten	D-03
 13W25	WRA2
-#N/B	WRA2	PGB	stopzetten	D-04
-#N/B	WRA2	ZIN	stopzetten	D-03
-#N/B	WRA2
+13W28	WRA2	PGB	stopzetten	D-04
+13W28	WRA2	ZIN	stopzetten	D-03
+13W28	WRA2
 13W29	WRA2	PGB	stopzetten	D-04
 13W29	WRA2	ZIN	stopzetten	D-03
 13W29	WRA2
@@ -629,12 +629,12 @@ LLVAVG	LLV	ZIN	stopzetten-tijdelijk	A-LLV
 13W47	WRA2	PGB	stopzetten	D-04
 13W47	WRA2	ZIN	stopzetten	D-03
 13W47	WRA2
-#N/B	WRA2	PGB	stopzetten	D-04
-#N/B	WRA2	ZIN	stopzetten	D-03
-#N/B	WRA2
-#N/B	WRA3	PGB	stopzetten	D-04
-#N/B	WRA3	ZIN	stopzetten	D-03
-#N/B	WRA3
+13W48	WRA2	PGB	stopzetten	D-04
+13W48	WRA2	ZIN	stopzetten	D-03
+13W48	WRA2
+13W51	WRA3	PGB	stopzetten	D-04
+13W51	WRA3	ZIN	stopzetten	D-03
+13W51	WRA3
 13W56	WRA5	PGB	stopzetten	D-04
 13W56	WRA5	ZIN	stopzetten	D-03
 13W56	WRA5
@@ -668,9 +668,9 @@ LLVAVG	LLV	ZIN	stopzetten-tijdelijk	A-LLV
 13W90	WRA5	PGB	stopzetten	D-04
 13W90	WRA5	ZIN	stopzetten	D-03
 13W90	WRA5
-#N/B	WRA5	PGB	stopzetten	D-04
-#N/B	WRA5	ZIN	stopzetten	D-03
-#N/B	WRA5
+13W91	WRA5	PGB	stopzetten	D-04
+13W91	WRA5	ZIN	stopzetten	D-03
+13W91	WRA5
 13W92	WRA5	PGB	stopzetten	D-04
 13W92	WRA5	ZIN	stopzetten	D-03
 13W92	WRA5
@@ -683,9 +683,30 @@ LLVAVG	LLV	ZIN	stopzetten-tijdelijk	A-LLV
 WRA	WRA	PGB	stopzetten	D-04
 WRA	WRA	ZIN	stopzetten	D-03
 WRA	WRA
-#N/B	WRA	PGB	stopzetten	D-04
-#N/B	WRA	ZIN	stopzetten	D-03
-#N/B	WRA
+Z75	WRA	PGB	stopzetten	D-04
+Z75	WRA	ZIN	stopzetten	D-03
+Z75	WRA
+711	AOV	ZIN	stopzetten	E-01
+711	AOV	PGB	stopzetten	E-01
+711	AOV		stopzetten	E-01
+712	AOV	ZIN	stopzetten	E-01
+712	AOV	PGB	stopzetten	E-01
+712	AOV		stopzetten	E-01
+713	AOV	ZIN	stopzetten	E-01
+713	AOV	PGB	stopzetten	E-01
+713	AOV		stopzetten	E-01
+13W71	WRA3	PGB	stopzetten	D-04
+13W71	WRA3	ZIN	stopzetten	D-03
+13W71	WRA3
+13H16	RWD	PGB	stopzetten	D-02
+13H16	RWD	ZIN	stopzetten	D-01
+13H16	RWD
+710	AOV		stopzetten	E-01
+710	AOV	PGB	stopzetten	E-01
+710	AOV	ZIN	stopzetten	E-01
+730	AOV		stopzetten	E-01
+730	AOV	PGB	stopzetten	E-01
+730	AOV	ZIN	stopzetten	E-01
 `.trim();
 
 export const jzdVoorzieningActiesConfig = parseVoorzieningenCsv(

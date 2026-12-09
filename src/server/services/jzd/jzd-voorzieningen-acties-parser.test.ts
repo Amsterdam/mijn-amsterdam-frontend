@@ -32,8 +32,8 @@ describe('parseVoorzieningenCsv', () => {
       jzdVoorzieningenActiesCsvData.split('\n').length - 1
     );
     expect(jzdVoorzieningActiesConfig[0]).toEqual({
-      productIdentificatie: '10',
-      voorzieningsoortCode: 'AUT',
+      productIdentificatie: '112120',
+      voorzieningsoortCode: 'GBW',
       leveringsVorm: 'PGB',
       maActies: ['stopzetten'],
       maCategorie: '',
