@@ -7,16 +7,16 @@ import { parseVoorzieningenCsv } from './jzd-voorzieningen-acties-parser.ts';
 
 const header =
   'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie';
-const strictConfigDataToggle =
-  'JZD.voorziening.stopzettenStrictConfigData' as const;
+const allowIncompleteConfigData =
+  'JZD.voorziening.allowIncompleteConfigData' as const;
 
-function withStrictConfigDataEnabled<T>(callback: () => T): T {
-  const isEnabled = featureToggle[strictConfigDataToggle];
-  featureToggle[strictConfigDataToggle] = true;
+function withStrictConfigData<T>(callback: () => T): T {
+  const isEnabled = featureToggle[allowIncompleteConfigData];
+  featureToggle[allowIncompleteConfigData] = false;
   try {
     return callback();
   } finally {
-    featureToggle[strictConfigDataToggle] = isEnabled;
+    featureToggle[allowIncompleteConfigData] = isEnabled;
   }
 }
 
@@ -56,7 +56,7 @@ describe('parseVoorzieningenCsv', () => {
   });
 
   test('rejects #N/B in any column when strict config data is enabled', () => {
-    withStrictConfigDataEnabled(() => {
+    withStrictConfigData(() => {
       expect(() =>
         parseVoorzieningenCsv(
           `${header}\tExtra\n123\tAO1\tPGB\tstopzetten\tC-02\t#N/B`
@@ -66,7 +66,7 @@ describe('parseVoorzieningenCsv', () => {
   });
 
   test('requires maCategorie for maActies when strict config data is enabled', () => {
-    withStrictConfigDataEnabled(() => {
+    withStrictConfigData(() => {
       expect(() =>
         parseVoorzieningenCsv(`${header}\n123\tAO1\tPGB\tstopzetten\t`)
       ).toThrow('Invalid CSV record 1: maCategorie is required');
@@ -74,7 +74,7 @@ describe('parseVoorzieningenCsv', () => {
   });
 
   test('allows empty maActies and maCategorie when strict config data is enabled', () => {
-    withStrictConfigDataEnabled(() => {
+    withStrictConfigData(() => {
       expect(
         parseVoorzieningenCsv(`${header}\n123\tAO1\tPGB\t\t`)[0]
       ).toMatchObject({

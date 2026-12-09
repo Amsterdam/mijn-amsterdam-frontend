@@ -26,7 +26,7 @@ export const featureToggle = {
   'JZD.llvInBehandeling': !IS_PRODUCTION,
   'WMO.fetchWmo.addMaVoorzieningenApiProps': true,
   'JZD.voorziening.stopzetten': !IS_PRODUCTION,
-  'JZD.voorziening.stopzettenStrictConfigData': false,
+  'JZD.voorziening.allowIncompleteConfigData': !IS_PRODUCTION,
   'ERFPACHT.service': !IS_PRODUCTION,
   'ERFPACHT.wijzigingsaanvragen': !IS_PRODUCTION,
   'USER_FEEDBACK.service.jira': !IS_PRODUCTION,

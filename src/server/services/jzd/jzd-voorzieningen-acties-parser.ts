@@ -44,7 +44,7 @@ export function parseVoorzieningenCsv(
 
   return rows.map((row, index) => {
     if (
-      featureToggle['JZD.voorziening.stopzettenStrictConfigData'] &&
+      !featureToggle['JZD.voorziening.allowIncompleteConfigData'] &&
       row.some((value) => value.includes('#N/B'))
     ) {
       throw new Error(
@@ -66,7 +66,7 @@ export function parseVoorzieningenCsv(
     }
     const value = result.data;
     if (
-      featureToggle['JZD.voorziening.stopzettenStrictConfigData'] &&
+      !featureToggle['JZD.voorziening.allowIncompleteConfigData'] &&
       value.maActies !== '' &&
       value.maCategorie === ''
     ) {
