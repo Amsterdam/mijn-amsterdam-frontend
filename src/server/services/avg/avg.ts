@@ -75,7 +75,7 @@ function getDataForAvgThemas(avgIds: string[]) {
   data.append('columns', columns);
   data.append(
     'filters',
-    `themaperavgverzoek.avgverzoek.id IN ('${avgIds.join("', '")}')`
+    `themaperavgverzoek.avgverzoek.id IN (${avgIds.join(', ')})`
   );
   const MAX_AMOUNT_OF_THEMES = 14;
   data.append('pagesize', MAX_AMOUNT_OF_THEMES * DEFAULT_PAGE_SIZE);
