@@ -6,6 +6,7 @@ import thenBy from 'thenby';
 
 import { themaConfig } from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
 import { IS_DEVELOPMENT } from '../../../universal/config/env.ts';
+import { isEmandateActive } from '../../../universal/helpers/afis.ts';
 import {
   type ApiResponse,
   apiErrorResult,
@@ -51,7 +52,6 @@ import {
   getEmandateStatusFrontend,
   getEmandateValidityDateFormatted,
   getFeedEntryProperties,
-  isEmandateActive,
 } from './afis-helpers.ts';
 import { handleEmandateLifetimeUpdate } from './afis-route-handlers.ts';
 import { routes } from './afis-service-config.ts';
@@ -445,7 +445,7 @@ function transformEMandateSource(
     senderName = null,
     status = EMANDATE_STATUS_FRONTEND.OFF,
   } = lastEmandate ?? {};
-  const isActive = isEmandateActive(dateValidTo);
+  const isActive = isEmandateActive(status, dateValidTo);
   const id = slug(creditor.name);
   const eMandate: AfisEMandateFrontend = {
     id,

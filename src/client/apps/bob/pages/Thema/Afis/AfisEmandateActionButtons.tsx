@@ -14,6 +14,7 @@ import type {
   AfisEMandateSignRequestResponse,
   AfisEMandateStatusChangeResponse,
 } from '../../../../../../server/services/afis/afis-types.ts';
+import { EMANDATE_STATUS_ACTIVE } from '../../../../../../universal/helpers/afis.ts';
 import { delay } from '../../../../../../universal/helpers/utils.ts';
 import { DataView } from '../../../../../components/DataView/DataView.tsx';
 import { Modal } from '../../../../../components/Modal/Modal.tsx';
@@ -26,10 +27,7 @@ import {
   getOpenstaandBedragFormatted,
   isFactuurInTermijnen,
 } from './Afis-helpers.ts';
-import {
-  displayPropsStopMandate,
-  EMANDATE_STATUS_ACTIVE,
-} from './Afis-thema-config.ts';
+import { displayPropsStopMandate } from './Afis-thema-config.ts';
 import styles from './AfisEmandateActionButtons.module.scss';
 import { useAfisFacturenData } from './useAfisThemaData.hook.tsx';
 

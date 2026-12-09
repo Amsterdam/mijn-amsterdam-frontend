@@ -1,9 +1,10 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { bffApi } from '../../../../../../testing/utils.ts';
 import { useAppStateGetter } from '../../../../../hooks/useAppStateStore.ts';
 import type { AfisFactuurFrontend } from './Afis-thema-config.ts';
+import { useAfisFacturenApi } from './useAfisFacturenApi.tsx';
 import { useAfisListPageData } from './useAfisListPageData.tsx';
 
 vi.mock('../../../../../hooks/useAppStateStore');
@@ -93,31 +94,39 @@ describe('useAfisListPageData', () => {
     `);
   });
 
-  it('should return default values for open state', () => {
+  it('uses refreshed BFF facturen and falls back to the stream snapshot', async () => {
     (useAppStateGetter as Mock).mockReturnValue({ AFIS: mockAFIS });
-
-    const { result } = renderHook(() => useAfisListPageData('open'));
-
-    expect(result.current.facturen).toMatchInlineSnapshot(`
-      [
-        {
-          "amount": 100,
-          "documentDownloadLink": "http://example.com/document/open-1.pdf",
-          "factuurNummer": "open-1",
-          "factuurNummerEl": <MaRouterLink
-            href="/facturen-en-betalen/factuur/open/open-1"
-            maVariant="fatNoDefaultUnderline"
-          >
-            open-1
-          </MaRouterLink>,
-          "link": {
-            "title": "Factuur open-1",
-            "to": "/facturen-en-betalen/factuur/open/open-1",
+    bffApi.get(/\/facturen\/open/).reply(200, {
+      status: 'OK',
+      content: {
+        state: 'open',
+        facturen: [
+          {
+            factuurNummer: 'open-2',
+            amount: 100,
+            status: 'openstaand',
+            statusDescription: 'Openstaand',
+            documentDownloadLink: 'http://example.com/document/open-2.pdf',
+            link: {
+              to: '/facturen-en-betalen/factuur/open/open-2',
+              title: 'Factuur open-2',
+            },
           },
-          "status": "openstaand",
-          "statusDescription": "Openstaand",
-        },
-      ]
-    `);
+        ],
+      },
+    });
+
+    const { result } = renderHook(() => ({
+      listPage: useAfisListPageData('open'),
+      api: useAfisFacturenApi('encrypted-id', 'open'),
+    }));
+
+    expect(result.current.listPage.facturen[0]?.factuurNummer).toBe('open-1');
+    act(() => {
+      result.current.api.fetch();
+    });
+    await waitFor(() => {
+      expect(result.current.listPage.facturen[0]?.factuurNummer).toBe('open-2');
+    });
   });
 });

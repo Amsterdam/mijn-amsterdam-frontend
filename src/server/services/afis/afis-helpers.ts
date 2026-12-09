@@ -1,6 +1,6 @@
-import { parseISO } from 'date-fns';
 import createDebugger from 'debug';
 
+import { isEmandateActive } from '../../../universal/helpers/afis.ts';
 import { toDateFormatted } from '../../../universal/helpers/date.ts';
 import type { DataRequestConfig } from '../../config/source-api.ts';
 import { getFromEnv } from '../../helpers/env.ts';
@@ -55,20 +55,11 @@ export function getEmandateValidityDateFormatted(dateValidTo: string | null) {
     : toDateFormatted(dateValidTo);
 }
 
-export function isEmandateActive(dateValidTo: string | null) {
-  if (!dateValidTo) {
-    return false;
-  }
-  // Active if date is in the future.
-  return parseISO(dateValidTo) > new Date();
-}
-
 export function getEmandateStatusFrontend(
   currentStatus: EmandateStatusFrontend,
   dateValidTo: string | null
 ) {
-  return isEmandateActive(dateValidTo) &&
-    currentStatus === EMANDATE_STATUS_FRONTEND.ON
+  return isEmandateActive(currentStatus, dateValidTo)
     ? EMANDATE_STATUS_FRONTEND.ON
     : EMANDATE_STATUS_FRONTEND.OFF;
 }
