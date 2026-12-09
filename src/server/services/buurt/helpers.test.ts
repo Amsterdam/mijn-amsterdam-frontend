@@ -39,41 +39,35 @@ import {
 const DSO_API_RESULT = {
   _links: {
     self: {
-      href: 'https://api.data.amsterdam.nl/v1/sport/v1/openbaresportplek/',
+      href: 'https://api.data.amsterdam.nl/v1/sport/v2/speeltoestellen/',
     },
     next: {
-      href: 'https://api.data.amsterdam.nl/v1/sport/v1/openbaresportplek/?page=2',
+      href: 'https://api.data.amsterdam.nl/v1/sport/v2/speeltoestellen/?page=2',
     },
     previous: {
       href: null,
     },
   },
   _embedded: {
-    openbaresportplek: [
+    speeltoestellen: [
       {
         _links: {
           self: {
-            href: 'https://api.data.amsterdam.nl/v1/sport/v1/openbaresportplek/1/',
+            href: 'https://api.data.amsterdam.nl/v1/sport/v2/speeltoestellen/1/',
             title: 'NIEUWENDAM',
           },
         },
         schema:
-          'https://schemas.data.amsterdam.nl/datasets/sport/sport#openbaresportplek',
+          'https://schemas.data.amsterdam.nl/datasets/sport/speeltoestellen/v3',
         id: 1,
-        foto: 'Nieuwendam_1.jpg',
         naam: 'NIEUWENDAM',
         geometry: {
           type: 'Point',
           coordinates: [4.8, 52.2],
         },
-        oppervlakte: 507,
-        omschrijving: 'Basketbalpaal, speeltuin Nieuwendam',
-        soortLocatie: 'Speeltuin',
-        soortOmheining: 'Geen',
-        soortOndergrond: 'Asfalt',
-        soortVerlichting: 'Ja',
-        sportvoorziening: 'Basketbal',
-        indicatieOverdekt: 'Nee',
+        type: 'Wiptoestel',
+        typeActiviteit: 'Spelen',
+        speelplekNaam: 'Langswater 136',
       },
     ],
   },
@@ -87,23 +81,22 @@ const DSO_API_RESULT = {
 
 const DSO_API_RESULT2 = {
   _links: {
-    self: { href: 'https://api.data.amsterdam.nl/v1/sport/v1/sportveld/' },
+    self: { href: 'https://api.data.amsterdam.nl/v1/sport/v2/velden/' },
     next: {
-      href: 'https://api.data.amsterdam.nl/v1/sport/v1/sportveld/?page=2&_pageSize=1',
+      href: 'https://api.data.amsterdam.nl/v1/sport/v2/velden/?page=2&_pageSize=1',
     },
     previous: { href: null },
   },
   _embedded: {
-    sportveld: [
+    velden: [
       {
         _links: {
           self: {
-            href: 'https://api.data.amsterdam.nl/v1/sport/v1/sportveld/1/',
+            href: 'https://api.data.amsterdam.nl/v1/sport/v2/velden/1/',
             title: 'Sportpark Middenmeer-Voorland 02',
           },
         },
-        schema:
-          'https://schemas.data.amsterdam.nl/datasets/sport/sport#sportveld',
+        schema: 'https://schemas.data.amsterdam.nl/datasets/sport/velden/v3',
         id: 1,
         id2: '{E3710BD2-A5E2-48A6-8486-B9B3F8E18FC8}',
         omtrek: 314.84447,
@@ -118,7 +111,7 @@ const DSO_API_RESULT2 = {
             ],
           ],
         },
-        sportpark: 'Sportpark Middenmeer-Voorland',
+        parkNaam: 'Sportpark Middenmeer-Voorland',
         objecttype: 'Sportveld (begroeid)',
         oppervlakte: 5825.39499,
         sportfunctie: 'Honkbal/softbal',
@@ -138,7 +131,7 @@ const OPENBARESPORTPLEK1 = {
   properties: {
     sportvoorziening: 'Sportvoorziening1',
     soortOndergrond: 'SoortOndergrond1',
-    datasetId: 'openbaresportplek',
+    datasetId: 'speeltoestellen',
   },
 };
 const OPENBARESPORTPLEK2 = {
@@ -146,7 +139,7 @@ const OPENBARESPORTPLEK2 = {
   properties: {
     sportvoorziening: 'Sportvoorziening2',
     soortOndergrond: 'SoortOndergrond2',
-    datasetId: 'openbaresportplek',
+    datasetId: 'speeltoestellen',
   },
 };
 const OPENBARESPORTPLEK3 = {
@@ -154,7 +147,7 @@ const OPENBARESPORTPLEK3 = {
   properties: {
     sportvoorziening: 'Sportvoorziening3',
     soortOndergrond: 'SoortOndergrond3',
-    datasetId: 'openbaresportplek',
+    datasetId: 'speeltoestellen',
   },
 };
 const OPENBARESPORTPLEK4 = {
@@ -162,7 +155,7 @@ const OPENBARESPORTPLEK4 = {
   properties: {
     sportvoorziening: 'Sportvoorziening2',
     soortOndergrond: 'SoortOndergrond2',
-    datasetId: 'openbaresportplek',
+    datasetId: 'speeltoestellen',
   },
 };
 const PARKEERZONE1 = {
@@ -192,7 +185,7 @@ const mocks = vi.hoisted(() => {
     DATASETS: {
       sport: {
         datasets: {
-          openbaresportplek: {
+          speeltoestellen: {
             title: 'Openbare sportplek',
             filters: {
               sportvoorziening: {
@@ -266,13 +259,13 @@ describe('Buurt helpers', () => {
   });
 
   it('Should getDatasetEndpointConfig', () => {
-    expect(getDatasetEndpointConfig(['openbaresportplek'])).toStrictEqual([
-      ['openbaresportplek', datasetEndpoints.openbaresportplek],
+    expect(getDatasetEndpointConfig(['speeltoestellen'])).toStrictEqual([
+      ['speeltoestellen', datasetEndpoints.speeltoestellen],
     ]);
 
     expect(
       getDatasetEndpointConfig(
-        ['openbaresportplek', 'sportveld'],
+        ['speeltoestellen', 'sportveld'],
         ['MultiPolygon']
       )
     ).toStrictEqual([['sportveld', datasetEndpoints.sportveld]]);
@@ -345,8 +338,8 @@ describe('Buurt helpers', () => {
   });
 
   it('Should getDynamicDatasetFilters', () => {
-    expect(getDynamicDatasetFilters('openbaresportplek')).toStrictEqual(
-      mocks.DATASETS.sport.datasets.openbaresportplek.filters
+    expect(getDynamicDatasetFilters('speeltoestellen')).toStrictEqual(
+      mocks.DATASETS.sport.datasets.speeltoestellen.filters
     );
   });
 
@@ -385,7 +378,7 @@ describe('Buurt helpers', () => {
       },
     };
     expect(
-      createDynamicFilterConfig('openbaresportplek', features, filterConfig)
+      createDynamicFilterConfig('speeltoestellen', features, filterConfig)
     ).toStrictEqual(dynamicFilterConfig);
   });
 
@@ -397,8 +390,8 @@ describe('Buurt helpers', () => {
 
   it('Should filterDatasetFeatures, filter the right features with datasetid and 1 filter', () => {
     expect(
-      filterDatasetFeatures(features, ['openbaresportplek'], {
-        openbaresportplek: {
+      filterDatasetFeatures(features, ['speeltoestellen'], {
+        speeltoestellen: {
           soortOndergrond: { values: { SoortOndergrond2: 1 } },
         },
       }).length
@@ -407,8 +400,8 @@ describe('Buurt helpers', () => {
 
   it('Should filterDatasetFeatures, filter the right features with datasetid and multiple filters', () => {
     expect(
-      filterDatasetFeatures(features, ['openbaresportplek'], {
-        openbaresportplek: {
+      filterDatasetFeatures(features, ['speeltoestellen'], {
+        speeltoestellen: {
           soortOndergrond: {
             values: { SoortOndergrond2: 1, SoortOndergrond1: 1 },
           },
@@ -419,8 +412,8 @@ describe('Buurt helpers', () => {
 
   it('Should filterDatasetFeatures, filter the right features with multiple datasetids and multiple filters', () => {
     expect(
-      filterDatasetFeatures(features, ['openbaresportplek', 'parkeerzones'], {
-        openbaresportplek: {
+      filterDatasetFeatures(features, ['speeltoestellen', 'parkeerzones'], {
+        speeltoestellen: {
           soortOndergrond: {
             values: { SoortOndergrond3: 1 },
           },
@@ -431,8 +424,8 @@ describe('Buurt helpers', () => {
 
   it('Should filterDatasetFeatures, filter the right features with multiple datasetids but no matching filters', () => {
     expect(
-      filterDatasetFeatures(features, ['openbaresportplek', 'parkeerzones'], {
-        openbaresportplek: {
+      filterDatasetFeatures(features, ['speeltoestellen', 'parkeerzones'], {
+        speeltoestellen: {
           foo: {
             values: { bar: 1 },
           },
@@ -453,7 +446,7 @@ describe('Buurt helpers', () => {
     );
     expect(
       refineFilterSelection(featuresPartial, {
-        openbaresportplek: {
+        speeltoestellen: {
           soortOndergrond: {
             values: {
               SoortOndergrond3: 1,
@@ -464,7 +457,7 @@ describe('Buurt helpers', () => {
         },
       })
     ).toStrictEqual({
-      openbaresportplek: {
+      speeltoestellen: {
         soortOndergrond: {
           values: {
             SoortOndergrond1: 1,
@@ -482,7 +475,7 @@ describe('Buurt helpers', () => {
 
     expect(
       refineFilterSelection([], {
-        openbaresportplek: {
+        speeltoestellen: {
           soortOndergrond: {
             values: {
               SoortOndergrond3: 1,
@@ -493,7 +486,7 @@ describe('Buurt helpers', () => {
         },
       })
     ).toStrictEqual({
-      openbaresportplek: {
+      speeltoestellen: {
         soortOndergrond: {
           values: {
             SoortOndergrond1: 1,
@@ -512,14 +505,14 @@ describe('Buurt helpers', () => {
 
   it('Should filterAndRefineFeatures', () => {
     const filterSelection = {
-      openbaresportplek: {
+      speeltoestellen: {
         soortOndergrond: {
           values: { SoortOndergrond3: 1 },
         },
       },
     };
     const filtersBase = {
-      openbaresportplek: {
+      speeltoestellen: {
         soortOndergrond: {
           values: {
             SoortOndergrond3: 1,
@@ -537,12 +530,12 @@ describe('Buurt helpers', () => {
       },
     };
 
-    const datasetIds = ['openbaresportplek', 'parkeerzones'];
+    const datasetIds = ['speeltoestellen', 'parkeerzones'];
 
     const result = {
       features: [OPENBARESPORTPLEK3, PARKEERZONE1],
       filters: {
-        openbaresportplek: {
+        speeltoestellen: {
           soortOndergrond: {
             values: {
               SoortOndergrond1: 1,
@@ -580,15 +573,15 @@ describe('Buurt helpers', () => {
   });
 
   it('Should getPropertyFilters', () => {
-    expect(getPropertyFilters('openbaresportplek')).toStrictEqual(
-      mocks.DATASETS.sport.datasets.openbaresportplek.filters
+    expect(getPropertyFilters('speeltoestellen')).toStrictEqual(
+      mocks.DATASETS.sport.datasets.speeltoestellen.filters
     );
   });
 
   it('Should createFeaturePropertiesFromPropertyFilterConfig', () => {
     const targetFeatureProperties = {
       id: 'test',
-      datasetId: 'openbaresportplek',
+      datasetId: 'speeltoestellen',
     };
 
     const sourceFeature = {
@@ -605,11 +598,13 @@ describe('Buurt helpers', () => {
       soortOndergrond: 'SoortOndergrond1',
       sportvoorziening: 'Sportvoorziening1',
       soortLocatie: 'Undefined',
+      naam: undefined,
+      speelplekNaam: undefined,
     };
 
     expect(
       createFeaturePropertiesFromPropertyFilterConfig(
-        'openbaresportplek',
+        'speeltoestellen',
         targetFeatureProperties,
         sourceFeature
       )
@@ -654,19 +649,21 @@ describe('Buurt helpers', () => {
           type: 'Point',
         },
         properties: {
-          datasetId: 'openbaresportplek',
+          datasetId: 'speeltoestellen',
           id: '1',
-          soortLocatie: 'Speeltuin',
-          soortOndergrond: 'Asfalt',
-          sportvoorziening: 'Basketbal',
+          naam: 'NIEUWENDAM',
+          soortLocatie: 'Undefined',
+          soortOndergrond: 'Undefined',
+          sportvoorziening: 'Undefined',
+          speelplekNaam: 'Langswater 136',
         },
         type: 'Feature',
       },
     ];
     expect(
       transformGenericApiListResponse(
-        'openbaresportplek',
-        mocks.DATASETS.sport.datasets.openbaresportplek as any,
+        'speeltoestellen',
+        mocks.DATASETS.sport.datasets.speeltoestellen as any,
         DSO_API_RESULT
       )
     ).toStrictEqual(datasetResultTransformed);
@@ -691,7 +688,7 @@ describe('Buurt helpers', () => {
         'test',
         mocks.DATASETS.sport.datasets.test as any,
         DSO_API_RESULT,
-        'openbaresportplek'
+        'speeltoestellen'
       )
     ).toStrictEqual(datasetResultTransformed);
   });
@@ -714,6 +711,7 @@ describe('Buurt helpers', () => {
           color: 'green',
           datasetId: 'sportveld',
           id: '1',
+          parkNaam: 'Sportpark Middenmeer-Voorland',
           soortOndergrond: 'Gras',
           sportfunctie: 'Honkbal/softbal',
         },
@@ -724,7 +722,8 @@ describe('Buurt helpers', () => {
       transformGenericApiListResponse(
         'sportveld',
         mocks.DATASETS.sport.datasets.sportveld as any,
-        DSO_API_RESULT2
+        DSO_API_RESULT2,
+        'velden'
       )
     ).toStrictEqual(datasetResultTransformed);
   });
