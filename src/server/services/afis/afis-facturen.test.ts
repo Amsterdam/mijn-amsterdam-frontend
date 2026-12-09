@@ -9,6 +9,7 @@ import DOCUMENT_DOWNLOAD_RESPONSE from '../../../mocks-server/fixtures/afis/docu
 };
 import { getAuthProfileAndToken, remoteApi } from '../../../testing/utils.ts';
 import { fetchAfisDocument } from './afis-documents.ts';
+import { EMandateCreditorsGemeenteAmsterdam } from './afis-e-mandates-config.ts';
 import {
   fetchAfisFacturen,
   fetchAfisFacturenByState,
@@ -990,6 +991,73 @@ describe('afis-facturen', async () => {
       expect(response.content?.state).toBe('afgehandeld');
 
       expect(response.content?.facturen.length).toBe(1);
+    });
+
+    test('fetchAfisFacturenByState returns open installment statuses from the current mandate', async () => {
+      const businessPartnerID = `${GENERIC_ID}-fresh`;
+      const invoiceProps = {
+        ...defaultProps,
+        DocumentReferenceID: '1234567890',
+        PaymentTerms: 'B001',
+        PaymentMethod: 'D',
+        SEPAMandate: 123,
+        NetDueDate: '2024-12-01T00:00:00',
+      };
+
+      remoteApi.get(ROUTES.deelbetalingen).reply(200, {});
+      remoteApi.get(ROUTES.openstaandeFacturen).reply(200, {
+        feed: {
+          entry: [
+            factuur({
+              ...invoiceProps,
+              AccountingDocument: '1234567890',
+            }),
+          ],
+        },
+      });
+      remoteApi.get(ROUTES.termijnFacturen).reply(200, {
+        feed: {
+          entry: [
+            factuur({
+              ...invoiceProps,
+              AccountingDocument: '1234567890',
+              IsCleared: true,
+              ClearingDate: '2024-09-15T00:00:00',
+            }),
+          ],
+        },
+      });
+      remoteApi.get(ROUTES.eMandates).reply(200, {
+        feed: {
+          entry: [
+            {
+              content: {
+                properties: {
+                  IMandateId: 123,
+                  LifetimeFrom: '2020-01-01T00:00:00',
+                  LifetimeTo: '2024-10-01T00:00:00',
+                  Status: '0',
+                  SndDebtorId: EMandateCreditorsGemeenteAmsterdam[0].refId,
+                },
+              },
+            },
+          ],
+        },
+      });
+
+      const response = await fetchAfisFacturenByState(SESSION_ID, {
+        state: 'open',
+        businessPartnerID,
+      });
+
+      const termijnen = response.content?.facturen[0]?.termijnen;
+      expect(termijnen?.map(({ paymentStatus }) => paymentStatus)).toEqual([
+        'Automatische incasso is gestopt',
+        'Betaald op 15 september 2024',
+      ]);
+      expect(termijnen?.[0]?.statusDescription).toBe(
+        '01 - €10,00 Automatische incasso is gestopt'
+      );
     });
   });
 });

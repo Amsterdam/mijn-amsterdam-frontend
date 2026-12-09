@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type {
   AfisEMandateFrontend,
+  AfisFacturenResponse,
   EmandateStatusCode,
 } from '../../../../../../server/services/afis/afis-types.ts';
 import { bffApiHost } from '../../../../../../testing/setup.ts';
@@ -36,12 +37,14 @@ describe('updateEmandateById', () => {
         displayStatus: 'Active',
         senderIBAN: 'NL91ABNA0417164300',
         senderName: 'Sender Name',
-        dateValidFrom: '2025-01-01',
-        dateValidFromFormatted: '01-01-2025',
-        dateValidTo: '2025-12-31',
-        dateValidToFormatted: '31-12-2025',
+        dateValidFrom: '2026-12-09',
+        dateValidFromFormatted: '09-12-2026',
+        dateValidTo: '2026-12-10',
+        dateValidToFormatted: '10-12-2026',
         link: { to: '/details', title: 'Details' },
         eMandateIdSource: null,
+        businessPartnerId: '',
+        history: [],
       },
       {
         id: '2',
@@ -51,12 +54,14 @@ describe('updateEmandateById', () => {
         displayStatus: 'Active',
         senderIBAN: 'NL91ABNA0417164300',
         senderName: 'Sender Name',
-        dateValidFrom: '2025-01-01',
-        dateValidFromFormatted: '01-01-2025',
-        dateValidTo: '2025-12-31',
-        dateValidToFormatted: '31-12-2025',
+        dateValidFrom: '2026-12-09',
+        dateValidFromFormatted: '09-12-2026',
+        dateValidTo: '2026-12-10',
+        dateValidToFormatted: '10-12-2026',
         link: { to: '/details', title: 'Details' },
         eMandateIdSource: null,
+        businessPartnerId: '',
+        history: [],
       },
     ];
     const updatedMandates = forTesting.updateEmandateById(
@@ -316,11 +321,13 @@ describe('useEmandateApis', () => {
     link: { to: '/details', title: 'Details' },
     senderIBAN: 'NL91ABNA0417164300',
     senderName: 'Sender Name',
-    dateValidFrom: '2025-01-01',
-    dateValidFromFormatted: '01-01-2025',
-    dateValidTo: '2025-12-31',
-    dateValidToFormatted: '31-12-2025',
+    dateValidFrom: '2026-12-09',
+    dateValidFromFormatted: '09-12-2026',
+    dateValidTo: '2026-12-10',
+    dateValidToFormatted: '10-12-2026',
     eMandateIdSource: null,
+    businessPartnerId: '',
+    history: [],
   };
 
   beforeEach(() => {
@@ -355,10 +362,34 @@ describe('useEmandateApis', () => {
   });
 
   it('should call the correct API for status change and update the emandate with the new status', async () => {
+    const encryptedId = 'encryptedId-deactivate';
+    (useAppStateGetter as Mock).mockReturnValue({
+      AFIS: {
+        content: {
+          businessPartnerIdEncrypted: encryptedId,
+        },
+      },
+    });
     bffApi.get(/\/deactivate/).reply(200, { content: { status: '0' } });
     bffApi
       .get(/\/e-mandates/)
+      .twice()
       .reply(200, { content: [{ ...eMandate, status: '0' }] });
+    bffApi.get(/\/facturen/).reply(200, {
+      content: {
+        state: 'open',
+        facturen: [
+          {
+            factuurNummer: 'refreshed',
+            link: {
+              to: '/facturen-en-betalen/factuur/open/refreshed',
+              title: 'Factuur refreshed',
+            },
+          },
+        ],
+      },
+      status: 'OK',
+    });
 
     const { result } = renderHook(() => ({
       store: useBffApiStateStore(),
@@ -367,7 +398,12 @@ describe('useEmandateApis', () => {
 
     function getEMandatesStore() {
       return result.current.store.get<AfisEMandateFrontend[]>(
-        'http://bff-api-host/services/afis/e-mandates?id=encryptedId'
+        `http://bff-api-host/services/afis/e-mandates?id=${encryptedId}`
+      );
+    }
+    function getOpenFacturenStore() {
+      return result.current.store.get<AfisFacturenResponse>(
+        `http://bff-api-host/services/afis/facturen/open?id=${encryptedId}`
       );
     }
 
@@ -383,12 +419,20 @@ describe('useEmandateApis', () => {
     await waitFor(() => {
       expect(result.current.apis.deactivateApi.isLoading).toBe(false);
     });
+    await waitFor(() => {
+      expect(getOpenFacturenStore().isDirty).toBe(true);
+    });
+    await waitFor(() => {
+      expect(
+        getOpenFacturenStore().data?.content?.facturen[0]?.factuurNummer
+      ).toBe('refreshed');
+    });
     expect(result.current.apis.lastActiveApi).toBe('deactivateApi');
     expect(getEMandatesStore().data?.content?.[0].status).toBe('0');
   });
 
   it('should correctly update the lifetime of the eMandate', async () => {
-    const newDateValidTo = '2026-12-31';
+    const newDateValidTo = '2026-12-09';
     bffApi
       .post(/\/lifetime-update/)
       .reply(200, { content: { dateValidTo: newDateValidTo } });

@@ -46,6 +46,7 @@ import type {
   AfisFactuurDeelbetalingen,
   AfisFactuurPropertiesSource,
   AfisFactuurState,
+  AfisFactuurStateFrontend,
   AfisFactuurTermijn,
   AfisInvoicesPartialPaymentsSource,
   AfisInvoicesSource,
@@ -375,10 +376,14 @@ function getTermijnPaymentStatus(
 
 function getTermijnStatusDescription(
   factuur: AfisFactuur,
-  term: string
+  term: string,
+  eMandate: AfisEMandateFrontend | undefined
 ): string {
   if (factuur.debtClearingDate) {
     return `${term} - ${factuur.amountOriginalFormatted}\nBetaald op ${factuur.debtClearingDateFormatted}`;
+  }
+  if (eMandate && !isEmandateActive(eMandate.status, eMandate.dateValidTo)) {
+    return `${term} - ${factuur.amountOriginalFormatted} Automatische incasso is gestopt`;
   }
   if (
     factuur.paymentDueDate &&
@@ -444,6 +449,7 @@ function combineTermijnFacturen(
       const termijnen: AfisFactuurTermijn[] = facturenSorted.map(
         (factuur, index) => {
           const term = `${index + 1}`.padStart(2, '0');
+          const eMandate = getEmandateForFactuur(factuur, eMandates);
           return {
             id: factuur.id,
             paymentDueDate: factuur.paymentDueDate,
@@ -453,11 +459,12 @@ function combineTermijnFacturen(
             amountOriginal: factuur.amountOriginal,
             amountOriginalFormatted: factuur.amountOriginalFormatted,
             term,
-            statusDescription: getTermijnStatusDescription(factuur, term),
-            paymentStatus: getTermijnPaymentStatus(
+            statusDescription: getTermijnStatusDescription(
               factuur,
-              getEmandateForFactuur(factuur, eMandates)
+              term,
+              eMandate
             ),
+            paymentStatus: getTermijnPaymentStatus(factuur, eMandate),
           };
         }
       );
@@ -932,10 +939,20 @@ export async function fetchAfisFacturenOverview(
 export async function fetchAfisFacturenByState(
   sessionID: SessionID,
   params: Omit<AfisFacturenParams, 'state'> & {
-    state: Exclude<AfisFactuurState, 'open'>;
+    state: AfisFactuurStateFrontend;
   },
   knownEMandates?: AfisEMandateFrontend[]
 ): Promise<ApiResponse<AfisFacturenResponse | null>> {
+  if (params.state === 'open') {
+    const openFacturenResult =
+      await fetchAfisOpenFacturenIncludingAfgehandeldeTermijnFacturen(
+        sessionID,
+        params,
+        knownEMandates
+      );
+    return openFacturenResult.response;
+  }
+
   let excludeAccountingDocumentIds: string[] = [];
   let eMandates = knownEMandates;
 
@@ -1015,4 +1032,5 @@ export const forTesting = {
   transformFactuur,
   getEmandateForFactuur,
   getTermijnPaymentStatus,
+  getTermijnStatusDescription,
 };

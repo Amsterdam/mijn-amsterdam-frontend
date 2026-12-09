@@ -40,7 +40,7 @@ import {
 } from './afis-helpers.ts';
 import type {
   AfisEMandateUpdatePayload,
-  AfisFactuurState,
+  AfisFactuurStateFrontend,
   BusinessPartnerIdPayload,
   EMandateSignRequestNotificationPayload,
   EMandateSignRequestPayload,
@@ -66,7 +66,7 @@ export type RequestWithEncryptedPayloadQueryParam<
 > = RequestWithRouteAndQueryParams<P, Q>;
 
 export interface AfisFacturenRouteParams extends ParamsDictionary {
-  state: Exclude<AfisFactuurState, 'open'>;
+  state: AfisFactuurStateFrontend;
 }
 /** Route handler to get a series of invoices (facturen) from AFIS (SAP)
  *

@@ -16,6 +16,7 @@ import {
 } from '../../../../../hooks/api/useBffApi.ts';
 import { useSignRequestPayloadStorage } from './useAfisEMandatesSignRequest.tsx';
 import { useAfisEMandatesApi } from './useAfisEmandatesApi.tsx';
+import { useAfisFacturenApi } from './useAfisFacturenApi.tsx';
 
 function useRedirectUrlApi(
   eMandate: AfisEMandateFrontend,
@@ -71,7 +72,8 @@ type OptimisticUpdateFunction<T> = (
 
 function useDeactivateApi(
   eMandate: AfisEMandateFrontend,
-  optimisticUpdateContent: OptimisticUpdateFunction<AfisEMandateFrontend>
+  optimisticUpdateContent: OptimisticUpdateFunction<AfisEMandateFrontend>,
+  onDeactivateSuccess: () => void
 ) {
   return useBffApi<AfisEMandateStatusChangeResponse>(eMandate.deactivateUrl, {
     fetchImmediately: false,
@@ -80,6 +82,9 @@ function useDeactivateApi(
         (response) => {
           if (response.content) {
             optimisticUpdateContent(eMandate.id, response.content);
+          }
+          if (response.status === 'OK') {
+            onDeactivateSuccess();
           }
           return response;
         }
@@ -114,11 +119,26 @@ function useLifetimeUpdateApi(
 // The api's that this hook exposes are meant to be used in sequential way, meaning that only one of them should be used at a time.
 // All the actions that are performed by these api's (deactivate, update lifetime, request redirect url) result in a state change of the eMandate, so it doesn't make sense to use them in parallel.
 export function useEmandateApis(eMandate: AfisEMandateFrontend) {
-  const { optimisticUpdateContent, fetchEMandates } = useAfisEMandatesApi();
+  const {
+    optimisticUpdateContent,
+    fetchEMandates,
+    businessPartnerIdEncrypted,
+  } = useAfisEMandatesApi();
+  const { fetch: fetchOpenFacturen } = useAfisFacturenApi(
+    businessPartnerIdEncrypted,
+    'open'
+  );
   const payloadStorage = useSignRequestPayloadStorage();
 
   const redirectUrlApi = useRedirectUrlApi(eMandate, payloadStorage);
-  const deactivateApi = useDeactivateApi(eMandate, optimisticUpdateContent);
+  const deactivateApi = useDeactivateApi(
+    eMandate,
+    optimisticUpdateContent,
+    () => {
+      fetchEMandates();
+      fetchOpenFacturen();
+    }
+  );
   const lifetimeUpdateApi = useLifetimeUpdateApi(
     eMandate,
     optimisticUpdateContent
@@ -128,19 +148,6 @@ export function useEmandateApis(eMandate: AfisEMandateFrontend) {
 
   const [showError, setShowError] = useState(false);
   const [lastActiveApi, setLastActiveApi] = useState<ApiName | null>(null);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing hook dependency exclusion.
-  useEffect(() => {
-    // Fetch the latest eMandates from the server after deactivating an eMandate.
-    // The deactivated mandate should appear in the history section of the detail page, so we need to fetch the latest data to show that.
-    if (
-      lastActiveApi === 'deactivateApi' &&
-      !deactivateApi.isLoading &&
-      !deactivateApi.isError
-    ) {
-      fetchEMandates();
-    }
-  }, [lastActiveApi, deactivateApi.isLoading, deactivateApi.isError]);
 
   useEffect(() => {
     entries({
