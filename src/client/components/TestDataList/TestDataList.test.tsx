@@ -1,14 +1,29 @@
 import { act, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 
+import { TestDataList } from './TestDataList.tsx';
+import { TestDataToggle } from './TestDataToggle.tsx';
+import { useTestDataVisibility } from './useTestDataVisibility.ts';
+
+const mocks = vi.hoisted(() => ({
+  IS_PRODUCTION: false,
+}));
+
+vi.mock('../../../universal/config/env.ts', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('../../../universal/config/env.ts')
+  >()),
+  get IS_PRODUCTION() {
+    return mocks.IS_PRODUCTION;
+  },
+}));
+
 describe('TestDataList', () => {
+  beforeEach(() => {
+    mocks.IS_PRODUCTION = false;
+  });
+
   test('toggles test data using the labelled button', async () => {
-    vi.resetModules();
-    vi.doMock('../../../universal/config/env.ts', () => ({
-      IS_PRODUCTION: false,
-    }));
-    const { TestDataList } = await import('./TestDataList.tsx');
-    const { TestDataToggle } = await import('./TestDataToggle.tsx');
     const user = userEvent.setup();
 
     render(
@@ -37,16 +52,7 @@ describe('TestDataList', () => {
     expect(screen.queryByText('TEST-CODE')).not.toBeInTheDocument();
   });
 
-  test('shows test data and the explanatory paragraph outside production', async () => {
-    vi.resetModules();
-    vi.doMock('../../../universal/config/env.ts', () => ({
-      IS_PRODUCTION: false,
-    }));
-    const { TestDataList } = await import('./TestDataList.tsx');
-    const { useTestDataVisibility } = await import(
-      './useTestDataVisibility.ts'
-    );
-
+  test('shows test data and the explanatory paragraph outside production', () => {
     render(
       <TestDataList rows={[{ label: 'Itemtype', content: 'TEST-CODE' }]} />
     );
@@ -56,16 +62,8 @@ describe('TestDataList', () => {
     expect(screen.getByText('TEST-CODE')).toBeInTheDocument();
   });
 
-  test('hides both test data and its toggle in production', async () => {
-    vi.resetModules();
-    vi.doMock('../../../universal/config/env.ts', () => ({
-      IS_PRODUCTION: true,
-    }));
-    const { TestDataList } = await import('./TestDataList.tsx');
-    const { TestDataToggle } = await import('./TestDataToggle.tsx');
-    const { useTestDataVisibility } = await import(
-      './useTestDataVisibility.ts'
-    );
+  test('hides both test data and its toggle in production', () => {
+    mocks.IS_PRODUCTION = true;
     act(() => useTestDataVisibility.getState().toggleVisibility());
 
     const { container } = render(
