@@ -43,15 +43,6 @@ export function parseVoorzieningenCsv(
   }
 
   return rows.map((row, index) => {
-    if (
-      !featureToggle['JZD.voorziening.allowIncompleteConfigData'] &&
-      row.some((value) => value.includes('#N/B'))
-    ) {
-      throw new Error(
-        `Invalid CSV record ${index + 1}: "#N/B" is not allowed in strict config data.`
-      );
-    }
-
     const values = Object.fromEntries(
       columns.map((column) => [
         column,

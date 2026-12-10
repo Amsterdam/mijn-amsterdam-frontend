@@ -55,16 +55,6 @@ describe('parseVoorzieningenCsv', () => {
     expect(voorzieningen).toEqual([expected, expected]);
   });
 
-  test('rejects #N/B in any column when strict config data is enabled', () => {
-    withStrictConfigData(() => {
-      expect(() =>
-        parseVoorzieningenCsv(
-          `${header}\tExtra\n123\tAO1\tPGB\tstopzetten\tC-02\t#N/B`
-        )
-      ).toThrow('Invalid CSV record 1: "#N/B"');
-    });
-  });
-
   test('requires maCategorie for maActies when strict config data is enabled', () => {
     withStrictConfigData(() => {
       expect(() =>
