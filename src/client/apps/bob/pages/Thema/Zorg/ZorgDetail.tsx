@@ -29,6 +29,8 @@ function WMODetailContent({ voorziening }: WMODetailContentProps) {
     rows.push({ content: voorziening?.leverancier, label: 'Aanbieder' });
   }
 
+  console.log('voorziening:', voorziening);
+
   return (
     <>
       <PageContentCell>
