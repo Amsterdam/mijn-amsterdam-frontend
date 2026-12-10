@@ -1,3 +1,4 @@
+import { logger } from '../../../logging.ts';
 import { parseVoorzieningenCsv } from '../jzd-voorzieningen-acties-parser.ts';
 
 // Keep the tab-separated source easy to copy to and from a spreadsheet.
@@ -709,6 +710,11 @@ Z75	WRA
 730	AOV	ZIN	stopzetten	E-01
 `.trim();
 
-export const jzdVoorzieningActiesConfig = parseVoorzieningenCsv(
-  jzdVoorzieningenActiesCsvData
-);
+export const jzdVoorzieningActiesConfig = (() => {
+  try {
+    return parseVoorzieningenCsv(jzdVoorzieningenActiesCsvData);
+  } catch (error) {
+    logger.error(error, 'Failed to parse JZD voorzieningen acties CSV.');
+    return [];
+  }
+})();
