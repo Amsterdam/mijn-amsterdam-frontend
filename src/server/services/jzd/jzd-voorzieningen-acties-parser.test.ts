@@ -118,6 +118,31 @@ describe('parseVoorzieningenCsv', () => {
     });
   });
 
+  test('returns valid items when incomplete config data is disabled', () => {
+    withStrictConfigData(() => {
+      expect(
+        parseVoorzieningenCsv(
+          `${header}\n123\tAO1\tPGB\tstopzetten\tC-02\n456\tAO2\t\t\t`
+        )
+      ).toEqual([
+        {
+          productIdentificatie: '123',
+          voorzieningsoortCode: 'AO1',
+          leveringsVorm: 'PGB',
+          maActies: ['stopzetten'],
+          maCategorie: 'C-02',
+        },
+        {
+          productIdentificatie: '456',
+          voorzieningsoortCode: 'AO2',
+          leveringsVorm: '',
+          maActies: [],
+          maCategorie: '',
+        },
+      ]);
+    });
+  });
+
   test('matches columns by name and allows empty actions and delivery forms', () => {
     expect(
       parseVoorzieningenCsv(
