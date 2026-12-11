@@ -68,7 +68,7 @@ export const themaConfig = {
       title: 'Algemene informatie over Werk en Inkomen',
     },
     {
-      to: 'https://www.amsterdam.nl/werk-inkomen/contact/',
+      to: 'https://www.amsterdam.nl/werk-en-inkomen',
       title: 'Contact Werk en Inkomen',
     },
   ],
