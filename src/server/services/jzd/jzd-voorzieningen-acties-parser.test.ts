@@ -50,6 +50,14 @@ describe('parseTsv', () => {
       ],
     ],
     ['blank rows', '\n a\tb\n\r\n', [[' a', 'b']]],
+    [
+      'empty fields',
+      'a\t\tc\n\tb\t',
+      [
+        ['a', '', 'c'],
+        ['', 'b', ''],
+      ],
+    ],
   ])('parses %s', (_description, tsv, expected) => {
     expect(forTesting.parseTsv(tsv)).toEqual(expected);
   });
