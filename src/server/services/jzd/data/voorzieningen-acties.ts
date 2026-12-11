@@ -712,10 +712,8 @@ WRA	WRA
 
 export const jzdVoorzieningActiesConfig = (() => {
   try {
-    console.log('here1');
     return parseVoorzieningenCsv(jzdVoorzieningenActiesCsvData);
   } catch (error) {
-    console.log(error);
     logger.error(error, 'Failed to parse JZD voorzieningen acties CSV.');
     return [];
   }
