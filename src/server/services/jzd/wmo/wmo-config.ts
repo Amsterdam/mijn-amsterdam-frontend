@@ -34,7 +34,7 @@ export const DOCUMENT_TITLE_BESLUIT_STARTS_WITH = 'Besluit:' as const; // Docume
 export const DOCUMENT_UPLOAD_LINK_MEER_INFORMATIE =
   'https://formulieren.amsterdam.nl/TriplEforms/DirectRegelen/formulier/nl-NL/evAmsterdam/OJZDUploadBijlagen.aspx';
 export const DOCUMENT_PGB_BESLUIT =
-  'https://www.amsterdam.nl/zorg-ondersteuning/hulp-zorg-betalen/persoonsgebonden/?vkurl=pgb';
+  'https://www.amsterdam.nl/hulp-bij-zorg-betalen';
 
 export const ZORGNED_WMO_REGELING_IDENTIFICATIE = 'wmo' as const;
 export const BESCHIKTPRODUCT_RESULTAAT: BeschikkingsResultaat[] = [
