@@ -5,6 +5,7 @@ import { decodeProtectedHeader, jwtVerify } from 'jose';
 import jwksClient from 'jwks-rsa';
 import uid from 'uid-safe';
 
+import { OTAP_ENV } from '../../universal/config/env.ts';
 import { apiSuccessResult } from '../../universal/helpers/api.ts';
 import {
   destroySession,
@@ -13,6 +14,7 @@ import {
   isRequestAuthenticated,
 } from '../auth/auth-helpers.ts';
 import type { AuthenticatedRequest } from '../auth/auth-types.ts';
+import { RELEASE_VERSION } from '../config/app.ts';
 import { getFromEnv } from '../helpers/env.ts';
 import { IS_DB_ENABLED } from '../services/db/config.ts';
 import { captureException } from '../services/monitoring.ts';
@@ -21,6 +23,20 @@ import {
   sendServiceUnavailable,
   sendUnauthorized,
 } from './route-helpers.ts';
+
+const gitSHA = getFromEnv('MA_GIT_SHA', false) ?? -1;
+
+export function healthStatusHandler(_req: Request, res: Response) {
+  return res.json({
+    status: 'OK',
+    otapEnv: OTAP_ENV,
+    release: RELEASE_VERSION,
+    gitSha: gitSHA,
+    gitShaUrl: `https://github.com/Amsterdam/mijn-amsterdam-frontend/commit/${gitSHA}`,
+    buildId: process.env.MA_BUILD_ID ?? 'unknown',
+    instanceId: process.env.WEBSITE_INSTANCE_ID ?? 'unknown',
+  });
+}
 
 export async function handleIsAuthenticated(
   req: Request,
