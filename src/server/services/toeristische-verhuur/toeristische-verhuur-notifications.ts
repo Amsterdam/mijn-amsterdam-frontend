@@ -47,7 +47,7 @@ export function createToeristischeVerhuurNotification(
     const ctaLinkToAanvragen =
       vergunning.title === 'Vergunning bed & breakfast'
         ? 'https://www.amsterdam.nl/vergunning-aanvragen-voor-bed-breakfast'
-        : 'https://www.amsterdam.nl/wonen-bouwen-verbouwen/woonruimte-verhuren/vergunning-vakantieverhuur-voorwaarden/';
+        : 'https://www.amsterdam.nl/regels-voor-vakantieverhuur';
 
     linkTo = ctaLinkToDetail;
 
