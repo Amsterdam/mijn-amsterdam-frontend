@@ -3,7 +3,10 @@ import {
   jzdVoorzieningActiesConfig,
   jzdVoorzieningenActiesCsvData,
 } from './data/voorzieningen-acties.ts';
-import { parseVoorzieningenCsv } from './jzd-voorzieningen-acties-parser.ts';
+import {
+  forTesting,
+  parseVoorzieningenCsv,
+} from './jzd-voorzieningen-acties-parser.ts';
 
 const header =
   'Identificatie\tVoorzieningsoortcode\tLeveringsvorm\tmaActies\tmaCategorie';
@@ -19,6 +22,44 @@ function withStrictConfigData<T>(callback: () => T): T {
     featureToggle[allowIncompleteConfigData] = isEnabled;
   }
 }
+
+describe('parseTsv', () => {
+  test.each([
+    [
+      'tab-separated fields and LF rows',
+      'a\tb\nc\td',
+      [
+        ['a', 'b'],
+        ['c', 'd'],
+      ],
+    ],
+    [
+      'CRLF rows and trailing newline',
+      'a\tb\r\nc\td\r\n',
+      [
+        ['a', 'b'],
+        ['c', 'd'],
+      ],
+    ],
+    [
+      'quoted tabs, newlines, and escaped quotes',
+      '"a\tb"\t"say ""hi"""\n"multi\nline"\tvalue',
+      [
+        ['a\tb', 'say "hi"'],
+        ['multi\nline', 'value'],
+      ],
+    ],
+    ['blank rows', '\n a\tb\n\r\n', [[' a', 'b']]],
+  ])('parses %s', (_description, tsv, expected) => {
+    expect(forTesting.parseTsv(tsv)).toEqual(expected);
+  });
+
+  test('rejects an unclosed quoted field', () => {
+    expect(() => forTesting.parseTsv('a\t"b')).toThrow(
+      'TSV contains an unclosed quoted field.'
+    );
+  });
+});
 
 describe('parseVoorzieningenCsv', () => {
   test('it should parse successfully', () => {

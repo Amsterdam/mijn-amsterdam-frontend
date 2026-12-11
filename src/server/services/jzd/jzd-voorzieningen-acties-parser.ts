@@ -1,4 +1,3 @@
-import * as XLSX from 'xlsx';
 import { z } from 'zod';
 
 import { featureToggle } from '../../config/feature-toggles.ts';
@@ -17,20 +16,66 @@ const rowSchema = z.object({
 });
 const columns = rowSchema.keyof().options;
 
+function parseTsv(tsv: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let index = 0; index < tsv.length; index++) {
+    const character = tsv[index];
+
+    if (inQuotes) {
+      if (character === '"') {
+        if (tsv[index + 1] === '"') {
+          field += '"';
+          index++;
+        } else {
+          inQuotes = false;
+        }
+      } else if (character !== undefined) {
+        field += character;
+      }
+      continue;
+    }
+
+    if (character === '"' && field.trim() === '') {
+      field = '';
+      inQuotes = true;
+    } else if (character === '\t') {
+      row.push(field);
+      field = '';
+    } else if (character === '\n' || character === '\r') {
+      if (character === '\r' && tsv[index + 1] === '\n') {
+        index++;
+      }
+      row.push(field);
+      if (row.some((value) => value !== '')) {
+        rows.push(row);
+      }
+      row = [];
+      field = '';
+    } else if (character !== undefined) {
+      field += character;
+    }
+  }
+
+  if (inQuotes) {
+    throw new Error('TSV contains an unclosed quoted field.');
+  }
+
+  row.push(field);
+  if (row.some((value) => value !== '')) {
+    rows.push(row);
+  }
+
+  return rows;
+}
+
 export function parseVoorzieningenCsv(
   csv: string
 ): JzdVoorzieningActiesConfig[] {
-  const workbook = XLSX.read(csv.replace(/^\uFEFF/, ''), {
-    type: 'string',
-    raw: true,
-    FS: '\t',
-  });
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  const [header, ...rows] = XLSX.utils.sheet_to_json<string[]>(sheet, {
-    header: 1,
-    defval: '',
-    blankrows: false,
-  });
+  const [header, ...rows] = parseTsv(csv.replace(/^\uFEFF/, ''));
   const headers = header?.map((value) => value.trim()) ?? [];
 
   for (const column of columns) {
@@ -75,3 +120,7 @@ export function parseVoorzieningenCsv(
     };
   });
 }
+
+export const forTesting = {
+  parseTsv,
+};
