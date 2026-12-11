@@ -127,7 +127,7 @@ export function LandingPage() {
           Kijk bij{' '}
           <Link
             rel="noopener noreferrer"
-            href="https://www.amsterdam.nl/veelgevraagd/mijn-amsterdam-b5077"
+            href="https://www.amsterdam.nl/mijn-amsterdam"
           >
             veelgestelde vragen over Mijn Amsterdam
           </Link>

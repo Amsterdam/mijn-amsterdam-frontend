@@ -46,7 +46,7 @@ function ApplicationErrorContent({ error }: { error?: Error }) {
         <Paragraph className="ams-mb-xl">
           Kijk bij{' '}
           <Link
-            href="https://www.amsterdam.nl/veelgevraagd/mijn-amsterdam-b5077"
+            href="https://www.amsterdam.nl/mijn-amsterdam"
             rel="noopener noreferrer"
           >
             veelgestelde vragen over Mijn Amsterdam

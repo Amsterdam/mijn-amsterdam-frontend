@@ -122,7 +122,7 @@ export function ToeristischeVerhuurThema() {
                     doen. U moet daarom 1 van deze vergunningen opzeggen.{' '}
                     <Link
                       rel="noopener noreferrer"
-                      href="https://www.amsterdam.nl/wonen-leefomgeving/wonen/vakantieverhuur/vergunning/"
+                      href="https://www.amsterdam.nl/vergunning-vakantieverhuur-voorwaarden-en-aanvragen"
                     >
                       Meer informatie over voorwaarden vakantieverhuur
                     </Link>

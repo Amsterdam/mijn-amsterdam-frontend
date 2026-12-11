@@ -38,7 +38,7 @@ export const themaConfig: BodemThemaConfig = {
   pageLinks: [
     {
       title: 'Meer informatie over lood in de bodem.',
-      to: 'https://www.amsterdam.nl/wonen-bouwen-verbouwen/bodem/loodcheck-tuin-aanvragen',
+      to: 'https://www.amsterdam.nl/loodcheck-voor-uw-tuin-aanvragen',
     },
   ],
   listPage: {

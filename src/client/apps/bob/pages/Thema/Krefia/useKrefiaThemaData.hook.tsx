@@ -8,7 +8,7 @@ import { krefiaTableConfig, themaConfig } from './Krefia-thema-config.ts';
 
 const kredietBankLink: LinkProps = {
   title: 'Meer informatie over Kredietbank Amsterdam',
-  to: 'https://www.amsterdam.nl/werk-inkomen/kredietbank-amsterdam/',
+  to: 'https://www.amsterdam.nl/kredietbank-amsterdam',
 };
 
 const FIBULink: LinkProps = {
