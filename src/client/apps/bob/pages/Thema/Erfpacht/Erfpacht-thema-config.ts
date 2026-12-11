@@ -34,7 +34,7 @@ export const LINKS = {
   algemeneBepalingen:
     'https://www.amsterdam.nl/wonen-leefomgeving/erfpacht/wat-is-erfpacht/algemene-bepalingen/',
   overstappenEewigdurendeErfpacht:
-    'https://www.amsterdam.nl/wonen-leefomgeving/erfpacht/overstappen-eeuwigdurende-erfpacht/',
+    'https://www.amsterdam.nl/overstappen-naar-eeuwigdurende-erfpacht',
   erfpachtWijzigenForm:
     'https://www.amsterdam.nl/wonen-bouwen-verbouwen/erfpacht/erfpacht-wijzigen/',
 };
