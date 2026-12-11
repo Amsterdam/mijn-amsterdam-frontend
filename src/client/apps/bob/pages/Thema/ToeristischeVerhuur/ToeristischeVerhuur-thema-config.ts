@@ -89,7 +89,7 @@ export const bbVergunningPageLinkItemOvergangsrecht = {
 
 export const vvVergunningPageLinkItem = {
   title: 'Meer informatie over particuliere vakantieverhuur',
-  to: 'https://www.amsterdam.nl/wonen-leefomgeving/wonen/vakantieverhuur/',
+  to: 'https://www.amsterdam.nl/vergunning-vakantieverhuur-voorwaarden-en-aanvragen',
 } as const;
 
 const DISPLAY_PROPS_HUIDIGE_VERGUNNINGEN: DisplayProps<ToeristischeVerhuurVergunning> =
