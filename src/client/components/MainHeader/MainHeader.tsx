@@ -5,6 +5,7 @@ import { CloseIcon, SearchIcon } from '@amsterdam/design-system-react-icons';
 import classNames from 'classnames';
 import { useLocation, useNavigate } from 'react-router';
 
+import { IS_PRODUCTION } from '../../../universal/config/env.ts';
 import { LOGOUT_URL } from '../../apps/bob/config/api.ts';
 import { DashboardRoute } from '../../apps/bob/pages/Dashboard/Dashboard-routes.ts';
 import { SearchPageRoute } from '../../apps/bob/pages/Search/Search-routes.ts';
@@ -19,7 +20,7 @@ import {
   useSearchOnPage,
   useSearchStore,
 } from '../Search/useSearch.tsx';
-import { EnvLabel } from './EnvLabel.tsx';
+import { HeaderEnvironmentTools } from './HeaderEnvironmentTools.tsx';
 import styles from './MainHeader.module.scss';
 import { useMainHeaderControl } from './useMainHeaderControl.hook.ts';
 
@@ -179,6 +180,9 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
   const location = useLocation();
   return (
     <>
+      {!IS_PRODUCTION && (
+        <HeaderEnvironmentTools isAuthenticated={isAuthenticated} />
+      )}
       <PageHeader
         ref={ref}
         className={AmsMainMenuClassname}
@@ -205,14 +209,7 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
             </a>
           );
         }}
-        brandName={
-          (
-            <>
-              Mijn Amsterdam
-              <EnvLabel showProfileName={isAuthenticated} />
-            </>
-          ) as unknown as string // Hack because brandName is not typed as ReactNode
-        }
+        brandName="Mijn Amsterdam"
         menuItems={isAuthenticated && <MainHeaderLinks />}
         menuButtonText="Menu"
       >

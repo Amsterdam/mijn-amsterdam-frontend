@@ -1,18 +1,130 @@
 import { remoteApi } from '../../../testing/utils.ts';
 import type { ZorgnedAanvraagTransformed } from '../zorgned/zorgned-types.ts';
-import type { JzdApiConfig } from './jzd-types.ts';
+import type { JzdApiConfig, JzdVoorzieningActiesConfig } from './jzd-types.ts';
+import {
+  jzdVoorzieningenApiConfig,
+  transformStopzettenConfig,
+} from './jzd-voorzieningen-api-config.ts';
 import {
   fetchMaApiVoorzieningen,
   forTesting,
 } from './jzd-voorzieningen-api-service.ts';
 
+vi.mock('./data/voorzieningen-acties.ts', () => ({
+  jzdVoorzieningActiesConfig: [
+    {
+      productIdentificatie: '002816',
+      voorzieningsoortCode: 'AO1',
+      leveringsVorm: 'PGB',
+      maActies: ['stopzetten'],
+      maCategorie: 'C-02',
+    },
+    {
+      productIdentificatie: 'TEST-WRA',
+      voorzieningsoortCode: 'WRA',
+      leveringsVorm: 'ZIN',
+      maActies: ['stopzetten'],
+      maCategorie: 'C-02',
+    },
+  ] satisfies JzdVoorzieningActiesConfig[],
+}));
+
 describe('jzd-voorzieningen-api-service', () => {
+  describe('jzdVoorzieningenApiConfig', () => {
+    it('uses the typed voorzieningen data as action rules', () => {
+      expect(jzdVoorzieningenApiConfig).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            'include.every': {
+              isActueel: true,
+              productIdentificatie: '002816',
+              productsoortCode: 'AO1',
+              leveringsVorm: 'PGB',
+            },
+            assign: {
+              maActies: ['stopzetten'],
+              maCategorie: ['C-02'],
+              maActieUrls: { stopzetten: expect.any(Function) },
+            },
+          }),
+        ])
+      );
+    });
+  });
+
+  describe('transformStopzettenConfig', () => {
+    const voorziening: JzdVoorzieningActiesConfig = {
+      productIdentificatie: '2816',
+      voorzieningsoortCode: 'AO1',
+      leveringsVorm: 'PGB',
+      maActies: ['stopzetten', 'stopzetten-tijdelijk'],
+      maCategorie: 'C-02',
+    };
+
+    it('maps a product to an active-only rule with actions, category and form URL', () => {
+      const config = transformStopzettenConfig(voorziening);
+
+      expect(config).toEqual({
+        'include.every': {
+          isActueel: true,
+          productIdentificatie: '2816',
+          productsoortCode: 'AO1',
+          leveringsVorm: 'PGB',
+        },
+        'exclude.some': {
+          productIdentificatie: expect.arrayContaining(['13W13']),
+        },
+        assign: {
+          maCategorie: ['C-02'],
+          maActies: ['stopzetten', 'stopzetten-tijdelijk'],
+          maActieUrls: { stopzetten: expect.any(Function) },
+        },
+      });
+    });
+
+    it('does not add a form URL for stopping outside the form', () => {
+      const config = transformStopzettenConfig({
+        ...voorziening,
+        leveringsVorm: '',
+        maActies: ['stopzetten-niet-via-formulier'],
+      });
+
+      expect(config.assign).toEqual({
+        maCategorie: ['C-02'],
+        maActies: ['stopzetten-niet-via-formulier'],
+      });
+      expect(config['include.every']?.leveringsVorm).toBe('');
+    });
+
+    it('preserves an empty action list', () => {
+      const config = transformStopzettenConfig({
+        ...voorziening,
+        maActies: [],
+      });
+
+      expect(config.assign).toEqual({
+        maCategorie: ['C-02'],
+        maActies: [],
+      });
+    });
+  });
+
   describe('isMaApiPropertyConfigMatch', () => {
+    const baseVoorziening = {
+      productsoortCode: 'WRA',
+      leveringsVorm: 'ZIN' as const,
+    };
+
+    type TestVoorziening = {
+      type: string;
+      status: string;
+    };
+
     it('should return true when all matchers match the voorziening', () => {
       const voorziening = {
         type: 'example',
         status: 'active',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {
@@ -31,7 +143,7 @@ describe('jzd-voorzieningen-api-service', () => {
       const voorziening = {
         type: 'example',
         status: 'inactive',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {
@@ -50,7 +162,7 @@ describe('jzd-voorzieningen-api-service', () => {
       const voorziening = {
         type: 'example',
         status: 'active',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {},
@@ -66,7 +178,7 @@ describe('jzd-voorzieningen-api-service', () => {
       const voorziening = {
         type: 'example',
         status: 'active',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {},
@@ -87,7 +199,7 @@ describe('jzd-voorzieningen-api-service', () => {
       const voorziening = {
         type: 'example',
         status: 'active',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {},
@@ -111,7 +223,7 @@ describe('jzd-voorzieningen-api-service', () => {
       const voorziening = {
         type: 'example',
         status: 'active',
-      };
+      } satisfies TestVoorziening;
 
       const actionConfig = {
         'include.every': {},
@@ -254,8 +366,9 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should match different configurations based on property values', () => {
       const withLeveringsVorm = {
+        ...baseVoorziening,
         productsoortCode: 'ABC',
-        leveringsVorm: 'ZIN',
+        leveringsVorm: 'ZIN' as const,
       };
       const actionConfig1 = {
         'include.every': {
@@ -266,8 +379,9 @@ describe('jzd-voorzieningen-api-service', () => {
       };
 
       const noLeveringsVorm = {
+        ...baseVoorziening,
         productsoortCode: 'ABC',
-        leveringsVorm: '',
+        leveringsVorm: '' as const,
       };
       const actionConfig2 = {
         'include.every': {
@@ -293,6 +407,7 @@ describe('jzd-voorzieningen-api-service', () => {
 
     it('should handle function matchers correctly', () => {
       const voorziening = {
+        ...baseVoorziening,
         type: 'example',
         status: 'active',
         date: new Date('2023-01-01'),
@@ -363,7 +478,7 @@ describe('jzd-voorzieningen-api-service', () => {
           id: 'excluded-id',
         },
         assign: {
-          maActies: ['assign-foo-bar'],
+          maActies: ['stopzetten'],
         },
       } as JzdApiConfig<ZorgnedAanvraagTransformed>;
 
@@ -373,7 +488,7 @@ describe('jzd-voorzieningen-api-service', () => {
       );
 
       expect(voorzieningTransformed1).toHaveProperty('maActies', [
-        'assign-foo-bar',
+        'stopzetten',
       ]);
 
       const voorzieningTransformed2 = forTesting.addMaApiPropsToVoorziening(
@@ -723,7 +838,7 @@ describe('jzd-voorzieningen-api-service', () => {
 
     describe('fetchMaApiVoorzieningById', () => {
       test('should fetch a single voorziening by ID and add MA API props based on config', async () => {
-        const aanvraag = getAanvraag();
+        const aanvraag = getAanvraag('WRA', 'ZIN', 'TEST-WRA');
         remoteApi
           .post('/zorgned/aanvragen')
           .reply(200, getZorgnedAanvragenResponse([aanvraag]));

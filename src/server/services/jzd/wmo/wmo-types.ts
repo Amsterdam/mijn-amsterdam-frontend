@@ -5,6 +5,7 @@ import type {
 import type {
   LeveringsVormTransformed,
   LeveringsVormUitgeschreven,
+  ProductIdentificatie,
   ProductSoortCode,
 } from '../../zorgned/zorgned-types.ts';
 import type { VoorzieningActiePropsFrontend } from '../jzd-types.ts';
@@ -18,6 +19,7 @@ export type WMOVoorzieningFrontend = ZaakAanvraagDetail &
     documents: GenericDocument[];
     isActual: boolean; // Indicates if this item is designated Current or Previous
     itemTypeCode: ProductSoortCode;
+    productIdentificatie?: ProductIdentificatie;
     statusDate: string;
     statusDateFormatted: string;
     disclaimer?: string;

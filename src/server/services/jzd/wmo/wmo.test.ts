@@ -21,9 +21,47 @@ import type {
   ZorgnedAanvraagTransformed,
 } from '../../zorgned/zorgned-types.ts';
 import { routes } from '../jzd-service-config.ts';
+import type { JzdVoorzieningActiesConfig } from '../jzd-types.ts';
 import type { HulpmiddelenDisclaimerConfig } from './status-line-items/wmo-hulpmiddelen.ts';
 import { getHulpmiddelenDisclaimer } from './status-line-items/wmo-hulpmiddelen.ts';
 import { fetchWmo, forTesting } from './wmo.ts';
+
+const mocks = vi.hoisted(() => ({
+  IS_PRODUCTION: false,
+}));
+
+vi.mock('../../../../universal/config/env', async (importOriginal) => ({
+  ...(await importOriginal()),
+  get IS_PRODUCTION() {
+    return mocks.IS_PRODUCTION;
+  },
+}));
+
+vi.mock('../data/voorzieningen-acties.ts', () => ({
+  jzdVoorzieningActiesConfig: [
+    {
+      productIdentificatie: '13W12',
+      voorzieningsoortCode: 'WRA',
+      leveringsVorm: 'ZIN',
+      maActies: ['stopzetten'],
+      maCategorie: 'C-02',
+    },
+    {
+      productIdentificatie: '13W12',
+      voorzieningsoortCode: 'WRA',
+      leveringsVorm: '',
+      maActies: ['stopzetten'],
+      maCategorie: 'B-WMO',
+    },
+    {
+      productIdentificatie: '13W12',
+      voorzieningsoortCode: 'WRA',
+      leveringsVorm: 'PGB',
+      maActies: ['stopzetten'],
+      maCategorie: 'C-02',
+    },
+  ] satisfies JzdVoorzieningActiesConfig[],
+}));
 
 vi.mock(
   '../../../../server/helpers/encrypt-decrypt',
@@ -152,6 +190,8 @@ describe('Transform api items', () => {
             },
             maActieUrls: {},
             maActies: [],
+            maCategorie: [],
+            productIdentificatie: '740',
             statusDate: '2022-10-18',
             statusDateFormatted: '18 oktober 2022',
             steps: [
@@ -207,6 +247,17 @@ describe('Transform api items', () => {
       });
     });
 
+    test('Does not expose product identification in production', async () => {
+      mocks.IS_PRODUCTION = true;
+
+      try {
+        const voorziening = await fetchFirstWmoVoorziening(getAanvraag());
+        expect(voorziening.productIdentificatie).toBeUndefined();
+      } finally {
+        mocks.IS_PRODUCTION = false;
+      }
+    });
+
     it('maps frontend fields and MA actions for eligible WRA/ZIN voorziening', async () => {
       const voorziening = await fetchFirstWmoVoorziening(
         getAanvraag({
@@ -252,6 +303,7 @@ describe('Transform api items', () => {
       expect(voorziening.maActies).toEqual(
         expect.arrayContaining(['reparatieverzoek', 'stopzetten'])
       );
+      expect(voorziening.maCategorie).toEqual(['C-02']);
       expect(voorziening.maActieUrls).toHaveProperty('stopzetten');
       expect(voorziening.maActieUrls).toHaveProperty('reparatieverzoek');
       expect(voorziening.maActieUrls?.stopzetten).toContain(
@@ -424,6 +476,7 @@ describe('Transform api items', () => {
       procesAanvraagOmschrijving: null,
       prettyID: '',
       procesIdentificatie: '',
+      regelingIdentificatie: '',
       leverancierIdentificatie: '',
       procesMeldingIdentificatie: null,
     };

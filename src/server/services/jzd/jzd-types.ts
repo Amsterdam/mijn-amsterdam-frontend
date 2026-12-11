@@ -1,4 +1,7 @@
-import type { ZorgnedAanvraagTransformed } from '../zorgned/zorgned-types.ts';
+import type {
+  LeveringsVormTransformed,
+  ZorgnedAanvraagTransformed,
+} from '../zorgned/zorgned-types.ts';
 
 export const MA_ACTIE_VALUES = [
   'reparatieverzoek',
@@ -8,7 +11,32 @@ export const MA_ACTIE_VALUES = [
   'stopzetten-niet-via-formulier',
 ] as const;
 
+export const MA_CATEGORIE_VALUES = [
+  '',
+  'A-LLV',
+  'B-WMO',
+  'C-01',
+  'C-02',
+  'C-03',
+  'D-01',
+  'D-02',
+  'D-03',
+  'D-04',
+  'D-05',
+  'D-06',
+  'D-08',
+  'E-01',
+] as const;
+
 export type maActie = (typeof MA_ACTIE_VALUES)[number];
+
+export type JzdVoorzieningActiesConfig = {
+  productIdentificatie: string;
+  voorzieningsoortCode: string;
+  leveringsVorm: LeveringsVormTransformed;
+  maActies: maActie[];
+  maCategorie: string;
+};
 
 export type WithMaApiProps<T> = {
   maCategorie: string[];
@@ -23,6 +51,7 @@ export type VoorzieningActiePropsFrontend = {
   maActieUrls: Record<string, string>;
   maActies: maActie[];
   leverancier: string | null;
+  maCategorie: string[];
 };
 
 export type WithMaApiPropsAssignments<T> = {
