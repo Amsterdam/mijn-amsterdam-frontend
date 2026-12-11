@@ -70,7 +70,7 @@ export const themaConfig = {
   }),
   pageLinks: [
     {
-      to: 'https://www.amsterdam.nl/wonen-leefomgeving/erfpacht/',
+      to: 'https://www.amsterdam.nl/erfpacht',
       title: 'Meer informatie over erfpacht in Amsterdam',
     },
     {
