@@ -122,7 +122,7 @@ export function ToeristischeVerhuurThema() {
                     doen. U moet daarom 1 van deze vergunningen opzeggen.{' '}
                     <Link
                       rel="noopener noreferrer"
-                      href="https://www.amsterdam.nl/wonen-leefomgeving/wonen/vakantieverhuur/vergunning/"
+                      href="https://www.amsterdam.nl/vergunning-vakantieverhuur-voorwaarden-en-aanvragen"
                     >
                       Meer informatie over voorwaarden vakantieverhuur
                     </Link>
@@ -134,7 +134,7 @@ export function ToeristischeVerhuurThema() {
                   <Paragraph>
                     U heeft een vergunning voor vakantieverhuur of bed &amp;
                     breakfast. U moet daarom ook een landelijk registratienummer
-                    voor toeristische verhuur aanvragen.{' '}
+                    voor toeristische verhuur aanvragen.{''}
                     <Link
                       rel="noopener noreferrer"
                       href="https://www.toeristischeverhuur.nl/"
