@@ -74,18 +74,11 @@ describe('parseVoorzieningenCsv', () => {
     );
   });
 
-  test('validates that the config contains no duplicate rows', () => {
-    const uniqueRows = new Set(
-      jzdVoorzieningActiesConfig.map((config) => JSON.stringify(config))
-    );
 
-    expect(uniqueRows.size).toBe(jzdVoorzieningActiesConfig.length);
-  });
-
-  test('maps columns, preserves identifiers and duplicates, and parses quoted cells', () => {
+  test('maps columns, preserves identifiers, and parses quoted cells', () => {
     const row = '002816\tAO1\tPGB\tstopzetten\t"C-02"';
     const voorzieningen = parseVoorzieningenCsv(
-      `\uFEFF${header}\r\n${row}\r\n${row}\r\n`
+      `\uFEFF${header}\r\n${row}\r\n`
     );
     const expected = {
       productIdentificatie: '002816',
@@ -94,7 +87,15 @@ describe('parseVoorzieningenCsv', () => {
       maActies: ['stopzetten'],
       maCategorie: 'C-02',
     };
-    expect(voorzieningen).toEqual([expected, expected]);
+    expect(voorzieningen).toEqual([expected]);
+  });
+
+  test('rejects duplicate rows', () => {
+    const row = '123\tAO1\tPGB\tstopzetten\tC-02';
+
+    expect(() => parseVoorzieningenCsv(`${header}\n${row}\n${row}`)).toThrow(
+      'Duplicate CSV record 2: matches record 1.'
+    );
   });
 
   test('requires maCategorie for maActies when strict config data is enabled', () => {

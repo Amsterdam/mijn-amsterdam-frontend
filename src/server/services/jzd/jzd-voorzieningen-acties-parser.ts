@@ -87,6 +87,8 @@ export function parseVoorzieningenCsv(
     throw new Error('CSV contains no voorzieningen.');
   }
 
+  const seenRecords = new Map<string, number>();
+
   return rows.map((row, index) => {
     const values = Object.fromEntries(
       columns.map((column) => [
@@ -110,6 +112,15 @@ export function parseVoorzieningenCsv(
         `Invalid CSV record ${index + 1}: maCategorie is required when maActies has a value.`
       );
     }
+
+    const record = JSON.stringify(columns.map((column) => value[column]));
+    const firstOccurrence = seenRecords.get(record);
+    if (firstOccurrence !== undefined) {
+      throw new Error(
+        `Duplicate CSV record ${index + 1}: matches record ${firstOccurrence}.`
+      );
+    }
+    seenRecords.set(record, index + 1);
 
     return {
       productIdentificatie: value.Identificatie,
