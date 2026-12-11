@@ -25,7 +25,7 @@ const bijzondereBijstandActive = isEnabled('INKOMEN.bijzondereBijstand');
 
 export const wpiLinks = {
   BIJSTANDSUITKERING:
-    'https://www.amsterdam.nl/werk-inkomen/bijstandsuitkering/',
+    'https://www.amsterdam.nl/bijstandsuitkering',
   BBZ: 'https://www.amsterdam.nl/ondernemen/ondersteuning/bijstand-lening-aanvragen-ondernemers/',
   BIJZONDERE_BIJSTAND:
     'https://www.amsterdam.nl/werk-en-inkomen/regelingen-bij-laag-inkomen-pak-je-kans/regelingen-alfabet/bijzondere-bijstand/',
