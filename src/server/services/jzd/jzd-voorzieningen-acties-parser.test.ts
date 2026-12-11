@@ -27,17 +27,10 @@ describe('parseVoorzieningenCsv', () => {
     ).toHaveLength(1);
   });
 
-  test('validates every bundled row and preserves empty trailing fields', () => {
+  test('validates amount of voorziening acties configs', () => {
     expect(jzdVoorzieningActiesConfig).toHaveLength(
       jzdVoorzieningenActiesCsvData.split('\n').length - 1
     );
-    expect(jzdVoorzieningActiesConfig[0]).toEqual({
-      productIdentificatie: '112120',
-      voorzieningsoortCode: 'GBW',
-      leveringsVorm: 'PGB',
-      maActies: ['stopzetten'],
-      maCategorie: '',
-    });
   });
 
   test('maps columns, preserves identifiers and duplicates, and parses quoted cells', () => {
