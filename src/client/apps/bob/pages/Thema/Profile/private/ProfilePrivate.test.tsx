@@ -1,4 +1,10 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { PartialDeep } from 'type-fest';
 
@@ -34,17 +40,91 @@ const panelHeadings = [
 describe('<Profile />', () => {
   const routeEntry = themaConfig.BRP.route.path;
 
+  test.each([
+    ['A', '01 januari 2030', 'A - geldig tot 01 januari 2030'],
+    [null, null, 'Onbekend. Meer informatie'],
+    [undefined, '01 januari 2030', 'Onbekend. Meer informatie'],
+    ['', null, 'Onbekend. Meer informatie'],
+    ['A', null, 'A'],
+  ])(
+    'displays energy class %s with validity date %s',
+    (energieklasse, geldigTotDatum, expectedValue) => {
+      render(
+        <MockApp
+          routeEntry={routeEntry}
+          routePath={routeEntry}
+          component={MijnGegevensThema}
+          state={
+            {
+              ...testState(
+                {
+                  persoon: { mokum: true },
+                  adres: { straatnaam: 'Mooie Straat', huisnummer: '1' },
+                },
+                {
+                  vve: null,
+                  energieLabel: {
+                    energieklasse: energieklasse ?? null,
+                    geldigTotDatum,
+                  },
+                }
+              ),
+            } as AppState
+          }
+        />
+      );
+
+      const energyLabel = screen.getByText('Energielabel').nextElementSibling!;
+      expect(energyLabel.textContent).toBe(expectedValue);
+      if (!energieklasse) {
+        expect(
+          within(energyLabel as HTMLElement).getByRole('link', {
+            name: 'Meer informatie',
+          })
+        ).toHaveAttribute(
+          'href',
+          'https://www.rijksoverheid.nl/themas/klimaat-milieu-en-natuur/energielabel-woningen-en-gebouwen/energielabel-woning'
+        );
+      }
+    }
+  );
+
+  test.each(['A', null])(
+    'hides energy label information outside Amsterdam (energy class: %s)',
+    (energieklasse) => {
+      render(
+        <Component
+          state={{
+            persoon: { mokum: false },
+            adres: { straatnaam: 'Mooie Straat', huisnummer: '1' },
+          }}
+          wonen={{
+            vve: null,
+            energieLabel: {
+              energieklasse,
+              geldigTotDatum: '01 januari 2030',
+            },
+          }}
+        />
+      );
+
+      expect(screen.queryByText('Energielabel')).not.toBeInTheDocument();
+    }
+  );
+
   function Component({
     state,
+    wonen,
   }: {
     state?: PartialDeep<BrpFrontend, { recurseIntoArrays: true }>;
+    wonen?: WonenDataFrontend;
   }) {
     return (
       <MockApp
         routeEntry={routeEntry}
         routePath={routeEntry}
         component={MijnGegevensThema}
-        state={testState(state) as AppState}
+        state={testState(state, wonen) as AppState}
       />
     );
   }
@@ -85,6 +165,13 @@ describe('<Profile />', () => {
           ],
           fetchUrlAantalIngeschrevenPersonen: `${bffApiHost}/aantal-bewoners`,
         }}
+        wonen={{
+          vve: null,
+          energieLabel: {
+            energieklasse: 'A',
+            geldigTotDatum: '31 december 2024',
+          },
+        }}
       />
     );
     expect(
@@ -94,6 +181,9 @@ describe('<Profile />', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Mooier')).toBeInTheDocument();
     expect(screen.getByText('Neverland')).toBeInTheDocument();
+    expect(
+      screen.getByText('A - geldig tot 31 december 2024')
+    ).toBeInTheDocument();
 
     const panelHeadings = [
       'Persoonlijke gegevens',
