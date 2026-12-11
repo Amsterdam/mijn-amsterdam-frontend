@@ -49,7 +49,7 @@ export const themaConfig = {
   pageLinks: [
     {
       title: 'Meer informatie over regelingen',
-      to: 'https://www.amsterdam.nl/werk-inkomen/hulp-bij-laag-inkomen/',
+      to: 'https://www.amsterdam.nl/regelingen-bij-laag-inkomen',
     },
     {
       title: 'Meer informatie over Stadspas',
