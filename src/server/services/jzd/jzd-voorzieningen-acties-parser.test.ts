@@ -73,8 +73,6 @@ describe('parseVoorzieningenCsv', () => {
       jzdVoorzieningenActiesCsvData.split('\n').length - 1
     );
   });
-
-
   test('maps columns, preserves identifiers, and parses quoted cells', () => {
     const row = '002816\tAO1\tPGB\tstopzetten\t"C-02"';
     const voorzieningen = parseVoorzieningenCsv(
@@ -102,7 +100,9 @@ describe('parseVoorzieningenCsv', () => {
     withStrictConfigData(() => {
       expect(() =>
         parseVoorzieningenCsv(`${header}\n123\tAO1\tPGB\tstopzetten\t`)
-      ).toThrow('Invalid CSV record 1: maCategorie is required');
+      ).toThrow(
+        'Invalid CSV record 1: maCategorie is required when maActies has a value.'
+      );
     });
   });
 
@@ -150,15 +150,34 @@ describe('parseVoorzieningenCsv', () => {
     ).toBe('');
   });
 
-  test.each([
-    ['missing column', 'Identificatie\n123'],
-    [
-      'duplicate column',
-      `${header}\tmaActies\n123\tAO1\tPGB\tstopzetten\tC-02\t`,
-    ],
-    ['empty input', ''],
-    ['header only', header],
-  ])('rejects %s', (_description, csv) => {
-    expect(() => parseVoorzieningenCsv(csv)).toThrow();
+  test.each(header.split('\t'))('rejects missing "%s" column', (column) => {
+    const csvHeader = header
+      .split('\t')
+      .filter((headerColumn) => headerColumn !== column)
+      .join('\t');
+
+    expect(() =>
+      parseVoorzieningenCsv(`${csvHeader}\n123\tAO1\tPGB\tstopzetten\tC-02`)
+    ).toThrow(`CSV must contain exactly one "${column}" column.`);
+  });
+
+  test.each(header.split('\t'))('rejects duplicate "%s" column', (column) => {
+    expect(() =>
+      parseVoorzieningenCsv(
+        `${header}\t${column}\n123\tAO1\tPGB\tstopzetten\tC-02\tC-02`
+      )
+    ).toThrow(`CSV must contain exactly one "${column}" column.`);
+  });
+
+  test('rejects empty input for missing required header', () => {
+    expect(() => parseVoorzieningenCsv('')).toThrow(
+      'CSV must contain exactly one "Identificatie" column.'
+    );
+  });
+
+  test('rejects a header without records', () => {
+    expect(() => parseVoorzieningenCsv(header)).toThrow(
+      'CSV contains no voorzieningen.'
+    );
   });
 });
