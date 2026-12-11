@@ -31,8 +31,7 @@ export const ERFPACHT_ZAKELIJK_ROUTE_DEFAULT =
   'https://erfpachtzakelijk.amsterdam.nl';
 
 export const LINKS = {
-  algemeneBepalingen:
-    'https://www.amsterdam.nl/wonen-leefomgeving/erfpacht/wat-is-erfpacht/algemene-bepalingen/',
+  algemeneBepalingen: 'https://www.amsterdam.nl/algemene-bepalingen-ab',
   overstappenEewigdurendeErfpacht:
     'https://www.amsterdam.nl/overstappen-naar-eeuwigdurende-erfpacht',
   erfpachtWijzigenForm:
