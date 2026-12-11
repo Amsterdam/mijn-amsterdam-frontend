@@ -16,7 +16,6 @@ export function TestDataToggle() {
       aria-pressed={isVisible}
       className={styles.TestDataToggle}
       onClick={toggleVisibility}
-      title={isVisible ? 'Verberg testdata' : 'Toon testdata'}
       variant="tertiary"
     >
       {isVisible ? 'Verberg testdata' : 'Toon testdata'}
