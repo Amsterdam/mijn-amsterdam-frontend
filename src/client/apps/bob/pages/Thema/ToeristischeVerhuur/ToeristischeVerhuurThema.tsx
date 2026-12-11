@@ -134,7 +134,7 @@ export function ToeristischeVerhuurThema() {
                   <Paragraph>
                     U heeft een vergunning voor vakantieverhuur of bed &amp;
                     breakfast. U moet daarom ook een landelijk registratienummer
-                    voor toeristische verhuur aanvragen.{''}
+                    voor toeristische verhuur aanvragen.{' '}
                     <Link
                       rel="noopener noreferrer"
                       href="https://www.toeristischeverhuur.nl/"
