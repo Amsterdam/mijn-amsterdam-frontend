@@ -33,6 +33,14 @@ describe('parseVoorzieningenCsv', () => {
     );
   });
 
+  test('validates that the config contains no duplicate rows', () => {
+    const uniqueRows = new Set(
+      jzdVoorzieningActiesConfig.map((config) => JSON.stringify(config))
+    );
+
+    expect(uniqueRows.size).toBe(jzdVoorzieningActiesConfig.length);
+  });
+
   test('maps columns, preserves identifiers and duplicates, and parses quoted cells', () => {
     const row = '002816\tAO1\tPGB\tstopzetten\t"C-02"';
     const voorzieningen = parseVoorzieningenCsv(
