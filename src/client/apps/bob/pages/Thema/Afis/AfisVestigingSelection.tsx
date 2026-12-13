@@ -35,7 +35,7 @@ const vestigingDisplayProps: DisplayProps<AfisVestigingTableRow> = {
     vestiging: 'Vestiging',
     vestigingsnummer: 'Vestigingsnummer',
     aantalFacturen: 'Aantal facturen',
-    aantalOpenstaandeFacturen: 'Aantal openstaande facturen',
+    aantalOpenstaandeFacturen: 'Openstaand',
   },
   colWidths: {
     large: ['40%', '20%', '20%', '20%'],
@@ -110,7 +110,7 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
               openen.
             </Paragraph>
           )}
-          <Paragraph className="ams-mb-m">
+          <Paragraph>
             {getVragenOverFactuurText(
               'Vraag over facturen en betaalvoorkeuren'
             )}
@@ -128,16 +128,18 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
           )}
           <TableV2
             caption="Vestigingen"
+            contentAfterTheCaption={
+              <Paragraph size="small" className="ams-mb-m">
+                De naam van een vestiging is de naam die bij de gemeente bekend
+                is als debiteurnaam. Dit kan afwijken van de naam in het
+                Handelsregister van de KVK.
+              </Paragraph>
+            }
             items={vestigingen.map((vestiging) =>
               getVestigingRow(vestiging, next)
             )}
             displayProps={vestigingDisplayProps}
           />
-          <Paragraph size="small" className="ams-mt-m">
-            De naam van een vestiging is de naam die bij de gemeente bekend is
-            als debiteurnaam. Dit kan afwijken van de naam in het
-            Handelsregister van de KVK.
-          </Paragraph>
         </PageContentCell>
       }
     />

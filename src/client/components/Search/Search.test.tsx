@@ -129,6 +129,56 @@ describe('<Search />', () => {
     expect(onFinishCallback).toHaveBeenCalledWith('Resultaat geklikt');
   });
 
+  test('Shows a notice with the Mijn Amsterdam results when not all invoices could be searched', async () => {
+    mockSearchConfig();
+    mockSwiftSearch();
+
+    const user = userEvent.setup();
+    const screen = render(
+      <MockApp
+        state={
+          {
+            AFIS: {
+              status: 'OK',
+              content: {
+                isKnown: true,
+                businessPartnerIdEncrypted: null,
+                facturen: null,
+                vestigingen: [
+                  {
+                    id: 'onbekend',
+                    vestigingsnummer: null,
+                    name: null,
+                    title: 'Onbekende vestiging',
+                    accountCount: 1,
+                    businessPartnerIdEncrypted: 'bp',
+                    facturenScopeEncrypted: 'scope',
+                    facturen: null,
+                    facturenCount: { total: null, open: null },
+                    failedStates: ['open'],
+                  },
+                ],
+              },
+            },
+          } as unknown as AppState
+        }
+        routePath="/"
+        routeEntry="/"
+        component={Search}
+      />
+    );
+
+    await screen.findByPlaceholderText('Zoeken naar...');
+    await user.keyboard('factuur');
+
+    expect(
+      await screen.findByText(
+        'Niet alle facturen konden worden doorzocht. Probeer het later opnieuw.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  });
+
   test('Clear search input', async () => {
     mockSearchConfig(); // Only fetched once
     mockSwiftSearch(); // gehandicaptenparkeerkaart search

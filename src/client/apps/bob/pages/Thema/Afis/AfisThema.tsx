@@ -39,6 +39,7 @@ function PageContentTop({
 }) {
   return (
     <PageContentCell spanWide={8}>
+      <AfisVestigingHeader />
       <Paragraph className="ams-mb-m">
         Hieronder ziet u een overzicht van uw facturen.
         <br />
@@ -150,18 +151,16 @@ function AfisVestigingHeader() {
     return null;
   }
   return (
-    <PageContentCell spanWide={8}>
-      <Paragraph className="ams-mb-m">
-        U bekijkt de facturen van{' '}
-        <strong>
-          {vestiging.title}
-          {vestiging.vestigingsnummer && vestiging.name
-            ? ` (vestigingsnummer ${vestiging.vestigingsnummer})`
-            : ''}
-        </strong>
-        .
-      </Paragraph>
-    </PageContentCell>
+    <Paragraph className="ams-mb-m">
+      U bekijkt de facturen van{' '}
+      <strong>
+        {vestiging.title}
+        {vestiging.vestigingsnummer && vestiging.name
+          ? ` (vestigingsnummer ${vestiging.vestigingsnummer})`
+          : ''}
+      </strong>
+      .
+    </Paragraph>
   );
 }
 
@@ -247,10 +246,7 @@ function AfisThemaOverview() {
       pageLinks={pageLinks}
       breadcrumbs={breadcrumbs}
       pageContentTop={
-        <>
-          <AfisVestigingHeader />
-          <PageContentTop urlNaarBelastingen={belastingenLinkListItem.to} />
-        </>
+        <PageContentTop urlNaarBelastingen={belastingenLinkListItem.to} />
       }
       pageContentMain={
         <>

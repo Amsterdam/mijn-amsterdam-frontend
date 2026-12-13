@@ -72,7 +72,7 @@ function FactuurNotFound({
   selectionPath: string | null;
 }) {
   return (
-    <Alert severity="warning" heading={heading} headingLevel={3}>
+    <Alert severity="warning" heading={heading} headingLevel={2}>
       <Paragraph className="ams-mb-s">{children}</Paragraph>
       <Paragraph>
         <MaRouterLink href={overviewPath}>

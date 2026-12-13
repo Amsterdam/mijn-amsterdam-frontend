@@ -471,7 +471,10 @@ describe('<Afis /> for commercial users', () => {
     );
 
     expect(
-      await screen.findByText('Factuur niet gevonden')
+      await screen.findByRole('heading', {
+        level: 2,
+        name: 'Factuur niet gevonden',
+      })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'kies een andere vestiging' })
