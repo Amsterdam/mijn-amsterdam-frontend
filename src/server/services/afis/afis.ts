@@ -8,6 +8,7 @@ import {
 } from '../../../universal/helpers/api.ts';
 import type { AuthProfileAndToken } from '../../auth/auth-types.ts';
 import { ONE_MINUTE_MS } from '../../config/app.ts';
+import { isEnabled } from '../../config/azure-appconfiguration.ts';
 import type { DataRequestConfig } from '../../config/source-api.ts';
 import { encryptPayloadAndSessionID } from '../../helpers/encrypt-decrypt.ts';
 import { getFromEnv } from '../../helpers/env.ts';
@@ -16,6 +17,7 @@ import {
   getApiConfig,
 } from '../../helpers/source-api-helpers.ts';
 import { requestData } from '../../helpers/source-api-request.ts';
+import { fetchVestigingen } from '../hr-kvk/hr-kvk.ts';
 import { fetchAuthTokenHeader } from '../iam-oauth/oauth-token.ts';
 import { fetchAfisFacturenOverview } from './afis-facturen.ts';
 import { formatBusinessPartnerId, getAfisApiConfig } from './afis-helpers.ts';
@@ -240,6 +242,25 @@ async function fetchAfisThemaCommercial(
   });
 }
 
+async function fetchAfisThemaCommercialWithoutVestigingen(
+  authProfileAndToken: AuthProfileAndToken,
+  accounts: AfisAuthorizedAccount[]
+): Promise<ApiResponse<AfisThemaResponse>> {
+  const kvkVestigingen = await fetchVestigingen(authProfileAndToken);
+  if (kvkVestigingen.status !== 'OK' || kvkVestigingen.content.length > 1) {
+    return apiSuccessResult(
+      {
+        isKnown: true,
+        businessPartnerIdEncrypted: null,
+        facturen: null,
+        showMultipleVestigingenDisclaimer: true,
+      },
+      getFailedDependencies(kvkVestigingen)
+    );
+  }
+  return fetchAfisThemaPrivate(authProfileAndToken, accounts[0]);
+}
+
 /** Returns if the person logging in is known in the AFIS source API, and the invoices of their account(s). */
 export async function fetchIsKnownInAFIS(
   authProfileAndToken: AuthProfileAndToken
@@ -260,6 +281,13 @@ export async function fetchIsKnownInAFIS(
 
   if (authProfileAndToken.profile.profileType !== 'commercial') {
     return fetchAfisThemaPrivate(authProfileAndToken, accounts[0]);
+  }
+
+  if (!isEnabled('AFIS.vestigingen')) {
+    return fetchAfisThemaCommercialWithoutVestigingen(
+      authProfileAndToken,
+      accounts
+    );
   }
 
   return fetchAfisThemaCommercial(authProfileAndToken, accounts);

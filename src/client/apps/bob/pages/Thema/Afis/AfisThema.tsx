@@ -32,17 +32,44 @@ import {
   useAfisVestigingContext,
 } from './useAfisVestiging.hook.tsx';
 
+function AfisMultipleVestigingenDisclaimer() {
+  return (
+    <Alert
+      className="ams-mb-m"
+      severity="warning"
+      heading="Inzage in uw facturen van de gemeente Amsterdam"
+      headingLevel={2}
+    >
+      <Paragraph>
+        Als bedrijf met meerdere vestigingen krijgt u binnenkort via deze pagina
+        inzage in de facturen die u van de gemeente Amsterdam ontvangt.
+        <br />U kunt dan bijvoorbeeld een kopie van een factuur opvragen. Of
+        controleren of een factuur al is betaald.
+      </Paragraph>
+    </Alert>
+  );
+}
+
 function PageContentTop({
   urlNaarBelastingen,
+  showMultipleVestigingenDisclaimer,
 }: {
   urlNaarBelastingen: string;
+  showMultipleVestigingenDisclaimer: boolean;
 }) {
   return (
     <PageContentCell spanWide={8}>
       <AfisVestigingHeader />
+      {showMultipleVestigingenDisclaimer && (
+        <AfisMultipleVestigingenDisclaimer />
+      )}
       <Paragraph className="ams-mb-m">
-        Hieronder ziet u een overzicht van uw facturen.
-        <br />
+        {!showMultipleVestigingenDisclaimer && (
+          <>
+            Hieronder ziet u een overzicht van uw facturen.
+            <br />
+          </>
+        )}
         {getVragenOverFactuurText('Vraag over facturen en betaalvoorkeuren')}
       </Paragraph>
       <Paragraph>
@@ -174,6 +201,7 @@ function AfisThemaOverview() {
     title,
     themaId,
     themaConfig,
+    showMultipleVestigingenDisclaimer,
   } = useAfisThemaData();
   const breadcrumbs = useAfisBreadcrumbs('overview');
 
@@ -244,13 +272,18 @@ function AfisThemaOverview() {
       pageLinks={pageLinks}
       breadcrumbs={breadcrumbs}
       pageContentTop={
-        <PageContentTop urlNaarBelastingen={belastingenLinkListItem.to} />
+        <PageContentTop
+          urlNaarBelastingen={belastingenLinkListItem.to}
+          showMultipleVestigingenDisclaimer={showMultipleVestigingenDisclaimer}
+        />
       }
       pageContentMain={
-        <>
-          {pageContentSecondary}
-          <AfisFacturenTables />
-        </>
+        !showMultipleVestigingenDisclaimer && (
+          <>
+            {pageContentSecondary}
+            <AfisFacturenTables />
+          </>
+        )
       }
     />
   );

@@ -98,6 +98,22 @@ export function AfisBetaalVoorkeuren() {
   return <AfisBetaalVoorkeurenContent />;
 }
 
+function AfisMultipleVestigingenDisclaimer() {
+  return (
+    <Alert
+      className="ams-mb-m"
+      severity="warning"
+      heading="Inzage in uw betaalvoorkeuren van de gemeente Amsterdam"
+      headingLevel={2}
+    >
+      <Paragraph>
+        Als bedrijf met meerdere vestigingen krijgt u binnenkort via deze pagina
+        inzage in uw betaalvoorkeuren voor de gemeente Amsterdam.
+      </Paragraph>
+    </Alert>
+  );
+}
+
 function AfisMultipleDebiteurnummersInfo() {
   return (
     <PageContentCell>
@@ -128,6 +144,7 @@ function AfisBetaalVoorkeurenContent() {
     themaId,
     belastingenLinkListItem,
     vestiging,
+    showMultipleVestigingenDisclaimer,
   } = useAfisThemaData();
 
   useHTMLDocumentTitle(themaConfig.detailPageBetaalvoorkeuren.route);
@@ -194,6 +211,9 @@ function AfisBetaalVoorkeurenContent() {
 
   const pageContentTop = (
     <PageContentCell spanWide={8}>
+      {showMultipleVestigingenDisclaimer && (
+        <AfisMultipleVestigingenDisclaimer />
+      )}
       <Paragraph className="ams-mb-m">
         Hieronder kunt u uw gegevens bekijken en een automatische incasso
         instellen per afdeling van de gemeente. Voor bijvoorbeeld een
@@ -303,7 +323,7 @@ function AfisBetaalVoorkeurenContent() {
       breadcrumbs={breadcrumbs}
       pageLinks={pageLinks}
       pageContentTop={pageContentTop}
-      pageContentMain={pageContentMain}
+      pageContentMain={!showMultipleVestigingenDisclaimer && pageContentMain}
     />
   );
 }

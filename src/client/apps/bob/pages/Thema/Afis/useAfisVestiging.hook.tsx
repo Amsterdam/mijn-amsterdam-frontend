@@ -23,7 +23,9 @@ export function useAfisVestigingContext() {
   const profileType = useProfileTypeValue();
   const { vestiging: vestigingParam } = useParams<{ vestiging?: string }>();
 
-  const isCommercial = profileType === 'commercial';
+  const isCommercial =
+    profileType === 'commercial' &&
+    themaConfig.featureToggle.vestigingen.active;
   const vestigingen = AFIS.content?.vestigingen ?? [];
   const vestiging =
     (vestigingParam &&

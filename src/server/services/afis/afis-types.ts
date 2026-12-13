@@ -95,6 +95,8 @@ export type AfisThemaResponse = {
   facturenScopeEncrypted?: string | null;
   /** Commercial only: scopes client side storage to the current login. */
   selectionKey?: string;
+  /** Commercial only, `AFIS.vestigingen` off: invoices are hidden because the vestiging is unknown. */
+  showMultipleVestigingenDisclaimer?: boolean;
 };
 
 export type AfisApiFeedResponseSource<T> = {

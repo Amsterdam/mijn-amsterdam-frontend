@@ -1,4 +1,4 @@
-import { describe } from 'vitest';
+import { afterEach, beforeEach, describe } from 'vitest';
 
 import {
   getAuthProfileAndToken,
@@ -8,6 +8,7 @@ import {
   TEST_SESSION_ID,
 } from '../../../testing/utils.ts';
 import { apiSuccessResult } from '../../../universal/helpers/api.ts';
+import { featureToggle } from '../../config/feature-toggles.ts';
 import {
   decrypt,
   encryptPayloadAndSessionID,
@@ -477,4 +478,63 @@ describe('AFIS account authorization', () => {
       }
     }
   );
+});
+
+describe('fetchIsKnownInAFIS with AFIS.vestigingen disabled', () => {
+  beforeEach(() => {
+    featureToggle['AFIS.vestigingen'] = false;
+  });
+
+  afterEach(() => {
+    featureToggle['AFIS.vestigingen'] = true;
+  });
+
+  it('hides the invoices of a KvK with multiple vestigingen', async () => {
+    remoteApi
+      .post(ROUTES.businesspartnerKVK)
+      .reply(200, RESPONSE_BODIES.KVKFound);
+    remoteApi.get(/\/vestigingen/).reply(200, {
+      _embedded: {
+        vestigingen: [
+          { vestigingsnummer: '111111111111' },
+          { vestigingsnummer: '222222222222' },
+        ],
+      },
+    });
+
+    const response = await fetchIsKnownInAFIS(
+      getAuthProfileAndToken('commercial')
+    );
+
+    expect(response.status).toBe('OK');
+    expect(response.content).toStrictEqual({
+      isKnown: true,
+      businessPartnerIdEncrypted: null,
+      facturen: null,
+      showMultipleVestigingenDisclaimer: true,
+    });
+  });
+
+  it('shows the invoices of the account of a KvK with one vestiging', async () => {
+    remoteApi
+      .post(ROUTES.businesspartnerKVK)
+      .reply(200, RESPONSE_BODIES.KVKFound);
+    remoteApi.get(/\/vestigingen/).reply(200, {
+      _embedded: {
+        vestigingen: [{ vestigingsnummer: '111111111111' }],
+      },
+    });
+    remoteApi.get(ROUTES.facturen).times(9).reply(200, {});
+
+    const response = await fetchIsKnownInAFIS(
+      getAuthProfileAndToken('commercial')
+    );
+
+    expect(response.status).toBe('OK');
+    expect(response.content?.showMultipleVestigingenDisclaimer).toBeUndefined();
+    expect(response.content?.vestigingen).toBeUndefined();
+    expect(
+      decrypt(response.content?.businessPartnerIdEncrypted ?? '')
+    ).toContain(formatBusinessPartnerId('67899'));
+  });
 });

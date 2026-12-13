@@ -161,6 +161,8 @@ export function useAfisThemaData() {
     title: themaConfig.title,
     belastingenLinkListItem,
     businessPartnerIdEncrypted,
+    showMultipleVestigingenDisclaimer:
+      vestigingContext.AFIS.content?.showMultipleVestigingenDisclaimer ?? false,
     facturenByState,
     facturenTableConfig: tableConfig,
     isThemaPaginaError,

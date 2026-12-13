@@ -506,6 +506,62 @@ describe('<Afis /> for commercial users', () => {
   });
 });
 
+describe('<Afis /> for commercial users with AFIS.vestigingen disabled', () => {
+  beforeEach(() => {
+    useProfileTypeStore.setState({ profileType: 'commercial' });
+    themaConfig.featureToggle.vestigingen.active = false;
+  });
+
+  afterEach(() => {
+    useProfileTypeStore.setState({ profileType: 'private' });
+    themaConfig.featureToggle.vestigingen.active = true;
+  });
+
+  it('shows the disclaimer instead of invoices for multiple vestigingen', async () => {
+    const screen = renderRoute(
+      {
+        ...testState,
+        AFIS: {
+          status: 'OK',
+          content: {
+            isKnown: true,
+            businessPartnerIdEncrypted: null,
+            facturen: null,
+            showMultipleVestigingenDisclaimer: true,
+          },
+        },
+      } as AppState,
+      themaConfig.route.path
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Inzage in uw facturen van de gemeente Amsterdam',
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Kies een vestiging' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Ga naar betaalvoorkeuren' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps the routes without a vestiging', async () => {
+    const screen = renderRoute(
+      testState,
+      '/facturen-en-betalen/factuur/open/F001'
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Factuurgegevens F001' })
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('current-path')).toHaveTextContent(
+      '/facturen-en-betalen/factuur/open/F001'
+    );
+  });
+});
+
 describe('<Afis /> for private users', () => {
   it('keeps the existing routes', async () => {
     const screen = renderRoute(
