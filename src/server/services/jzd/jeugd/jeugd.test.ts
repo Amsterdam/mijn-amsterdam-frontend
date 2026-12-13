@@ -1,11 +1,23 @@
 import Mockdate from 'mockdate';
-import type { Mock } from 'vitest';
+import { type Mock, vi } from 'vitest';
 
 import { getAuthProfileAndToken } from '../../../../testing/utils.ts';
 import { apiErrorResult } from '../../../../universal/helpers/api.ts';
 import { fetchAanvragen } from '../../zorgned/zorgned-service.ts';
 import type { ZorgnedAanvraagTransformed } from '../../zorgned/zorgned-types.ts';
+import type { JzdVoorzieningActiesConfig } from '../jzd-types.ts';
 import { fetchLeerlingenvervoer } from './jeugd.ts';
+
+const mocks = vi.hoisted(() => ({
+  IS_PRODUCTION: false,
+}));
+
+vi.mock('../../../../universal/config/env', async (importOriginal) => ({
+  ...(await importOriginal()),
+  get IS_PRODUCTION() {
+    return mocks.IS_PRODUCTION;
+  },
+}));
 
 const AUTH_PROFILE_AND_TOKEN = getAuthProfileAndToken();
 const VOORZIENING_ID = '1610585298';
@@ -148,6 +160,18 @@ const LLV_STATUS_SCENARIOS = [
   },
 ];
 
+vi.mock('../data/voorzieningen-acties.ts', () => ({
+  jzdVoorzieningActiesConfig: [
+    {
+      productIdentificatie: 'TEST-LLV',
+      voorzieningsoortCode: 'LLV',
+      leveringsVorm: '',
+      maActies: [],
+      maCategorie: '',
+    },
+  ] satisfies JzdVoorzieningActiesConfig[],
+}));
+
 vi.mock('../../zorgned/zorgned-service', async (importOriginal) => ({
   ...(await importOriginal()),
   fetchAanvragen: vi.fn(),
@@ -177,6 +201,7 @@ describe('fetchLeerlingenvervoer', () => {
       content: [
         {
           id: VOORZIENING_ID,
+          maCategorie: ['C-02'],
           prettyID: VOORZIENING_ID,
           datumAanvraag: '2025-03-27',
           datumBeginLevering: null,
@@ -275,6 +300,14 @@ describe('fetchLeerlingenvervoer', () => {
     });
 
     const response = await fetchLeerlingenvervoer(AUTH_PROFILE_AND_TOKEN);
+    expect(
+      response.content?.find((voorziening) => voorziening.id === VOORZIENING_ID)
+        ?.maCategorie
+    ).toEqual(['C-02']);
+    expect(
+      response.content?.find((voorziening) => voorziening.id === '2735835706')
+        ?.maCategorie
+    ).toEqual([]);
     expect(fetchAanvragen).toHaveBeenCalledWith(
       AUTH_PROFILE_AND_TOKEN.profile.id,
       {
@@ -299,6 +332,7 @@ describe('fetchLeerlingenvervoer', () => {
       id: '1610585298',
       isActual: true,
       itemTypeCode: 'LLV',
+      productIdentificatie: 'LLVAVG',
       link: {
         title: 'Meer informatie',
         to: '/jeugd/voorziening/aangepast-groepsvervoer/1610585298',
@@ -360,6 +394,21 @@ describe('fetchLeerlingenvervoer', () => {
     expect(descriptions[3]).toMatch(
       /Als uw recht op aangepast groepsvervoer stopt, krijgt u hiervan bericht./
     );
+  });
+
+  test('Does not expose product identification in production', async () => {
+    mocks.IS_PRODUCTION = true;
+    (fetchAanvragen as Mock).mockResolvedValueOnce({
+      content: [getLLVAanvraag(ASSIGNED_PRODUCT_OVERRIDES)],
+      status: 'OK',
+    });
+
+    try {
+      const response = await fetchLeerlingenvervoer(AUTH_PROFILE_AND_TOKEN);
+      expect(response.content?.[0].productIdentificatie).toBeUndefined();
+    } finally {
+      mocks.IS_PRODUCTION = false;
+    }
   });
 
   test('Keeps the treatment status active when more information is needed', async () => {
