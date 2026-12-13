@@ -85,7 +85,6 @@ function createAfisFacturenUnavailableNotification(): MyNotification {
   };
 }
 
-/** The link goes to the thema root, which shows the vestiging selection when there is more than one vestiging. */
 export async function fetchAfisNotifications(
   authProfileAndToken: AuthProfileAndToken
 ) {
@@ -97,7 +96,6 @@ export async function fetchAfisNotifications(
 
   const vestigingen = afisKnownResponse.content?.vestigingen;
 
-  // Never present a partial total: when the open invoices of any vestiging are missing, say so instead.
   if (vestigingen?.some(({ failedStates }) => failedStates.includes('open'))) {
     return apiSuccessResult({
       notifications: [createAfisFacturenUnavailableNotification()],

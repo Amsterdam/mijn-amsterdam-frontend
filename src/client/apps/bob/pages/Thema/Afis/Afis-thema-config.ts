@@ -128,7 +128,6 @@ export function getAfisVestigingPath(path: string, vestigingId: string) {
 
 /**
  * Returns the part of a Facturen en betalen path below the thema root, e.g. `/factuur/open/123`.
- * Returns null for paths that do not belong to the thema or that already contain a vestiging.
  */
 export function getAfisPathWithinThema(path: string): string | null {
   const root = themaConfig.route.path;
@@ -142,18 +141,12 @@ export function getAfisPathWithinThema(path: string): string | null {
   return rest;
 }
 
-/** Only allows destinations below the thema root, so the selection page cannot be used as an open redirect. */
+/** `..` and `\` could lead outside the thema once the browser resolves the url. */
 export function sanitizeAfisNextPath(next: string | null | undefined) {
-  if (
-    !next ||
-    !next.startsWith('/') ||
-    next.startsWith('//') ||
-    /\\|(^|\/)\.\.?(\/|\?|#|$)/.test(next)
-  ) {
+  if (!next?.startsWith('/') || next.includes('..') || next.includes('\\')) {
     return null;
   }
-  const path = getAfisPathWithinThema(`${themaConfig.route.path}${next}`);
-  return path || null;
+  return getAfisPathWithinThema(`${themaConfig.route.path}${next}`);
 }
 
 // E-Mandates are always recurring and have a default date far in the future!

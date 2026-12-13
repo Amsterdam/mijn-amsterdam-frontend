@@ -24,10 +24,6 @@ type AfisEmandateStatusCheckPayload = {
   isReplacement: 'true' | 'false';
 };
 
-/**
- * Pending sign requests are stored per vestiging (and login) for commercial users,
- * so a status check never runs against the mandates of another vestiging. Private users keep the existing key.
- */
 export function useSignRequestPayloadStorage() {
   const selectionKey = useAppStateStore(
     (state) => state.AFIS.content?.selectionKey

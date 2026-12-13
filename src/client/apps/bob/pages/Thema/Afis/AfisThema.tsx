@@ -120,7 +120,6 @@ export function AfisThema() {
     return <NotFound />;
   }
 
-  // A previously chosen vestiging is deliberately not reused.
   if (isCommercial && !vestigingParam && AFIS.status === 'OK') {
     const next = sanitizeAfisNextPath(
       searchParams.get(AFIS_VESTIGING_NEXT_PARAM)

@@ -187,7 +187,7 @@ describe('fetchAfisNotifications', () => {
     (fetchIsKnownInAFIS as Mock).mockResolvedValue(errorResponse);
 
     const result = await fetchAfisNotifications(authProfileAndToken);
-    // A failed discovery is never presented as "no open invoices".
+
     expect(result).toEqual(apiDependencyError({ afis: errorResponse }));
   });
 

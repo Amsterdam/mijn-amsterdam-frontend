@@ -1,4 +1,3 @@
-// Load the thema registry first, like the app does, to avoid a circular import through the render config.
 import '../../../config/thema.ts';
 
 import {

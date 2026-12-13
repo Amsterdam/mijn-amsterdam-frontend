@@ -98,11 +98,6 @@ export function AfisBetaalVoorkeuren() {
   return <AfisBetaalVoorkeurenContent />;
 }
 
-/**
- * Shown when a vestiging has more than one debiteurnummer: only the payment preferences of one of them
- * (the lowest debiteurnummer) are shown. The Facturatiegegevens identify which one.
- * NOTE: Provisional, see the business clarification in the AFIS vestigingen change request.
- */
 function AfisMultipleDebiteurnummersInfo() {
   return (
     <PageContentCell>

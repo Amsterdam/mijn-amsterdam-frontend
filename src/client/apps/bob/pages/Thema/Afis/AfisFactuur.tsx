@@ -103,7 +103,7 @@ function FactuurDetailContent({
   const { facturen, isListPageLoading, isListPageIncomplete } =
     useAfisListPageData(state, themaContextParams);
 
-  // Within a vestiging invoices of multiple accounts are combined. Never pick one of several matches.
+  // Within a vestiging invoices of multiple accounts are combined.
   const matches = facturen.filter((f) => f.factuurNummer === factuurNummer);
   const factuur = matches.length === 1 ? matches[0] : undefined;
 

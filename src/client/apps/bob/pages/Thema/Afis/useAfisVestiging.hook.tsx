@@ -38,10 +38,8 @@ export function useAfisVestigingContext() {
     vestiging,
     vestigingParam: vestigingParam ?? null,
     hasMultipleVestigingen: vestigingen.length > 1,
-    /** A vestiging in the url that does not exist or that this login is not authorized for. */
     isVestigingNotFound:
       !!vestigingParam && isAfisLoaded && (!isCommercial || !vestiging),
-    /** The thema root: the selection page for commercial users with multiple vestigingen. */
     selectionPath: themaConfig.route.path,
     overviewPath: vestiging
       ? getAfisVestigingPath(themaConfig.route.path, vestiging.id)
@@ -68,7 +66,6 @@ export function useAfisBreadcrumbs(
     return hasMultipleVestigingen ? selectionBreadcrumb : undefined;
   }
 
-  // Keep extra breadcrumbs (e.g. "Lijst" when coming from a list page).
   const [, ...additionalBreadcrumbs] = themaBreadcrumbs;
 
   return [
@@ -87,7 +84,6 @@ const STATES: AfisFactuurStateFrontend[] = [
   'overgedragen',
 ];
 
-/** Combines the invoice overviews of all vestigingen, e.g. for invoices shown outside of this thema. */
 export function useAfisFacturenAllVestigingen(vestigingen: AfisVestiging[]) {
   return useMemo(() => {
     if (!vestigingen.length) {
