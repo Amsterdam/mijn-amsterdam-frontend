@@ -6,6 +6,8 @@ import BENK_VESTIGINGEN from '../fixtures/hr-kvk/vestigingen.json' with {
 };
 import { routes } from '../routes/afis.ts';
 
+vi.mock('../settings.ts', () => ({ MOCK_BASE_PATH: '/mocks-api' }));
+
 type RouteCallback = (req: Request, res: Response, next: () => void) => void;
 
 /** Registers the route on a fake app to get the Express callback it attaches. */
