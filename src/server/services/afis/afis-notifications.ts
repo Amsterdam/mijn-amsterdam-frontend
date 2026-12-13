@@ -85,10 +85,7 @@ function createAfisFacturenUnavailableNotification(): MyNotification {
   };
 }
 
-/**
- * One notification that summarizes the open invoices of every account the current login is authorized for.
- * The link goes to the thema root, which shows the vestiging selection when there is more than one vestiging.
- */
+/** The link goes to the thema root, which shows the vestiging selection when there is more than one vestiging. */
 export async function fetchAfisNotifications(
   authProfileAndToken: AuthProfileAndToken
 ) {

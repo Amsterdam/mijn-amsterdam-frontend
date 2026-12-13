@@ -43,7 +43,6 @@ export function useAfisListPageData(
     isThemaPaginaLoading,
     isListPageError: state !== 'open' ? api.isError : false,
     isListPageLoading: state !== 'open' ? api.isLoading : false,
-    // Not all invoices in this list could be retrieved.
     isListPageIncomplete:
       state === 'open' ? dependencyErrors.open : api.isIncomplete,
     retryListPage: api.retry,

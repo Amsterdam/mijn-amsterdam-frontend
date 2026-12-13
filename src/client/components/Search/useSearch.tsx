@@ -322,7 +322,6 @@ function createFuseInstanceFromSearchEntries(
   return new Fuse(entries, fuseOptions);
 }
 
-/** Notices for api's whose data could only partially be retrieved. */
 export function getSearchIncompleteNotices(
   profileType: ProfileType,
   appState: AppState,

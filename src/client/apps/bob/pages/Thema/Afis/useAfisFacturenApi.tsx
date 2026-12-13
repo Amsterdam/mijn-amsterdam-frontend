@@ -82,7 +82,6 @@ export function getFactuurNummerLink(
 }
 
 function transformFactuur(factuur: AfisFactuur): AfisFactuurFrontend {
-  // For commercial users the server already points the link into the vestiging of the invoice.
   const factuurNummerEl: ReactNode = getFactuurNummerLink(factuur);
 
   return {
@@ -160,7 +159,6 @@ export function useAfisFacturenApi(
     facturenByState: facturenByStateApiUpdated,
     isLoading,
     isError,
-    // Some of the accounts in a vestiging could not be retrieved.
     isIncomplete: data?.status === 'OK' && !!data.failedDependencies,
     retry: () => fetch(),
   } as const;

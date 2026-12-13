@@ -411,7 +411,6 @@ export const apiSearchConfigs: ApiSearchConfig[] = [
         factuur.statusDescription,
         factuur.afzender,
       ]),
-    // Commercial users: the invoices of all vestigingen, each linking into its own vestiging.
     getApiBaseItems: (data: AfisThemaResponse) => {
       const overviews = data?.vestigingen
         ? data.vestigingen.map((vestiging) => vestiging.facturen)

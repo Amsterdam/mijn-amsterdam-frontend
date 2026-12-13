@@ -523,7 +523,6 @@ export type BusinessPartnerIdPayload = {
   vestigingId?: AfisVestigingId;
 };
 
-/** Invoices of several accounts, combined into one result. */
 export type AfisFacturenScopePayload = {
   businessPartnerIds: BusinessPartnerId[];
   /** Set when the scope is one vestiging; invoice links then point into that vestiging. */

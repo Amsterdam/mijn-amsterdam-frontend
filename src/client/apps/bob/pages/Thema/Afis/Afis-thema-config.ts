@@ -95,11 +95,9 @@ export const themaConfig = {
   },
 } as const satisfies AfisThemaConfig;
 
-// Commercial users see their invoices per vestiging. Private users keep the routes of `themaConfig`.
 export const AFIS_VESTIGING_ONBEKEND = 'onbekend';
 export const AFIS_VESTIGING_ONBEKEND_TITLE = 'Onbekende vestiging';
 export const AFIS_VESTIGING_SELECTION_TITLE = 'Kies een vestiging';
-// Query parameter on the selection page that holds the original (deep link) destination within a vestiging.
 export const AFIS_VESTIGING_NEXT_PARAM = 'next';
 
 const AFIS_VESTIGING_ROUTE_SEGMENT = '/vestiging/:vestiging';
@@ -121,7 +119,6 @@ export const afisVestigingRoutePatterns = {
   eMandate: toVestigingRoutePattern(themaConfig.detailPageEMandate.route.path),
 } as const;
 
-/** Converts a (generated) Facturen en betalen path into the same path within a vestiging. */
 export function getAfisVestigingPath(path: string, vestigingId: string) {
   if (!path.startsWith(themaConfig.route.path)) {
     return path;

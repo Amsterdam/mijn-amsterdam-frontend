@@ -82,7 +82,6 @@ export function useAfisEmandateFactuurReferenceContent(
     return null;
   }
 
-  // A failed or pending lookup is never proof that a mandate is inactive.
   if (isLoading || isError) {
     return [
       {

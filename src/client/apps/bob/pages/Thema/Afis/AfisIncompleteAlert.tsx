@@ -13,7 +13,6 @@ export function reloadAfisData() {
   window.location.reload();
 }
 
-/** Marks content that could only be retrieved partially, with an optional retry action. */
 export function AfisIncompleteAlert({
   children,
   heading = 'Niet alle gegevens beschikbaar',

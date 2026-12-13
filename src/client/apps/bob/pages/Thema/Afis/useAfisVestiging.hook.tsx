@@ -18,13 +18,6 @@ import {
   themaConfig,
 } from './Afis-thema-config.ts';
 
-/**
- * The vestiging context of the current Facturen en betalen page.
- *
- * Private users have no vestigingen and keep using the routes of `themaConfig`.
- * Commercial users choose a vestiging on the selection page (thema root) when they have more than one,
- * the vestiging is part of the url so it survives refresh and direct navigation.
- */
 export function useAfisVestigingContext() {
   const AFIS = useAppStateStore((state) => state.AFIS);
   const profileType = useProfileTypeValue();
@@ -56,12 +49,6 @@ export function useAfisVestigingContext() {
   };
 }
 
-/**
- * Breadcrumbs for Facturen en betalen pages.
- * - Private users: unchanged.
- * - Commercial users with multiple vestigingen: selection page, then the vestiging overview.
- * - Commercial users with one vestiging: only the vestiging overview, titled as the thema.
- */
 export function useAfisBreadcrumbs(
   pageType: 'overview' | 'subpage'
 ): LinkProps[] | undefined {

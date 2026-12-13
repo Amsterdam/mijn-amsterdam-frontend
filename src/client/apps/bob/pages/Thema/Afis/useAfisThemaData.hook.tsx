@@ -161,8 +161,7 @@ export function useAfisThemaData() {
     title: themaConfig.title,
     belastingenLinkListItem,
     businessPartnerIdEncrypted,
-    // Account ids are not sent to the frontend. Note: on main this was already always empty because the
-    // server omitted it from the AFIS response.
+    // Account ids are not sent to the frontend.
     businessPartnerId: null as string | null,
     facturenByState,
     facturenTableConfig: tableConfig,

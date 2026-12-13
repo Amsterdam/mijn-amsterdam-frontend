@@ -120,8 +120,7 @@ export function AfisThema() {
     return <NotFound />;
   }
 
-  // Commercial users always enter through the thema root. With one vestiging they go straight to its
-  // overview, with multiple vestigingen they choose one. A previous choice is deliberately not reused.
+  // A previously chosen vestiging is deliberately not reused.
   if (isCommercial && !vestigingParam && AFIS.status === 'OK') {
     const next = sanitizeAfisNextPath(
       searchParams.get(AFIS_VESTIGING_NEXT_PARAM)

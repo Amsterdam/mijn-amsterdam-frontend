@@ -77,7 +77,6 @@ type AfisVestigingSelectionProps = {
   next: string | null;
 };
 
-/** Lets commercial users with multiple vestigingen choose the vestiging they want to see. */
 export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
   const { AFIS, vestigingen } = useAfisVestigingContext();
   const isLoading = useIsLoading(AFIS);
