@@ -5,7 +5,6 @@ import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { ThemaDetailPagina } from '../../../../../components/Thema/ThemaDetailPagina.tsx';
 import { ThemaPaginaDataView } from '../../../../../components/Thema/ThemaPaginaDataView.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
-import { useAfisThemaData } from '../Afis/useAfisThemaData.hook.tsx';
 import { DataTableBijzondereBepalingen } from './DossierDetail/DatalistBijzondereBepalingen.tsx';
 import { DatalistGeneral } from './DossierDetail/DatalistGeneral.tsx';
 import { DatalistJuridisch } from './DossierDetail/DatalistJuridisch.tsx';
@@ -29,7 +28,6 @@ export function ErfpachtDossierDetail() {
   } = useDossierDetailData();
   useHTMLDocumentTitle(themaConfig.detailPageDossier.route);
 
-  const afis = useAfisThemaData();
   return (
     <ThemaDetailPagina
       themaId={themaId}
@@ -45,16 +43,13 @@ export function ErfpachtDossierDetail() {
                 <DatalistGeneral
                   dossier={dossier}
                   relatieCode={relatieCode}
-                  debiteurNummer={afis.businessPartnerId}
+                  debiteurNummer={null}
                 />
               </PageContentCell>
 
               <PageContentCell>
                 <CollapsiblePanel title={dossier.titelKopJuridisch}>
-                  <DatalistJuridisch
-                    dossier={dossier}
-                    debiteurNummer={afis.businessPartnerId}
-                  />
+                  <DatalistJuridisch dossier={dossier} debiteurNummer={null} />
                 </CollapsiblePanel>
               </PageContentCell>
 
@@ -62,7 +57,7 @@ export function ErfpachtDossierDetail() {
                 <CollapsiblePanel title={dossier.titelKopBijzondereBepalingen}>
                   <DataTableBijzondereBepalingen
                     dossier={dossier}
-                    debiteurNummer={afis.businessPartnerId}
+                    debiteurNummer={null}
                   />
                 </CollapsiblePanel>
               </PageContentCell>
@@ -71,7 +66,7 @@ export function ErfpachtDossierDetail() {
                 <CollapsiblePanel title={dossier.titelKopFinancieel}>
                   <DatalistsFinancieel
                     dossier={dossier}
-                    debiteurNummer={afis.businessPartnerId}
+                    debiteurNummer={null}
                   />
                 </CollapsiblePanel>
               </PageContentCell>

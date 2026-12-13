@@ -52,6 +52,20 @@ export async function fetchAfisTokenHeader() {
   return tokenHeaderResponse.content;
 }
 
+function getBusinessPartnerRecords(
+  response:
+    | AfisBusinessPartnerPrivateResponseSource
+    | AfisBusinessPartnerCommercialResponseSource
+) {
+  if ('Record' in response) {
+    return Array.isArray(response.Record) ? response.Record : [response.Record];
+  }
+  if ('BSN' in response) {
+    return [response];
+  }
+  return [];
+}
+
 function transformBusinessPartnerAccounts(
   response:
     | AfisBusinessPartnerPrivateResponseSource
@@ -65,14 +79,7 @@ function transformBusinessPartnerAccounts(
 
   const isCommercial = auth.profile.profileType === 'commercial';
   const restrictedVestigingsnummer = auth.profile.vestigingsnummer;
-  const records =
-    'Record' in response
-      ? Array.isArray(response.Record)
-        ? response.Record
-        : [response.Record]
-      : 'BSN' in response
-        ? [response]
-        : [];
+  const records = getBusinessPartnerRecords(response);
 
   return records
     .filter((record) => {

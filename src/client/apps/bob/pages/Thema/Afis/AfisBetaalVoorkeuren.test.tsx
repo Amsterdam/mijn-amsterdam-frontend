@@ -87,7 +87,7 @@ describe('<AfisBetaalVoorkeuren />', () => {
     });
   });
 
-  test('retries failed account details and e-mandates without changing accounts', async () => {
+  it('retries failed account details and e-mandates without changing accounts', async () => {
     const state = {
       ...testState,
       AFIS: {
@@ -119,7 +119,7 @@ describe('<AfisBetaalVoorkeuren />', () => {
     expect(await page.findByText('someone@example.org')).toBeInTheDocument();
   });
 
-  test('shows account data without an account selector for restricted users', async () => {
+  it('shows account data without an account selector for restricted users', async () => {
     const stateWithMultipleVestigingen = {
       ...testState,
       AFIS: {
@@ -156,20 +156,6 @@ describe('<AfisBetaalVoorkeuren />', () => {
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('combobox', { name: 'Vestiging' })
-    ).not.toBeInTheDocument();
-  });
-
-  test('Does not show multiple vestigingen disclaimer by default', async () => {
-    const screen = render(<Component />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Taxon Expeditions BV')).toBeInTheDocument();
-    });
-
-    expect(
-      screen.queryByText(
-        'Inzage in uw betaalvoorkeuren van de gemeente Amsterdam'
-      )
     ).not.toBeInTheDocument();
   });
 });

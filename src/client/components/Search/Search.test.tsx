@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import nock from 'nock';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, it, test } from 'vitest';
 
 import { bffApi } from '../../../testing/utils.ts';
 import type { AppState } from '../../../universal/types/App.types.ts';
@@ -129,7 +129,7 @@ describe('<Search />', () => {
     expect(onFinishCallback).toHaveBeenCalledWith('Resultaat geklikt');
   });
 
-  test('Shows a notice with the Mijn Amsterdam results when not all invoices could be searched', async () => {
+  it('Shows a notice with the Mijn Amsterdam results when not all invoices could be searched', async () => {
     mockSearchConfig();
     mockSwiftSearch();
 

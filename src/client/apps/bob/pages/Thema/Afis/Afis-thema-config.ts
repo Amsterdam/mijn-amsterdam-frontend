@@ -100,6 +100,12 @@ export const AFIS_VESTIGING_ONBEKEND_TITLE = 'Onbekende vestiging';
 export const AFIS_VESTIGING_SELECTION_TITLE = 'Kies een vestiging';
 export const AFIS_VESTIGING_NEXT_PARAM = 'next';
 
+export const AFIS_FACTUUR_STATES_FRONTEND: AfisFactuurStateFrontend[] = [
+  'open',
+  'afgehandeld',
+  'overgedragen',
+];
+
 const AFIS_VESTIGING_ROUTE_SEGMENT = '/vestiging/:vestiging';
 
 function toVestigingRoutePattern(path: string) {

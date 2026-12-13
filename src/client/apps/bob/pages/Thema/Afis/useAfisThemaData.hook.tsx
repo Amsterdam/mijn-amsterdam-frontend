@@ -12,6 +12,7 @@ import { useIsLoading } from '../../../../../hooks/useIsLoading.ts';
 import { useThemaMenuItemByThemaID } from '../../../../../hooks/useThemaMenuItems.ts';
 import { themaConfig as themaBelastingen } from '../Belastingen/Belastingen-thema-config.ts';
 import {
+  AFIS_FACTUUR_STATES_FRONTEND,
   type AfisFactuurFrontend,
   facturenTableConfig,
   getAfisVestigingPath,
@@ -42,12 +43,6 @@ export type AfisFacturenThemaContextParams = {
     state?: AfisFactuurState
   ) => AfisFactuurFrontend;
 };
-
-const STATES: AfisFactuurStateFrontend[] = [
-  'open',
-  'afgehandeld',
-  'overgedragen',
-];
 
 function withVestigingPath<T extends ThemaRouteConfig>(
   routeConfig: T,
@@ -85,7 +80,9 @@ export function useAfisFacturenData(
   let facturenScopeEncrypted = AFIS.content?.businessPartnerIdEncrypted ?? null;
   let businessPartnerIdEncrypted =
     AFIS.content?.businessPartnerIdEncrypted ?? null;
-  let failedStates = STATES.filter((state) => hasFailedDependency(AFIS, state));
+  let failedStates = AFIS_FACTUUR_STATES_FRONTEND.filter((state) =>
+    hasFailedDependency(AFIS, state)
+  );
   let routeConfigs = {
     detailPage: routeConfigDetailPage,
     listPage: routeConfigListPage,
@@ -129,7 +126,10 @@ export function useAfisFacturenData(
     /** Account(s) whose invoices are shown. */
     facturenScopeEncrypted,
     dependencyErrors: Object.fromEntries(
-      STATES.map((state) => [state, failedStates.includes(state)])
+      AFIS_FACTUUR_STATES_FRONTEND.map((state) => [
+        state,
+        failedStates.includes(state),
+      ])
     ) as Record<AfisFactuurStateFrontend, boolean>,
   };
 }
@@ -161,8 +161,6 @@ export function useAfisThemaData() {
     title: themaConfig.title,
     belastingenLinkListItem,
     businessPartnerIdEncrypted,
-    // Account ids are not sent to the frontend.
-    businessPartnerId: null as string | null,
     facturenByState,
     facturenTableConfig: tableConfig,
     isThemaPaginaError,

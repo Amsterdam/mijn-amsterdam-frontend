@@ -4,7 +4,6 @@ import { useParams } from 'react-router';
 
 import type {
   AfisFacturenOverviewResponse,
-  AfisFactuurStateFrontend,
   AfisVestiging,
 } from '../../../../../../server/services/afis/afis-types.ts';
 import type { LinkProps } from '../../../../../../universal/types/App.types.ts';
@@ -13,6 +12,7 @@ import { useAppStateStore } from '../../../../../hooks/useAppStateStore.ts';
 import { useProfileTypeValue } from '../../../../../hooks/useProfileType.ts';
 import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
 import {
+  AFIS_FACTUUR_STATES_FRONTEND,
   AFIS_VESTIGING_SELECTION_TITLE,
   getAfisVestigingPath,
   themaConfig,
@@ -78,22 +78,16 @@ export function useAfisBreadcrumbs(
   ];
 }
 
-const STATES: AfisFactuurStateFrontend[] = [
-  'open',
-  'afgehandeld',
-  'overgedragen',
-];
-
 export function useAfisFacturenAllVestigingen(vestigingen: AfisVestiging[]) {
   return useMemo(() => {
     if (!vestigingen.length) {
       return { facturen: null, failedStates: [] };
     }
-    const failedStates = STATES.filter((state) =>
+    const failedStates = AFIS_FACTUUR_STATES_FRONTEND.filter((state) =>
       vestigingen.some((vestiging) => vestiging.failedStates.includes(state))
     );
     const facturen = Object.fromEntries(
-      STATES.map((state) => [
+      AFIS_FACTUUR_STATES_FRONTEND.map((state) => [
         state,
         {
           state,

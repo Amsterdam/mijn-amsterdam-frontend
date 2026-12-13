@@ -1,4 +1,5 @@
 import {
+  AFIS_FACTUUR_STATES_FRONTEND,
   AFIS_VESTIGING_ONBEKEND,
   AFIS_VESTIGING_ONBEKEND_TITLE,
   getAfisVestigingPath,
@@ -32,12 +33,6 @@ import type {
   BusinessPartnerIdPayload,
 } from './afis-types.ts';
 
-const AFIS_FACTUUR_STATES_FRONTEND: AfisFactuurStateFrontend[] = [
-  'open',
-  'afgehandeld',
-  'overgedragen',
-];
-
 export type AfisAuthorizedAccount = {
   businessPartnerId: BusinessPartnerId;
   vestigingsnummer: string | null;
@@ -53,7 +48,10 @@ type AfisAccountGroup = {
 function compareBusinessPartnerIds(a: string, b: string) {
   // Ids are zero padded to the same length, compare numerically to be safe.
   const diff = BigInt(a) - BigInt(b);
-  return diff === 0n ? 0 : diff < 0n ? -1 : 1;
+  if (diff === 0n) {
+    return 0;
+  }
+  return diff < 0n ? -1 : 1;
 }
 
 /**
