@@ -98,6 +98,7 @@ export const themaConfig = {
 // Commercial users see their invoices per vestiging. Private users keep the routes of `themaConfig`.
 export const AFIS_VESTIGING_ONBEKEND = 'onbekend';
 export const AFIS_VESTIGING_ONBEKEND_TITLE = 'Onbekende vestiging';
+export const AFIS_VESTIGING_SELECTION_TITLE = 'Kies een vestiging';
 // Query parameter on the selection page that holds the original (deep link) destination within a vestiging.
 export const AFIS_VESTIGING_NEXT_PARAM = 'next';
 

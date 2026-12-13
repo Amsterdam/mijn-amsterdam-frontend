@@ -11,7 +11,11 @@ import type { DisplayProps } from '../../../../../components/Table/TableV2.types
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
 import { useIsLoading } from '../../../../../hooks/useIsLoading.ts';
-import { getAfisVestigingPath, themaConfig } from './Afis-thema-config.ts';
+import {
+  AFIS_VESTIGING_SELECTION_TITLE,
+  getAfisVestigingPath,
+  themaConfig,
+} from './Afis-thema-config.ts';
 import { AfisIncompleteAlert, reloadAfisData } from './AfisIncompleteAlert.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
@@ -78,7 +82,10 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
   const { AFIS, vestigingen } = useAfisVestigingContext();
   const isLoading = useIsLoading(AFIS);
 
-  useHTMLDocumentTitle(themaConfig.route);
+  useHTMLDocumentTitle({
+    ...themaConfig.route,
+    documentTitle: `${AFIS_VESTIGING_SELECTION_TITLE} | ${themaConfig.title}`,
+  });
 
   const isIncomplete = vestigingen.some(
     (vestiging) => vestiging.failedStates.length > 0
@@ -87,7 +94,7 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
   return (
     <ThemaPagina
       id={themaConfig.id}
-      title={themaConfig.title}
+      title={AFIS_VESTIGING_SELECTION_TITLE}
       isError={isError(AFIS, false)}
       isLoading={isLoading}
       pageLinks={themaConfig.pageLinks}
@@ -120,7 +127,7 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
             </AfisIncompleteAlert>
           )}
           <TableV2
-            caption="Kies een vestiging"
+            caption="Vestigingen"
             items={vestigingen.map((vestiging) =>
               getVestigingRow(vestiging, next)
             )}

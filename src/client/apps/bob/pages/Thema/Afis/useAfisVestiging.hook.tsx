@@ -12,7 +12,11 @@ import { isLoading } from '../../../../../helpers/api.ts';
 import { useAppStateStore } from '../../../../../hooks/useAppStateStore.ts';
 import { useProfileTypeValue } from '../../../../../hooks/useProfileType.ts';
 import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
-import { getAfisVestigingPath, themaConfig } from './Afis-thema-config.ts';
+import {
+  AFIS_VESTIGING_SELECTION_TITLE,
+  getAfisVestigingPath,
+  themaConfig,
+} from './Afis-thema-config.ts';
 
 /**
  * The vestiging context of the current Facturen en betalen page.
@@ -70,7 +74,7 @@ export function useAfisBreadcrumbs(
   }
 
   const selectionBreadcrumb: LinkProps[] = hasMultipleVestigingen
-    ? [{ to: selectionPath, title: themaConfig.title }]
+    ? [{ to: selectionPath, title: AFIS_VESTIGING_SELECTION_TITLE }]
     : [];
 
   if (pageType === 'overview') {

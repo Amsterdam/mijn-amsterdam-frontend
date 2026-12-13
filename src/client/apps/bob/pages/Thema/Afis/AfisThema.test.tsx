@@ -296,7 +296,14 @@ describe('<Afis /> for commercial users', () => {
       themaConfig.route.path
     );
 
-    expect(await screen.findByText('Kies een vestiging')).toBeInTheDocument();
+    // The selection page has its own title, distinct from the overview of a vestiging.
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Kies een vestiging',
+      })
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Kies een vestiging | Facturen en betalen');
     expect(screen.getByText('Bedrijf A BV')).toHaveAttribute(
       'href',
       `/facturen-en-betalen/vestiging/${VESTIGING_A}`
@@ -337,6 +344,9 @@ describe('<Afis /> for commercial users', () => {
     expect(
       screen.getByText(`Vestiging ${VESTIGING_B}`, { selector: 'strong' })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Facturen en betalen' })
+    ).toBeInTheDocument();
     expect(breadcrumbHrefs()).toEqual(['/', '/facturen-en-betalen']);
     expect(screen.getByText('F001')).toHaveAttribute(
       'href',
@@ -362,7 +372,12 @@ describe('<Afis /> for commercial users', () => {
 
     const screen = renderRoute(state, themaConfig.route.path);
 
-    expect(await screen.findByText('Kies een vestiging')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Kies een vestiging',
+      })
+    ).toBeInTheDocument();
     expect(screen.getByTestId('current-path')).toHaveTextContent(
       /^\/facturen-en-betalen$/
     );
@@ -380,7 +395,12 @@ describe('<Afis /> for commercial users', () => {
       );
     });
     expect(await screen.findByText('Company A')).toBeInTheDocument();
-    expect(screen.queryByText('Kies een vestiging')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Kies een vestiging' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Facturen en betalen' })
+    ).toBeInTheDocument();
     // No redundant breadcrumb to a selection page.
     expect(breadcrumbHrefs()).toEqual(['/']);
   });
@@ -418,7 +438,7 @@ describe('<Afis /> for commercial users', () => {
     ).toBeInTheDocument();
     // Breadcrumbs keep the selection page and the vestiging.
     expect(
-      breadcrumbs().getByRole('link', { name: 'Facturen en betalen' })
+      breadcrumbs().getByRole('link', { name: 'Kies een vestiging' })
     ).toHaveAttribute('href', '/facturen-en-betalen');
     expect(
       breadcrumbs().getByRole('link', { name: `Vestiging ${VESTIGING_A}` })
