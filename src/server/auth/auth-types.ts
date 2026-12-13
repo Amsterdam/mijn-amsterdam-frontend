@@ -6,13 +6,13 @@ interface AuthProfileBase {
   sid: SessionID;
 }
 
-export interface AuthProfileEHerkenning extends AuthProfileBase {
+interface AuthProfileEHerkenning extends AuthProfileBase {
   authMethod: 'eherkenning';
   profileType: 'commercial';
   vestigingsnummer?: string;
 }
 
-export interface AuthProfileDigiD extends AuthProfileBase {
+interface AuthProfileDigiD extends AuthProfileBase {
   authMethod: 'digid';
   profileType: Exclude<ProfileType, 'commercial'>;
   vestigingsnummer?: never;

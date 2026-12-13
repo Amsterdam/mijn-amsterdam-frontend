@@ -20,7 +20,7 @@ import { AfisIncompleteAlert, reloadAfisData } from './AfisIncompleteAlert.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
 
-export const AFIS_COUNT_NOT_AVAILABLE = 'Niet beschikbaar';
+const AFIS_COUNT_NOT_AVAILABLE = 'Niet beschikbaar';
 
 type AfisVestigingTableRow = {
   id: string;

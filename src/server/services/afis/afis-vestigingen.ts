@@ -32,7 +32,7 @@ import type {
   BusinessPartnerIdPayload,
 } from './afis-types.ts';
 
-export const AFIS_FACTUUR_STATES_FRONTEND: AfisFactuurStateFrontend[] = [
+const AFIS_FACTUUR_STATES_FRONTEND: AfisFactuurStateFrontend[] = [
   'open',
   'afgehandeld',
   'overgedragen',
@@ -43,7 +43,7 @@ export type AfisAuthorizedAccount = {
   vestigingsnummer: string | null;
 };
 
-export type AfisAccountGroup = {
+type AfisAccountGroup = {
   id: AfisVestigingId;
   vestigingsnummer: string | null;
   /** Sorted ascending: the first id is the payment preferences account. */
@@ -97,7 +97,7 @@ export function groupAfisAccounts(
     });
 }
 
-export function getAfisVestigingTitle(
+function getAfisVestigingTitle(
   vestigingsnummer: string | null,
   name: string | null
 ) {
@@ -317,7 +317,7 @@ export async function fetchAfisFacturenByStateForScope(
   );
 }
 
-export function getFailedStates(
+function getFailedStates(
   response: ApiResponse<AfisFacturenOverviewResponse>
 ): AfisFactuurStateFrontend[] {
   return AFIS_FACTUUR_STATES_FRONTEND.filter(
