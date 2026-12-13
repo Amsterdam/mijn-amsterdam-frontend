@@ -1,24 +1,39 @@
-import type { Request, Response } from 'express';
+import type { Express, Request, Response } from 'express';
 import { describe, expect, it, vi } from 'vitest';
 
 import BENK_VESTIGINGEN from '../fixtures/hr-kvk/vestigingen.json' with {
   type: 'json',
 };
 import { routes } from '../routes/afis.ts';
-import type { MockServerCore } from '../types.ts';
+
+type RouteCallback = (req: Request, res: Response, next: () => void) => void;
+
+/** Registers the route on a fake app to get the Express callback it attaches. */
+function getMockRouteCallback(id: string): RouteCallback {
+  const route = routes.find((route) => route.id === id);
+  if (!route) {
+    throw new Error(`Unknown mock route ${id}`);
+  }
+  let callback: RouteCallback | undefined;
+  const app = new Proxy(
+    {},
+    {
+      get: () => (_url: string, routeCallback: RouteCallback) => {
+        callback = routeCallback;
+      },
+    }
+  ) as Express;
+  route.register(app);
+  if (!callback) {
+    throw new Error(`Mock route ${id} registered no handler`);
+  }
+  return callback;
+}
 
 function requestMockRoute(id: string, request: Partial<Request>) {
-  const handler = routes.find((route) => route.id === id)?.handler;
-  if (handler?.type !== 'middleware') {
-    throw new Error(`Expected a middleware mock for ${id}`);
-  }
   const send = vi.fn();
-  handler.middleware(
-    request as Request,
-    { send } as unknown as Response,
-    vi.fn(),
-    {} as MockServerCore
-  );
+  const res = { send, status: () => res } as unknown as Response;
+  getMockRouteCallback(id)(request as Request, res, vi.fn());
   return send.mock.calls[0][0];
 }
 
