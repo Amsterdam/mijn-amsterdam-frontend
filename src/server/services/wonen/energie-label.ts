@@ -32,7 +32,7 @@ export async function fetchEnergieLabel(
   authProfileAndToken: AuthProfileAndToken
 ) {
   const addressOverride = getAddressOverride(
-    'BFF_ENERGIE_LABEL_OVERRIDES',
+    'BFF_ENERGIE_LABEL_ADRESS_OVERRIDES',
     authProfileAndToken.profile.id
   );
 
