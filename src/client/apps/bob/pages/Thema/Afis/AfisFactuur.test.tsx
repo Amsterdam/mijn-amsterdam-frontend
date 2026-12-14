@@ -6,7 +6,7 @@ import type {
   AfisThemaResponse,
 } from '../../../../../../server/services/afis/afis-types.ts';
 import { bffApi } from '../../../../../../testing/utils.ts';
-import type { ApiResponse } from '../../../../../../universal/helpers/api.ts';
+import type { ApiSuccessResponse } from '../../../../../../universal/helpers/api.ts';
 import { MockApp } from '../../MockApp.tsx';
 import { AfisFactuur } from './AfisFactuur.tsx';
 
@@ -40,7 +40,7 @@ const eMandate: AfisEMandateFrontend = {
   link: { to: '', title: '' },
 };
 
-const testState: Record<'AFIS', ApiResponse<AfisThemaResponse>> = {
+const testState: Record<'AFIS', ApiSuccessResponse<AfisThemaResponse>> = {
   AFIS: {
     status: 'OK',
     content: {
@@ -116,28 +116,38 @@ describe('<AfisFactuur />', () => {
   });
 
   test('hides overdue status for termijnen when the eMandate is stopped', async () => {
-    const termijnenFactuur = {
+    const termijnenFactuur: AfisFactuurType = {
       ...mockFactuur,
       status: 'factuur-in-termijnen',
       termijnen: [
         {
           term: '1',
+          paymentDueDate: '2023-10-01',
           paymentDueDateFormatted: '2023-10-01',
+          debtClearingDate: null,
+          debtClearingDateFormatted: null,
+          amountOriginal: '10.00',
           amountOriginalFormatted: '€ 10,00',
           paymentStatus: 'Openstaand - termijn verstreken',
           statusDescription: '01 - € 10,00\nOpenstaand - termijn verstreken',
         },
         {
           term: '2',
+          paymentDueDate: '2023-10-15',
           paymentDueDateFormatted: '2023-10-15',
+          debtClearingDate: '2023-10-01',
+          debtClearingDateFormatted: '2023-10-01',
+          amountOriginal: '15.00',
           amountOriginalFormatted: '€ 15,00',
           paymentStatus: 'Betaald op 2023-10-01',
           statusDescription: '02 - € 15,00\nBetaald op 2023-10-01',
-          debtClearingDate: '2023-10-01',
         },
       ],
     };
-    const termijnenTestState = {
+    const termijnenTestState: Record<
+      'AFIS',
+      ApiSuccessResponse<AfisThemaResponse>
+    > = {
       AFIS: {
         ...testState.AFIS,
         content: {
