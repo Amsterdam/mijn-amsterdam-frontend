@@ -93,7 +93,7 @@ describe('AfisEmandateFactuurReference', () => {
       const { result } = renderHook(() =>
         useAfisEmandateFactuurReferenceContent('EMANDATE123', factuur)
       );
-      const rows = result.current ?? [];
+      const rows = result.current?.rows ?? [];
 
       const screen = render(<Datalist rows={rows} />);
       expect(screen.getByText('EMANDATE123')).toBeInTheDocument();
@@ -108,7 +108,7 @@ describe('AfisEmandateFactuurReference', () => {
       const { result } = renderHook(() =>
         useAfisEmandateFactuurReferenceContent('EMANDATE122', factuur)
       );
-      const rows = result.current ?? [];
+      const rows = result.current?.rows ?? [];
 
       const screen = render(<Datalist rows={rows} />);
       expect(screen.getByText('EMANDATE122')).toBeInTheDocument();

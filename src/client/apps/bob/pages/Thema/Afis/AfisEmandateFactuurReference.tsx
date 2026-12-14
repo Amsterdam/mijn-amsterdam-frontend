@@ -45,7 +45,7 @@ function AfisEmandateFactuurStatus({
 export function useAfisEmandateFactuurReferenceContent(
   eMandateId?: AfisFactuurFrontend['eMandateId'],
   factuur?: AfisFactuurFrontend
-): null | Array<RowSet | Row> {
+): null | { rows: Array<RowSet | Row>; isActive: boolean } {
   const { eMandates } = useAfisEMandatesApi();
 
   if (!eMandateId || !factuur) {
@@ -72,60 +72,66 @@ export function useAfisEmandateFactuurReferenceContent(
       ...eMandateHistoric,
     };
   }
-  return [
-    {
-      rows: [
-        {
-          label: 'Incassomachtiging kenmerk',
-          content: eMandate ? (
-            <AfisEmandateFactuurReference eMandate={eMandate} />
-          ) : (
-            eMandateId
-          ),
-        },
-        {
-          label: 'Incassomachtiging status',
-          content: eMandate ? (
-            <AfisEmandateFactuurStatus eMandate={eMandate} />
-          ) : (
-            'Niet meer actief'
-          ),
-          isVisible: eMandate?.status === EMANDATE_STATUS_ACTIVE,
-        },
-      ],
-      isVisible: !!eMandateId,
-    },
-    {
-      isVisible: !eMandate || eMandate?.status !== EMANDATE_STATUS_ACTIVE,
-      label: <span className="ams-visually-hidden">Betalingswijze</span>,
-      content: (
-        <Alert
-          heading="Let op! Deze automatische incasso is gestopt. Betaal de factuur zelf via uw bank:"
-          headingLevel={4}
-          severity="warning"
-        >
-          <Paragraph>
-            Maak het bedrag van {getOpenstaandBedragFormatted(factuur)} vóór de
-            vervaldatum {getFirstOpenTermijnFactuurDateFormatted(factuur)} over.
-            <br />
-            <ul>
-              <li>Het rekeningnummer dat bovenaan de factuur staat.</li>
-              <li>Vermeld het factuurnummer dat op de factuur staat.</li>
-            </ul>
-            {hasDeelBetalingen && (
-              <>
-                <br />
-                Wilt u toch in delen betalen? Vraag dan een betalingsregeling
-                aan via:{' '}
-                <Link href="mailto:debiteurenadministratie@amsterdam.nl">
-                  debiteurenadministratie@amsterdam.nl
-                </Link>
-                .
-              </>
-            )}
-          </Paragraph>
-        </Alert>
-      ),
-    },
-  ];
+  const isActive = eMandate?.status === EMANDATE_STATUS_ACTIVE;
+
+  return {
+    isActive,
+    rows: [
+      {
+        rows: [
+          {
+            label: 'Incassomachtiging kenmerk',
+            content: eMandate ? (
+              <AfisEmandateFactuurReference eMandate={eMandate} />
+            ) : (
+              eMandateId
+            ),
+          },
+          {
+            label: 'Incassomachtiging status',
+            content: eMandate ? (
+              <AfisEmandateFactuurStatus eMandate={eMandate} />
+            ) : (
+              'Niet meer actief'
+            ),
+            isVisible: isActive,
+          },
+        ],
+        isVisible: !!eMandateId,
+      },
+      {
+        isVisible: !isActive,
+        label: <span className="ams-visually-hidden">Betalingswijze</span>,
+        content: (
+          <Alert
+            heading="Let op! Deze automatische incasso is gestopt. Betaal de factuur zelf via uw bank:"
+            headingLevel={4}
+            severity="warning"
+          >
+            <Paragraph>
+              Maak het bedrag van {getOpenstaandBedragFormatted(factuur)} vóór
+              de vervaldatum {getFirstOpenTermijnFactuurDateFormatted(factuur)}{' '}
+              over.
+              <br />
+              <ul>
+                <li>Het rekeningnummer dat bovenaan de factuur staat.</li>
+                <li>Vermeld het factuurnummer dat op de factuur staat.</li>
+              </ul>
+              {hasDeelBetalingen && (
+                <>
+                  <br />
+                  Wilt u toch in delen betalen? Vraag dan een betalingsregeling
+                  aan via:{' '}
+                  <Link href="mailto:debiteurenadministratie@amsterdam.nl">
+                    debiteurenadministratie@amsterdam.nl
+                  </Link>
+                  .
+                </>
+              )}
+            </Paragraph>
+          </Alert>
+        ),
+      },
+    ],
+  };
 }

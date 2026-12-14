@@ -25,16 +25,31 @@ import {
   useAfisFacturenData,
 } from './useAfisThemaData.hook.tsx';
 
-function getTermijnenTable(factuur: AfisFactuurFrontend) {
+function getTermijnenTable(
+  factuur: AfisFactuurFrontend,
+  hideUnpaidStatus: boolean
+) {
   if (!factuur.termijnen || factuur.termijnen.length === 0) {
     return 'Geen termijnen beschikbaar';
   }
+
+  const termijnen = hideUnpaidStatus
+    ? factuur.termijnen.map((termijn) =>
+        termijn.debtClearingDate
+          ? termijn
+          : {
+              ...termijn,
+              paymentStatus: '',
+              statusDescription: `${termijn.term} - ${termijn.amountOriginalFormatted}`,
+            }
+      )
+    : factuur.termijnen;
 
   return (
     <TableV2
       className={styles.termijnenTable}
       showTHead
-      items={factuur.termijnen}
+      items={termijnen}
       displayProps={displayPropsTermijnenTable}
     />
   );
@@ -107,11 +122,16 @@ function FactuurDetailContent({
       isVisible: factuur.status !== 'factuur-in-termijnen',
     },
     ...(themaConfig.featureToggle.emandates.active && eMandateRowsets
-      ? eMandateRowsets
+      ? eMandateRowsets.rows
       : []),
     {
       label: 'Termijnen',
-      content: getTermijnenTable(factuur),
+      content: getTermijnenTable(
+        factuur,
+        themaConfig.featureToggle.emandates.active &&
+          !!eMandateRowsets &&
+          !eMandateRowsets.isActive
+      ),
       isVisible: factuur.status === 'factuur-in-termijnen',
     },
     {

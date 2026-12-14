@@ -115,7 +115,7 @@ describe('<AfisFactuur />', () => {
     expect(screen.queryByText('Niet meer actief')).not.toBeInTheDocument();
   });
 
-  test('does not show automatic collection text for termijnen', async () => {
+  test('hides overdue status for termijnen when the eMandate is stopped', async () => {
     const termijnenFactuur = {
       ...mockFactuur,
       status: 'factuur-in-termijnen',
@@ -124,8 +124,16 @@ describe('<AfisFactuur />', () => {
           term: '1',
           paymentDueDateFormatted: '2023-10-01',
           amountOriginalFormatted: '€ 10,00',
-          paymentStatus: 'Open',
-          statusDescription: 'Openstaand',
+          paymentStatus: 'Openstaand - termijn verstreken',
+          statusDescription: '01 - € 10,00\nOpenstaand - termijn verstreken',
+        },
+        {
+          term: '2',
+          paymentDueDateFormatted: '2023-10-15',
+          amountOriginalFormatted: '€ 15,00',
+          paymentStatus: 'Betaald op 2023-10-01',
+          statusDescription: '02 - € 15,00\nBetaald op 2023-10-01',
+          debtClearingDate: '2023-10-01',
         },
       ],
     };
@@ -146,7 +154,7 @@ describe('<AfisFactuur />', () => {
         },
       },
     };
-    mockEmandatesApiRequest([]);
+    mockEmandatesApiRequest([{ ...eMandate, status: '0' }]);
 
     render(
       <MockApp
@@ -159,10 +167,12 @@ describe('<AfisFactuur />', () => {
 
     expect(await screen.findByText('Termijnen')).toBeInTheDocument();
     expect(
-      screen.queryByText(
-        'De factuur wordt in termijnen per automatische incasso voldaan.'
-      )
+      screen.queryByText('Openstaand - termijn verstreken')
     ).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Status' })).toBeVisible();
+    expect(screen.getByText('Betaald op 2023-10-01')).toBeInTheDocument();
+    expect(screen.getByText('1')).toBeInTheDocument();
+    expect(screen.getByText('€ 10,00')).toBeInTheDocument();
   });
 
   test('shows warning when factuur is not found', async () => {
