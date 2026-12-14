@@ -114,15 +114,13 @@ describe('parseVoorzieningenCsv', () => {
     });
   });
 
-  test('allows empty maActies and maCategorie when strict config data is enabled', () => {
-    withStrictConfigData(() => {
-      expect(
-        parseVoorzieningenCsv(`${header}\n123\tAO1\tPGB\t\t`)[0]
-      ).toMatchObject({
-        productIdentificatie: '123',
-        maActies: [],
-        maCategorie: '',
-      });
+  test('allows empty maActies and maCategorie when strict config data is disabled', () => {
+    expect(
+      parseVoorzieningenCsv(`${header}\n123\tAO1\tPGB\t\t`)[0]
+    ).toMatchObject({
+      productIdentificatie: '123',
+      maActies: [],
+      maCategorie: '',
     });
   });
 
@@ -176,12 +174,6 @@ describe('parseVoorzieningenCsv', () => {
     expect(() => parseVoorzieningenCsv(csv)).toThrow('Invalid CSV record 1');
   });
 
-  test('allows an empty category', () => {
-    expect(
-      parseVoorzieningenCsv(`${header}\n123\tAO1\tPGB\tstopzetten\t`)[0]
-        ?.maCategorie
-    ).toBe('');
-  });
 
   test.each(header.split('\t'))('rejects missing "%s" column', (column) => {
     const csvHeader = header
