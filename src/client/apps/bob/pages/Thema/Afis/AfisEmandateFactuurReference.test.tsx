@@ -93,11 +93,10 @@ describe('AfisEmandateFactuurReference', () => {
       const { result } = renderHook(() =>
         useAfisEmandateFactuurReferenceContent('EMANDATE123', factuur)
       );
-      const rows = result.current?.rows ?? [];
+      const rows = result.current ?? [];
 
       const screen = render(<Datalist rows={rows} />);
       expect(screen.getByText('EMANDATE123')).toBeInTheDocument();
-      expect(screen.getByText('Incassomachtiging status')).toBeInTheDocument();
       expect(
         screen.getByText('Actief sinds 01 januari 2023.')
       ).toBeInTheDocument();
@@ -108,16 +107,13 @@ describe('AfisEmandateFactuurReference', () => {
       const { result } = renderHook(() =>
         useAfisEmandateFactuurReferenceContent('EMANDATE122', factuur)
       );
-      const rows = result.current?.rows ?? [];
+      const rows = result.current ?? [];
 
       const screen = render(<Datalist rows={rows} />);
       expect(screen.getByText('EMANDATE122')).toBeInTheDocument();
       expect(
-        screen.queryByText('Incassomachtiging status')
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByText('Niet actief - gestopt op 31 december 2022.')
-      ).not.toBeInTheDocument();
+        screen.getByText('Niet actief - gestopt op 31 december 2022.')
+      ).toBeInTheDocument();
       expect(
         screen.getByRole('heading', {
           name: 'Let op! Deze automatische incasso is gestopt. Betaal de factuur zelf via uw bank:',
