@@ -191,5 +191,7 @@ process.env.REACT_APP_COBROWSE_LICENSE_KEY = 'test';
 process.env.BFF_AMSAPP_SURVEY_API_BASE_URL = `${remoteApiHost}/survey/api/v1/surveys`;
 process.env.BFF_ZWD_API_BASE_URL = remoteApiHost;
 process.env.BFF_ENERGIE_LABEL_API_URL = remoteApiHost;
+process.env.BFF_ENERGIE_LABEL_OVERRIDES =
+  '999991619=1025rd:14,111111111=1011AB:10';
 
 process.env.BFF_TESTDATA_EXPORT_SCRIPT_API_BASE_URL = `${bffApiHost}/api/v1`;
