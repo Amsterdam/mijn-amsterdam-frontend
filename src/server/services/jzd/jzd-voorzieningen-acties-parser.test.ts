@@ -174,7 +174,6 @@ describe('parseVoorzieningenCsv', () => {
     expect(() => parseVoorzieningenCsv(csv)).toThrow('Invalid CSV record 1');
   });
 
-
   test.each(header.split('\t'))('rejects missing "%s" column', (column) => {
     const csvHeader = header
       .split('\t')
