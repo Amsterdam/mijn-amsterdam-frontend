@@ -632,22 +632,22 @@ Z75	WRA
 13H02	RWT	PGB	stopzetten	D-02
 13H02	RWT	ZIN	stopzetten	D-01
 13H02	RWT
-8703	VVD	PGB	stopzetten	C-03
-8703	VVD	PGB	stopzetten-tijdelijk	C-03
-8703	VVD	ZIN	stopzetten	C-03
-8703	VVD
-8702	VVD	PGB	stopzetten	C-03
-8702	VVD	PGB	stopzetten-tijdelijk	C-03
-8702	VVD	ZIN	stopzetten	C-03
-8702	VVD
-8700	VVD	PGB	stopzetten	C-03
-8700	VVD	PGB	stopzetten-tijdelijk	C-03
-8700	VVD	ZIN	stopzetten	C-03
-8700	VVD
-8701	VVD	PGB	stopzetten	C-03
-8701	VVD	PGB	stopzetten-tijdelijk	C-03
-8701	VVD	ZIN	stopzetten	C-03
-8701	VVD
+08703	VVD	PGB	stopzetten	C-03
+08703	VVD	PGB	stopzetten-tijdelijk	C-03
+08703	VVD	ZIN	stopzetten	C-03
+08703	VVD
+08702	VVD	PGB	stopzetten	C-03
+08702	VVD	PGB	stopzetten-tijdelijk	C-03
+08702	VVD	ZIN	stopzetten	C-03
+08702	VVD
+08700	VVD	PGB	stopzetten	C-03
+08700	VVD	PGB	stopzetten-tijdelijk	C-03
+08700	VVD	ZIN	stopzetten	C-03
+08700	VVD
+08701	VVD	PGB	stopzetten	C-03
+08701	VVD	PGB	stopzetten-tijdelijk	C-03
+08701	VVD	ZIN	stopzetten	C-03
+08701	VVD
 12H99	OVE	PGB	stopzetten	D-02
 12H99	OVE	ZIN	stopzetten	D-01
 12H99	OVE
