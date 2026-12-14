@@ -98,7 +98,6 @@ export function useAfisEMandatesApi() {
 
   return {
     themaId,
-    businessPartnerIdEncrypted,
     breadcrumbs,
     eMandate,
     eMandates,
@@ -114,7 +113,9 @@ export function useAfisEMandatesApi() {
       );
     },
     title: `${titleEMandaatPage}${eMandate?.creditorName ? ` - ${eMandate.creditorName}` : ''}`,
-    fetchEMandates: fetch,
+    fetchEMandates: () => {
+      fetch();
+    },
   };
 }
 

@@ -1,4 +1,3 @@
-import { EMANDATE_STATUS_ACTIVE } from '../../../universal/helpers/afis.ts';
 import { getFromEnv } from '../../helpers/env.ts';
 import type {
   AfisEMandateCreditor,
@@ -93,7 +92,7 @@ export const EMANDATE_CREATION_FAILED_ALERT_MESSAGE =
   'Failed to create E-Mandate from sign request status notification payload';
 
 export const EMANDATE_STATUS_FRONTEND = {
-  ON: EMANDATE_STATUS_ACTIVE,
+  ON: '1', // AfisEMandateStatusCodes['1'],
   OFF: '0', // AfisEMandateStatusCodes['0'],
 } as const;
 

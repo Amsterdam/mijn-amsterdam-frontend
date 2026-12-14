@@ -127,8 +127,8 @@ export function useTransformFacturen(
 }
 
 /**
- * Uses /facturen/{state} to retrieve invoices with statuses calculated from
- * the latest mandate data.
+ * Uses /overview endpoint for Open and Overview facturen (All the Open facuren are loaded with this endpoint)
+ * Uses /facturen/(afgehandeld|overgedragen) for the facturen with this state.
  */
 
 export function useAfisFacturenApi(
@@ -138,7 +138,7 @@ export function useAfisFacturenApi(
   state: AfisFactuurState
 ) {
   const url =
-    businessPartnerIdEncrypted && state
+    businessPartnerIdEncrypted && state && state !== 'open'
       ? generateBffApiUrlWithEncryptedPayloadQuery(
           'AFIS_FACTUREN',
           businessPartnerIdEncrypted,
@@ -149,10 +149,7 @@ export function useAfisFacturenApi(
         )
       : null;
 
-  const { data, isError, isLoading, fetch } = useBffApi<AfisFacturenResponse>(
-    url,
-    { fetchImmediately: state !== 'open' }
-  );
+  const { data, isError, isLoading } = useBffApi<AfisFacturenResponse>(url);
   const facturenResponse = data?.content ?? null;
   const facturenByStateApiUpdated = useTransformFacturen(
     facturenResponse
@@ -166,7 +163,6 @@ export function useAfisFacturenApi(
     facturenByState: facturenByStateApiUpdated,
     isLoading,
     isError,
-    fetch,
   } as const;
 }
 

@@ -23,8 +23,6 @@ describe('AfisEmandateFactuurReference', () => {
     eMandateIdSource: 'EMANDATE123',
     link: { to: '/emandate/123', title: 'E-Mandate Detail' },
     status: '1',
-    dateValidFrom: '2023-01-01',
-    dateValidTo: '9999-12-31',
     dateValidFromFormatted: '01 januari 2023',
     dateValidToFormatted: null,
     senderName: 'John Doe 23',
@@ -95,8 +93,7 @@ describe('AfisEmandateFactuurReference', () => {
       const { result } = renderHook(() =>
         useAfisEmandateFactuurReferenceContent('EMANDATE123', factuur)
       );
-      const rows = result.current?.rows ?? [];
-      expect(result.current?.isActive).toBe(true);
+      const rows = result.current ?? [];
 
       const screen = render(<Datalist rows={rows} />);
       expect(screen.getByText('EMANDATE123')).toBeInTheDocument();
@@ -110,8 +107,7 @@ describe('AfisEmandateFactuurReference', () => {
       const { result } = renderHook(() =>
         useAfisEmandateFactuurReferenceContent('EMANDATE122', factuur)
       );
-      const rows = result.current?.rows ?? [];
-      expect(result.current?.isActive).toBe(false);
+      const rows = result.current ?? [];
 
       const screen = render(<Datalist rows={rows} />);
       expect(screen.getByText('EMANDATE122')).toBeInTheDocument();

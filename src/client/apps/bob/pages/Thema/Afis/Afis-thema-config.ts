@@ -11,6 +11,7 @@ import type {
   AfisFactuur,
   AfisFactuurStateFrontend,
   AfisFactuurTermijn,
+  EmandateStatusCode,
 } from '../../../../../../server/services/afis/afis-types.ts';
 import type {
   PageConfig,
@@ -283,6 +284,7 @@ export function getAfisListPageDocumentTitle<T extends Params<string>>(
   }
 }
 
+export const EMANDATE_STATUS_ACTIVE: EmandateStatusCode = '1';
 export const EMANDATE_SIGN_REQUEST_SUCCESS_STATUSES = [
   'payment_started',
   'paid',

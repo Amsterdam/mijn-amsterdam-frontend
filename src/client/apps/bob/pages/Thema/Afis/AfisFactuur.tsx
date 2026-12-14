@@ -25,10 +25,7 @@ import {
   useAfisFacturenData,
 } from './useAfisThemaData.hook.tsx';
 
-function getTermijnenTable(
-  factuur: AfisFactuurFrontend,
-  isEMandateActive: boolean
-) {
+function getTermijnenTable(factuur: AfisFactuurFrontend) {
   if (!factuur.termijnen || factuur.termijnen.length === 0) {
     return 'Geen termijnen beschikbaar';
   }
@@ -38,11 +35,9 @@ function getTermijnenTable(
       className={styles.termijnenTable}
       showTHead
       contentAfterTheCaption={
-        isEMandateActive ? (
-          <Paragraph className="ams-mb-m">
-            De factuur wordt in termijnen per automatische incasso voldaan.
-          </Paragraph>
-        ) : undefined
+        <Paragraph className="ams-mb-m">
+          De factuur wordt in termijnen per automatische incasso voldaan.
+        </Paragraph>
       }
       items={factuur.termijnen}
       displayProps={displayPropsTermijnenTable}
@@ -67,7 +62,8 @@ function FactuurDetailContent({
   );
 
   const factuur = facturen.find((f) => f.factuurNummer === factuurNummer);
-  const eMandateReference = useAfisEmandateFactuurReferenceContent(
+
+  const eMandateRowsets = useAfisEmandateFactuurReferenceContent(
     factuur?.eMandateId,
     factuur
   );
@@ -115,12 +111,12 @@ function FactuurDetailContent({
       content: factuur.statusDescription ?? '-',
       isVisible: factuur.status !== 'factuur-in-termijnen',
     },
-    ...(themaConfig.featureToggle.emandates.active && eMandateReference
-      ? eMandateReference.rows
+    ...(themaConfig.featureToggle.emandates.active && eMandateRowsets
+      ? eMandateRowsets
       : []),
     {
       label: 'Termijnen',
-      content: getTermijnenTable(factuur, eMandateReference?.isActive ?? false),
+      content: getTermijnenTable(factuur),
       isVisible: factuur.status === 'factuur-in-termijnen',
     },
     {
@@ -149,6 +145,7 @@ export function AfisFactuur({ themaContextParams }: AfisListProps) {
     factuurNummer: AfisFactuurFrontend['factuurNummer'];
     state: AfisFactuurStateFrontend;
   }>();
+
   useHTMLDocumentTitle(routeConfigDetailPage);
 
   const title = `Factuurgegevens ${factuurNummer ?? ''}`;

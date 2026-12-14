@@ -24,9 +24,11 @@ export function useAfisListPageData(
   const api = useAfisFacturenApi(businessPartnerIdEncrypted, state);
 
   const facturen =
-    api.facturenByState?.[state]?.facturen ??
-    facturenByState?.[state]?.facturen ??
-    [];
+    (state === 'open'
+      ? // Open facturen are always loaded and retrieved from the stream endpoint
+        facturenByState?.open
+      : (api.facturenByState?.[state] ?? null)
+    )?.facturen ?? [];
 
   const breadcrumbs = useThemaBreadcrumbs(themaId);
 
