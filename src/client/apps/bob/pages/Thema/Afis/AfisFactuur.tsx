@@ -137,7 +137,7 @@ function FactuurDetailContent({
         factuur,
         themaConfig.featureToggle.emandates.active &&
           !!eMandateRowsets &&
-          !eMandateRowsets.isActive
+          eMandateRowsets.isActive === false
       ),
       isVisible: factuur.status === 'factuur-in-termijnen',
     },

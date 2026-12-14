@@ -45,8 +45,8 @@ function AfisEmandateFactuurStatus({
 export function useAfisEmandateFactuurReferenceContent(
   eMandateId?: AfisFactuurFrontend['eMandateId'],
   factuur?: AfisFactuurFrontend
-): null | { rows: Array<RowSet | Row>; isActive: boolean } {
-  const { eMandates } = useAfisEMandatesApi();
+): null | { rows: Array<RowSet | Row>; isActive: boolean | null } {
+  const { eMandates, isEMandatesLoaded } = useAfisEMandatesApi();
 
   if (!eMandateId || !factuur) {
     return null;
@@ -72,7 +72,9 @@ export function useAfisEmandateFactuurReferenceContent(
       ...eMandateHistoric,
     };
   }
-  const isActive = eMandate?.status === EMANDATE_STATUS_ACTIVE;
+  const isActive = isEMandatesLoaded
+    ? eMandate?.status === EMANDATE_STATUS_ACTIVE
+    : null;
 
   const rows: Array<RowSet | Row> = [
     {
@@ -92,13 +94,13 @@ export function useAfisEmandateFactuurReferenceContent(
           ) : (
             'Niet meer actief'
           ),
-          isVisible: isActive,
+          isVisible: isActive === true,
         },
       ],
       isVisible: !!eMandateId,
     },
     {
-      isVisible: !isActive,
+      isVisible: isActive === false,
       label: <span className="ams-visually-hidden">Betalingswijze</span>,
       content: (
         <Alert

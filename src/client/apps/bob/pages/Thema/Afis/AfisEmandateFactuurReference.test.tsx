@@ -41,6 +41,7 @@ describe('AfisEmandateFactuurReference', () => {
 
   (useAfisEMandatesApi as Mock).mockReturnValue({
     eMandates: [mockEMandate],
+    isEMandatesLoaded: true,
   });
 
   it('Renders a link with the correct href and text when eMandate is active', () => {
@@ -86,6 +87,27 @@ describe('AfisEmandateFactuurReference', () => {
         useAfisEmandateFactuurReferenceContent()
       );
       expect(result.current).toBeNull();
+    });
+
+    it('Does not treat an unavailable eMandate response as inactive', () => {
+      (useAfisEMandatesApi as Mock).mockReturnValueOnce({
+        eMandates: [],
+        isEMandatesLoaded: false,
+      });
+      const factuur = { eMandateId: 'EMANDATE123' } as AfisFactuurFrontend;
+      const { result } = renderHook(() =>
+        useAfisEmandateFactuurReferenceContent('EMANDATE123', factuur)
+      );
+      const rows = result.current?.rows ?? [];
+
+      const screen = render(<Datalist rows={rows} />);
+      expect(result.current?.isActive).toBeNull();
+      expect(screen.getByText('EMANDATE123')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', {
+          name: 'Let op! Deze automatische incasso is gestopt. Betaal de factuur zelf via uw bank:',
+        })
+      ).not.toBeInTheDocument();
     });
 
     it('Returns content when eMandateId and factuur are provided', () => {
