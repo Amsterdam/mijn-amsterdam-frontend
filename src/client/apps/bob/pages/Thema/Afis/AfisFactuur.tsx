@@ -27,13 +27,13 @@ import {
 
 function getTermijnenTable(
   factuur: AfisFactuurFrontend,
-  hideUnpaidStatus: boolean
+  hasBlockedEmandate: boolean
 ) {
   if (!factuur.termijnen || factuur.termijnen.length === 0) {
     return 'Geen termijnen beschikbaar';
   }
 
-  const termijnen = hideUnpaidStatus
+  const termijnen = hasBlockedEmandate
     ? factuur.termijnen.map((termijn) =>
         termijn.debtClearingDate
           ? termijn
@@ -48,6 +48,13 @@ function getTermijnenTable(
   return (
     <TableV2
       className={styles.termijnenTable}
+      contentAfterTheCaption={
+        !hasBlockedEmandate && (
+          <Paragraph className="ams-mb-m">
+            De factuur wordt in termijnen per automatische incasso voldaan.
+          </Paragraph>
+        )
+      }
       showTHead
       items={termijnen}
       displayProps={displayPropsTermijnenTable}
