@@ -98,10 +98,6 @@ describe('<AfisFactuur />', () => {
     expect(screen.getByText(mockFactuur.statusDescription)).toBeInTheDocument();
     expect(screen.getByText('Incassomachtiging kenmerk')).toBeInTheDocument();
     expect(screen.getByText(eMandate.eMandateIdSource!)).toBeInTheDocument();
-    expect(screen.getByText('Incassomachtiging status')).toBeInTheDocument();
-    expect(
-      await screen.findByText('Actief sinds 22 april 2023.')
-    ).toBeInTheDocument();
   });
 
   test('renders factuur details correctly when eMandate is not found', async () => {
@@ -113,8 +109,60 @@ describe('<AfisFactuur />', () => {
 
     expect(screen.getByText('Incassomachtiging kenmerk')).toBeInTheDocument();
     expect(screen.getByText(eMandate.eMandateIdSource!)).toBeInTheDocument();
-    expect(screen.getByText('Incassomachtiging status')).toBeInTheDocument();
-    expect(await screen.findByText('Niet meer actief')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Incassomachtiging status')
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Niet meer actief')).not.toBeInTheDocument();
+  });
+
+  test('does not show automatic collection text for termijnen', async () => {
+    const termijnenFactuur = {
+      ...mockFactuur,
+      status: 'factuur-in-termijnen',
+      termijnen: [
+        {
+          term: '1',
+          paymentDueDateFormatted: '2023-10-01',
+          amountOriginalFormatted: '€ 10,00',
+          paymentStatus: 'Open',
+          statusDescription: 'Openstaand',
+        },
+      ],
+    };
+    const termijnenTestState = {
+      AFIS: {
+        ...testState.AFIS,
+        content: {
+          ...testState.AFIS.content!,
+          facturen: {
+            open: {
+              facturen: [termijnenFactuur],
+              count: 1,
+              state: 'open',
+            },
+            afgehandeld: null,
+            overgedragen: null,
+          },
+        },
+      },
+    };
+    mockEmandatesApiRequest([]);
+
+    render(
+      <MockApp
+        routeEntry={`/afis/factuur/${termijnenFactuur.factuurNummer}/open`}
+        routePath={routePath}
+        component={AfisFactuur}
+        state={termijnenTestState}
+      />
+    );
+
+    expect(await screen.findByText('Termijnen')).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        'De factuur wordt in termijnen per automatische incasso voldaan.'
+      )
+    ).not.toBeInTheDocument();
   });
 
   test('shows warning when factuur is not found', async () => {

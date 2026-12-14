@@ -34,11 +34,6 @@ function getTermijnenTable(factuur: AfisFactuurFrontend) {
     <TableV2
       className={styles.termijnenTable}
       showTHead
-      contentAfterTheCaption={
-        <Paragraph className="ams-mb-m">
-          De factuur wordt in termijnen per automatische incasso voldaan.
-        </Paragraph>
-      }
       items={factuur.termijnen}
       displayProps={displayPropsTermijnenTable}
     />

@@ -90,6 +90,7 @@ export function useAfisEmandateFactuurReferenceContent(
           ) : (
             'Niet meer actief'
           ),
+          isVisible: eMandate?.status === EMANDATE_STATUS_ACTIVE,
         },
       ],
       isVisible: !!eMandateId,
