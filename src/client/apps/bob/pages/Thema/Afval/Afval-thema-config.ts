@@ -3,8 +3,7 @@ import type { ThemaConfigBase } from '../../../../../../universal/types/thema-ty
 export const links = {
   AFVAL: 'https://www.amsterdam.nl/afval/',
   AFVAL_COMMERCIAL: 'https://www.amsterdam.nl/afval-hergebruik/bedrijfsafval/',
-  AFVAL_MELDING_FORMULIER:
-    'https://formulier.amsterdam.nl/mail/afval/afvalwijzer/',
+  AFVAL_MELDING_FORMULIER: 'https://www.amsterdam.nl/afvalwijzer',
   AFVAL_MELDING: 'https://www.amsterdam.nl/een-melding-doen',
 };
 
