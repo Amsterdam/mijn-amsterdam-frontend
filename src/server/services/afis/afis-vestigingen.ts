@@ -117,17 +117,14 @@ async function fetchUnambiguousDebiteurnaam(
       fetchBusinessPartnerFullName(businessPartnerId)
     )
   );
-  if (responses.some((response) => response.status !== 'OK')) {
+  const names = responses.map((response) =>
+    response.status === 'OK' ? response.content?.fullName?.trim() : null
+  );
+  if (names.some((name) => !name)) {
     return null;
   }
-  const names = new Set(
-    responses
-      .map((response) =>
-        response.status === 'OK' ? response.content?.fullName?.trim() : null
-      )
-      .filter((name): name is string => !!name)
-  );
-  return names.size === 1 ? Array.from(names)[0] : null;
+  const uniqueNames = new Set(names);
+  return uniqueNames.size === 1 ? (names[0] ?? null) : null;
 }
 
 function mergeFacturenResponses(

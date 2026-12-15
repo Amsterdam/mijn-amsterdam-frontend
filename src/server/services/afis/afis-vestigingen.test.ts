@@ -325,6 +325,8 @@ describe('fetchAfisVestiging', () => {
     [['Bedrijf BV', 'Bedrijf BV'], 'Bedrijf BV'],
     [['Bedrijf BV', 'Ander BV'], 'Vestiging 000000000001'],
     [[null, null], 'Vestiging 000000000001'],
+    [['Bedrijf BV', null], 'Vestiging 000000000001'],
+    [['Bedrijf BV', '  '], 'Vestiging 000000000001'],
   ])(
     'uses only an unambiguous debiteurnaam (%s)',
     async (names, expectedTitle) => {
