@@ -45,7 +45,7 @@ export const themaConfig = {
   profileTypes: ['private', 'commercial'],
   pageLinks: [
     {
-      to: 'https://www.amsterdam.nl/veelgevraagd/facturen-van-de-gemeente-controleren-gegevens-wijzigen-automatische-incasso-regelen-38caa',
+      to: 'https://www.amsterdam.nl/uw-betaling-aan-de-gemeente',
       title: 'Meer over betalen aan de gemeente',
     },
   ],

@@ -190,7 +190,7 @@ export const contentTips: ContentTipSource[] = [
       'U ziet deze tip omdat uw oudste kind geboren is tussen 1 januari 2016 - 31 december 2023 en u gehuwd bent of een geregisterd partnerschap hebt.',
     link: {
       title: 'Hoe vraagt u het aan?',
-      to: 'https://www.amsterdam.nl/veelgevraagd/achternaam-van-kind-kiezen-2f07e',
+      to: 'https://www.amsterdam.nl/achternaam-kind-kiezen',
     },
   },
   {
