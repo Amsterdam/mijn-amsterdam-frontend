@@ -190,5 +190,20 @@ describe('AfisEmandateFactuurReference', () => {
         screen.getByText('Actief sinds 01 januari 2023.')
       ).toBeInTheDocument();
     });
+
+    it('Shares the betaalvoorkeuren lookup for the payment preferences account', () => {
+      const factuur = {
+        eMandateId: 'EMANDATE123',
+        accountContext: {
+          businessPartnerIdEncrypted: 'owner-encrypted',
+          isPaymentPreferencesAccount: true,
+        },
+      } as AfisFactuurFrontend;
+      renderHook(() => useAfisEmandateFactuurReferenceContent(factuur));
+
+      const url = (useBffApi as Mock).mock.lastCall?.[0];
+      expect(url).toContain(encodeURIComponent('encrypted'));
+      expect(url).not.toContain(encodeURIComponent('owner-encrypted'));
+    });
   });
 });

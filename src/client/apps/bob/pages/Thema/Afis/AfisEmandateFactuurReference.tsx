@@ -51,9 +51,14 @@ function AfisEmandateFactuurStatus({
  */
 function useFactuurEMandates(factuur?: AfisFactuurFrontend) {
   const { businessPartnerIdEncrypted } = useAfisFacturenData();
-  const ownerEncrypted =
-    factuur?.accountContext?.businessPartnerIdEncrypted ??
-    businessPartnerIdEncrypted;
+  // Same reference as betaalvoorkeuren, so both share one cache and a stopped mandate shows here too.
+  const isPaymentPreferencesAccount =
+    !!factuur?.accountContext?.isPaymentPreferencesAccount &&
+    !!businessPartnerIdEncrypted;
+  const ownerEncrypted = isPaymentPreferencesAccount
+    ? businessPartnerIdEncrypted
+    : (factuur?.accountContext?.businessPartnerIdEncrypted ??
+      businessPartnerIdEncrypted);
   const isEnabled =
     themaConfig.featureToggle.emandates.active && !!factuur?.eMandateId;
   const api = useBffApi<AfisEMandateFrontend[]>(
