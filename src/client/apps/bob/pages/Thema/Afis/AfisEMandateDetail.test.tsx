@@ -1,15 +1,27 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { useLocation } from 'react-router';
-import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from 'vitest';
 
 import type {
   AfisEMandateFrontend,
   AfisFacturenOverviewResponse,
+  AfisVestiging,
 } from '../../../../../../server/services/afis/afis-types.ts';
 import { useWidescreen } from '../../../../../hooks/media.hook.ts';
+import { useProfileTypeStore } from '../../../../../hooks/useProfileType.ts';
 import { MockApp } from '../../MockApp.tsx';
-import { eMandateTableConfig } from './Afis-thema-config.ts';
+import {
+  afisVestigingRoutePatterns,
+  eMandateTableConfig,
+} from './Afis-thema-config.ts';
 import { AfisEMandateDetail } from './AfisEMandateDetail.tsx';
 import {
   useSignRequestPayloadStorage,
@@ -62,108 +74,115 @@ describe('AfisEMandateDetail', () => {
     vi.clearAllMocks();
   });
 
-  it('keeps the originating account in the URL without an account selector', async () => {
-    (useSignRequestPayloadStorage as Mock).mockReturnValue({
-      hasPayloads: () => false,
-    });
-    (useEmandateApis as Mock).mockReturnValue({
-      lifetimeUpdateApi: { fetch: vi.fn() },
-    });
-    (useSignRequestStatusCheck as Mock).mockReturnValue({
-      isRequestingStatusCheck: false,
-      isPendingActivation: false,
-    });
-    (useAfisEMandatesApi as Mock).mockReturnValue({
-      title: 'Incassomachtiging',
-      themaId: 'AFIS',
-      eMandate: {
-        id: 'em1',
-        businessPartnerId: 'origin',
-        eMandateIdSource: '00002',
-        creditorName: 'Stad',
-        creditorIBAN: 'NL00BANK0123456789',
-        status: '1',
-        displayStatus: 'Actief',
-        history: [
-          {
-            eMandateIdSource: '00001',
-            status: '0',
-            senderName: 'Jan Jansen',
-            senderIBAN: 'NL00BANK0123456789',
-            dateValidFromFormatted: '1 januari 2024',
-            dateValidToFormatted: '31 december 2024',
-            dateValidFrom: '2024-01-01',
-            dateValidTo: '2024-12-31',
-          },
-        ],
-        senderIBAN: null,
-        senderName: null,
-        dateValidFrom: null,
-        dateValidFromFormatted: null,
-        dateValidTo: null,
-        dateValidToFormatted: null,
-        link: {
-          to: '/facturen-en-betalen/vestiging/origin/betaalvoorkeuren/emandate/test',
-          title: 'Bekijk incassomachtiging',
-        },
-      } as AfisEMandateFrontend,
-      breadcrumbs: [],
-      hasEMandatesError: false,
-      isThemaPaginaError: false,
-      isLoadingEMandates: false,
-      fetchEMandates: vi.fn(),
-    });
+  describe('within a vestiging', () => {
+    const vestiging: AfisVestiging = {
+      id: '000038509490',
+      vestigingsnummer: '000038509490',
+      name: 'Bedrijf BV',
+      title: 'Bedrijf BV',
+      accountCount: 1,
+      businessPartnerIdEncrypted: 'vestiging-reference',
+      facturenScopeEncrypted: 'vestiging-scope',
+      facturen: null,
+      facturenCount: { total: 0, open: 0 },
+      failedStates: [],
+    };
 
-    function RoutedDetail() {
-      const { pathname } = useLocation();
-      return (
-        <>
-          <output data-testid="current-path">{pathname}</output>
-          <AfisEMandateDetail />
-        </>
+    function renderInVestiging(vestigingId: string) {
+      return render(
+        <MockApp
+          routeEntry={`/facturen-en-betalen/vestiging/${vestigingId}/betaalvoorkeuren/emandate/test`}
+          routePath={afisVestigingRoutePatterns.eMandate}
+          component={AfisEMandateDetail}
+          state={{
+            AFIS: {
+              status: 'OK',
+              content: {
+                isKnown: true,
+                businessPartnerIdEncrypted: null,
+                facturen: null,
+                vestigingen: [vestiging],
+                facturenScopeEncrypted: 'scope-all',
+                selectionKey: 'test-selection',
+              },
+            },
+          }}
+        />
       );
     }
 
-    render(
-      <MockApp
-        routeEntry="/facturen-en-betalen/vestiging/origin/betaalvoorkeuren/emandate/test"
-        routePath="/facturen-en-betalen/vestiging/:zakenpartnernummer/betaalvoorkeuren/emandate/:id"
-        component={RoutedDetail}
-        state={{
-          AFIS: {
-            status: 'OK',
-            content: {
-              isKnown: true,
-              businessPartnerIdEncrypted: 'other-reference',
-              selectionKey: 'signing-return-test',
-              facturen: {} as AfisFacturenOverviewResponse,
-              accounts: [
-                {
-                  id: 'origin',
-                  name: 'Oorspronkelijke vestiging',
-                  vestigingsnummer: '000038509490',
-                  businessPartnerIdEncrypted: 'origin-reference',
-                },
-                {
-                  id: 'other',
-                  name: 'Andere vestiging',
-                  vestigingsnummer: null,
-                  businessPartnerIdEncrypted: 'other-reference',
-                },
-              ],
+    beforeEach(() => {
+      useProfileTypeStore.setState({ profileType: 'commercial' });
+      (useSignRequestPayloadStorage as Mock).mockReturnValue({
+        hasPayloads: () => false,
+      });
+      (useEmandateApis as Mock).mockReturnValue({
+        lifetimeUpdateApi: { fetch: vi.fn() },
+      });
+      (useSignRequestStatusCheck as Mock).mockReturnValue({
+        isRequestingStatusCheck: false,
+        isPendingActivation: false,
+      });
+      (useAfisEMandatesApi as Mock).mockReturnValue({
+        title: 'Incassomachtiging',
+        themaId: 'AFIS',
+        eMandate: {
+          id: 'em1',
+          businessPartnerId: '0000000001',
+          eMandateIdSource: '00002',
+          creditorName: 'Stad',
+          creditorIBAN: 'NL00BANK0123456789',
+          status: '1',
+          displayStatus: 'Actief',
+          history: [
+            {
+              eMandateIdSource: '00001',
+              status: '0',
+              senderName: 'Jan Jansen',
+              senderIBAN: 'NL00BANK0123456789',
+              dateValidFromFormatted: '1 januari 2024',
+              dateValidToFormatted: '31 december 2024',
+              dateValidFrom: '2024-01-01',
+              dateValidTo: '2024-12-31',
             },
+          ],
+          senderIBAN: null,
+          senderName: null,
+          dateValidFrom: null,
+          dateValidFromFormatted: null,
+          dateValidTo: null,
+          dateValidToFormatted: null,
+          link: {
+            to: '/facturen-en-betalen/vestiging/000038509490/betaalvoorkeuren/emandate/test',
+            title: 'Bekijk incassomachtiging',
           },
-        }}
-      />
-    );
+        } as AfisEMandateFrontend,
+        breadcrumbs: [],
+        hasEMandatesError: false,
+        isThemaPaginaError: false,
+        isLoadingEMandates: false,
+        fetchEMandates: vi.fn(),
+      });
+    });
 
-    expect(screen.getByTestId('current-path')).toHaveTextContent(
-      '/facturen-en-betalen/vestiging/origin/betaalvoorkeuren/emandate/test'
-    );
-    expect(
-      screen.queryByRole('combobox', { name: 'Vestiging' })
-    ).not.toBeInTheDocument();
-    expect(screen.getByText('ActionButtons')).toBeInTheDocument();
+    afterEach(() => {
+      useProfileTypeStore.setState({ profileType: 'private' });
+    });
+
+    it('shows the mandate of a known vestiging', () => {
+      renderInVestiging(vestiging.id);
+
+      expect(screen.getByText('ActionButtons')).toBeInTheDocument();
+    });
+
+    it('shows the not found page for an unknown vestiging', () => {
+      renderInVestiging('000000000099');
+
+      expect(
+        screen.getByRole('heading', { name: 'Pagina niet gevonden' })
+      ).toBeInTheDocument();
+      expect(screen.queryByText('ActionButtons')).not.toBeInTheDocument();
+    });
   });
 
   it('shows spinner paragraph while requesting status check', async () => {
