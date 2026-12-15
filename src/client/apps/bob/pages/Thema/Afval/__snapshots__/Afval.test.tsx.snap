@@ -170,7 +170,7 @@ exports[`<AfvalThemaPagina /> > Matches the Full Page snapshot 1`] = `
             <li>
               <a
                 class="ams-link-list__link"
-                href="https://www.amsterdam.nl/veelgevraagd/melding-openbare-ruimte-en-overlast-cd609"
+                href="https://www.amsterdam.nl/een-melding-doen"
                 rel="noopener noreferrer"
               >
                 <span
@@ -678,7 +678,7 @@ exports[`<AfvalThemaPagina /> > Matches the Full Page snapshot 1`] = `
             <a
               aria-disabled="false"
               class="_MaButtonLink_10c0a4 ams-button ams-button--primary _ContactLink_62f78b"
-              href="https://formulier.amsterdam.nl/mail/afval/afvalwijzer/"
+              href="https://www.amsterdam.nl/afvalwijzer"
             >
               Klopt de informatie niet? Geef het door
             </a>
