@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 import type {
   AfisEMandateFrontend,
@@ -175,12 +175,13 @@ describe('<AfisFactuur />', () => {
       />
     );
 
-    expect(await screen.findByText('Termijnen')).toBeInTheDocument();
-    await waitFor(() =>
-      expect(
-        screen.queryByText('Openstaand - termijn verstreken')
-      ).not.toBeInTheDocument()
-    );
+    expect(
+      await screen.findByText(/Deze automatische incasso is gestopt/)
+    ).toBeInTheDocument();
+    expect(screen.getByText('Termijnen')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Openstaand - termijn verstreken')
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Status' })).toBeVisible();
     expect(screen.getByText('Betaald op 2023-10-01')).toBeInTheDocument();
     expect(screen.getByText('1')).toBeInTheDocument();

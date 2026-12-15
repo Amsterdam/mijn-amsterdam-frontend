@@ -1,7 +1,10 @@
 import { Alert, Paragraph } from '@amsterdam/design-system-react';
 import { useParams } from 'react-router';
 
-import type { AfisFactuurStateFrontend } from '../../../../../../server/services/afis/afis-types.ts';
+import type {
+  AfisFactuurStateFrontend,
+  AfisFactuurTermijn,
+} from '../../../../../../server/services/afis/afis-types.ts';
 import { Datalist } from '../../../../../components/Datalist/Datalist.tsx';
 import { LoadingContent } from '../../../../../components/LoadingContent/LoadingContent.tsx';
 import { MaRouterLink } from '../../../../../components/MaLink/MaLink.tsx';
@@ -25,6 +28,20 @@ import {
   useAfisFacturenData,
 } from './useAfisThemaData.hook.tsx';
 
+function hideOpenTermijnStatus(
+  termijn: AfisFactuurTermijn
+): AfisFactuurTermijn {
+  if (termijn.debtClearingDate) {
+    return termijn;
+  }
+
+  return {
+    ...termijn,
+    paymentStatus: '',
+    statusDescription: `${termijn.term} - ${termijn.amountOriginalFormatted}`,
+  };
+}
+
 function getTermijnenTable(
   factuur: AfisFactuurFrontend,
   hasBlockedEmandate: boolean
@@ -34,15 +51,7 @@ function getTermijnenTable(
   }
 
   const termijnen = hasBlockedEmandate
-    ? factuur.termijnen.map((termijn) =>
-        termijn.debtClearingDate
-          ? termijn
-          : {
-              ...termijn,
-              paymentStatus: '',
-              statusDescription: `${termijn.term} - ${termijn.amountOriginalFormatted}`,
-            }
-      )
+    ? factuur.termijnen.map(hideOpenTermijnStatus)
     : factuur.termijnen;
 
   return (
@@ -107,6 +116,10 @@ function FactuurDetailContent({
     );
   }
 
+  const hasBlockedEmandate =
+    themaConfig.featureToggle.emandates.active &&
+    eMandateRowsets?.isActive === false;
+
   const rows = [
     {
       label: 'Factuurnummer',
@@ -133,12 +146,7 @@ function FactuurDetailContent({
       : []),
     {
       label: 'Termijnen',
-      content: getTermijnenTable(
-        factuur,
-        themaConfig.featureToggle.emandates.active &&
-          !!eMandateRowsets &&
-          eMandateRowsets.isActive === false
-      ),
+      content: getTermijnenTable(factuur, hasBlockedEmandate),
       isVisible: factuur.status === 'factuur-in-termijnen',
     },
     {
