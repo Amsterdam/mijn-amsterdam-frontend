@@ -5,8 +5,7 @@ export const links = {
   AFVAL_COMMERCIAL: 'https://www.amsterdam.nl/afval-hergebruik/bedrijfsafval/',
   AFVAL_MELDING_FORMULIER:
     'https://formulier.amsterdam.nl/mail/afval/afvalwijzer/',
-  AFVAL_MELDING:
-    'https://www.amsterdam.nl/veelgevraagd/melding-openbare-ruimte-en-overlast-cd609',
+  AFVAL_MELDING: 'https://www.amsterdam.nl/een-melding-doen',
 };
 
 const THEMA_ID = 'AFVAL';
