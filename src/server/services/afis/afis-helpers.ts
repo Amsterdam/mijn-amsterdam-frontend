@@ -13,8 +13,6 @@ import {
 } from './afis-e-mandates-config.ts';
 import type {
   AfisApiFeedResponseSource,
-  AfisFactuur,
-  AfisFactuurState,
   BusinessPartnerId,
 } from './afis-types.ts';
 
