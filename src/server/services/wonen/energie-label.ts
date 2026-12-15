@@ -2,7 +2,6 @@ import type { ApiResponse } from '../../../universal/helpers/api.ts';
 import { defaultDateFormat } from '../../../universal/helpers/date.ts';
 import type { AuthProfileAndToken } from '../../auth/auth-types.ts';
 import type { DataRequestConfig } from '../../config/source-api.ts';
-import { getAddressOverride } from '../../helpers/address.ts';
 import { getCustomApiConfig } from '../../helpers/source-api-helpers.ts';
 import { requestData } from '../../helpers/source-api-request.ts';
 import { fetchBrp } from '../brp/brp.ts';
@@ -31,15 +30,6 @@ async function fetchEnergieLabel_<T>(
 export async function fetchEnergieLabel(
   authProfileAndToken: AuthProfileAndToken
 ) {
-  const addressOverride = getAddressOverride(
-    'BFF_ENERGIE_LABEL_ADRESS_OVERRIDES',
-    authProfileAndToken.profile.id
-  );
-
-  if (addressOverride) {
-    return fetchEnergieLabelForAddress(addressOverride);
-  }
-
   const BrpResponse = await fetchBrp(authProfileAndToken);
 
   if (BrpResponse.status !== 'OK') {

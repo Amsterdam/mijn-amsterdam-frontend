@@ -251,6 +251,63 @@ describe('brp.ts', () => {
   });
 
   describe('transformBenkBrpResponse', () => {
+    it.each([
+      ['999991619', false, '1025rd', '14', null, null],
+      ['999991619', true, '1060LW', '2', 'B', '3'],
+    ])(
+      'applies address overrides for BSN %s only outside production (%s)',
+      (bsn, isProduction, postcode, huisnummer, huisletter, toevoeging) => {
+        const persoon = {
+          burgerservicenummer: bsn,
+          verblijfplaats: {
+            verblijfadres: {
+              korteStraatnaam: 'Cycladenlaan',
+              postcode: '1060LW',
+              huisnummer: 2,
+              huisletter: 'B',
+              huisnummertoevoeging: '3',
+            },
+            functieAdres: { omschrijving: 'woonadres' },
+          },
+        } as PersoonSource;
+
+        mocks.IS_PRODUCTION = isProduction;
+        try {
+          const result = transformBenkBrpResponse('xx-aa', persoon);
+
+          expect(result.adres).toMatchObject({
+            straatnaam: 'Cycladenlaan',
+            postcode,
+            huisnummer,
+            huisletter,
+            huisnummertoevoeging: toevoeging,
+            isBewoner: true,
+          });
+        } finally {
+          mocks.IS_PRODUCTION = false;
+        }
+      }
+    );
+
+    it('looks up the address override using the original BSN before translation', () => {
+      const persoon = {
+        burgerservicenummer: '999991620',
+        verblijfplaats: {
+          verblijfadres: { postcode: '1060LW', huisnummer: 2 },
+        },
+      } as PersoonSource;
+
+      const result = transformBenkBrpResponse('xx-aa', persoon, {
+        from: '999991619',
+        to: '999991620',
+      });
+
+      expect(result.adres).toMatchObject({
+        postcode: '1025rd',
+        huisnummer: '14',
+      });
+    });
+
     it('should only expose the BSN in non-production', () => {
       const persoon = {
         naam: { volledigeNaam: 'John Doe' },

@@ -13,6 +13,7 @@ import type {
   AuthProfileAndToken,
 } from '../../auth/auth-types.ts';
 import { ONE_HOUR_MS } from '../../config/app.ts';
+import { getAddressOverride } from '../../helpers/address.ts';
 import { encryptSessionIdWithRouteIdParam } from '../../helpers/encrypt-decrypt.ts';
 import { getFromEnv, translateValueFromEnv } from '../../helpers/env.ts';
 import { getApiConfig } from '../../helpers/source-api-helpers.ts';
@@ -291,6 +292,18 @@ function transformBenkBrpResponse(
     bsnTranslation?.from !== bsnTranslation?.to
   ) {
     responseContent.bsnTranslation = bsnTranslation;
+  }
+
+  const addressOverride = getAddressOverride(
+    'BFF_BRP_ADRESS_OVERRIDES',
+    bsnTranslation?.from ?? persoon.burgerservicenummer
+  );
+
+  if (addressOverride && responseContent.adres) {
+    responseContent.adres = {
+      ...responseContent.adres,
+      ...addressOverride,
+    };
   }
 
   return responseContent;
