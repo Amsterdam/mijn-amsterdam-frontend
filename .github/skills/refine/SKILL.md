@@ -23,6 +23,10 @@ Zoek zelf uit wat uit de beschikbare context blijkt.
 
 Gebruik technische bevindingen als achtergrond voor functionele voorstellen.
 Onderscheid vastgesteld gedrag van aannames en wensen.
+Gebruik codeonderzoek om de aanvraag te begrijpen en te controleren, niet om
+aanvullende scope af te leiden uit bestaande implementatiedetails. Neem zulke
+details alleen op als ze nodig zijn voor het gewenste resultaat en door de
+gebruiker zijn bevestigd.
 
 Onderzoek verder zolang dat de voorstellen inhoudelijk verbetert. De verkenning
 is voldoende zodra je het doel, het relevante huidige gedrag en de belangrijkste
@@ -72,9 +76,10 @@ beeindigt de sessie niet automatisch.
 
 Wanneer de gebruiker wil afronden, schrijf je:
 
-Stem de omvang van het ticket af op de verandering. Een eenvoudige wijziging
-kan volledig beschreven zijn met twee zinnen en een of twee acceptatiecriteria;
-breid alleen uit voor inhoud die nodig is om het ticket te begrijpen of te beoordelen.
+Stem de omvang van het ticket af op de verandering. Beschrijf bij een eenvoudige
+wijziging de functionele kern direct en beknopt; voeg alleen context toe die nodig
+is om de verandering te begrijpen. Zet specifieke scenario's in de acceptatiecriteria
+in plaats van de description ermee te vullen.
 
 ### Titel
 
@@ -98,13 +103,14 @@ begrijpen en overeenkomt met de besluiten.
 
 ### Acceptatiecriteria
 
-Een genummerde lijst met afzonderlijk toetsbare uitkomsten. Dek het afgesproken
-gedrag en de relevante uitzonderingen af. Maak duidelijk onder welke omstandigheden
-het ticket af is.
+Een zo kort mogelijke genummerde lijst met afzonderlijk toetsbare uitkomsten. Dek
+het afgesproken gedrag en relevante uitzonderingen af; laat vanzelfsprekend of
+ongewijzigd gedrag weg. Maak duidelijk onder welke omstandigheden het ticket af is.
 
 Bundel varianten met hetzelfde verwachte gedrag in een criterium. Gebruik een
 apart criterium voor een wezenlijk andere uitkomst of uitzondering. Een toelichting
-of herformulering van een bestaand criterium telt niet als nieuwe uitkomst.
+of herformulering van de description of een bestaand criterium telt niet als nieuwe
+uitkomst.
 
 ### Open punten
 
