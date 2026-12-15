@@ -17,7 +17,7 @@ type FacturenTablesProps = {
 export function AfisFacturenTables({
   themaContextParams,
 }: FacturenTablesProps) {
-  const { facturenByState, tableConfig } =
+  const { facturenByState, tableConfig, dependencyErrors } =
     useAfisFacturenData(themaContextParams);
   return entries(tableConfig)
     .filter(([state]) => themaContextParams?.states?.includes(state) ?? true)
@@ -41,7 +41,14 @@ export function AfisFacturenTables({
           );
         }
         let contentAfterTheTitle = null;
-        if (state === 'overgedragen' && facturen.length) {
+        if (themaContextParams && dependencyErrors[state]) {
+          contentAfterTheTitle = (
+            <Paragraph className="ams-mb-m">
+              Niet alle facturen kunnen nu getoond worden. Probeer het later
+              opnieuw.
+            </Paragraph>
+          );
+        } else if (state === 'overgedragen' && facturen.length) {
           contentAfterTheTitle = <AfisDisclaimerOvergedragenFacturen />;
         } else if (state === 'afgehandeld') {
           contentAfterTheTitle = (
