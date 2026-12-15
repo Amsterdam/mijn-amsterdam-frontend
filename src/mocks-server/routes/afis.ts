@@ -61,22 +61,22 @@ function seedFacturen(response: FacturenResponse): FacturenResponse {
   for (const entry of result.feed.entry) {
     const properties = entry.content.properties;
     const documentId = String(properties.AccountingDocument);
+    const mandateId =
+      typeof properties.SEPAMandate === 'string' ||
+      typeof properties.SEPAMandate === 'number'
+        ? normalizeBusinessPartnerId(properties.SEPAMandate)
+        : null;
     if (!invoiceOwners.has(documentId)) {
       invoiceOwners.set(
         documentId,
-        accountIds[invoiceOwners.size % accountIds.length]
+        (mandateId && mandateOwners.get(mandateId)) ||
+          accountIds[invoiceOwners.size % accountIds.length]
       );
     }
     const accountId = invoiceOwners.get(documentId)!;
     properties.Customer = accountId;
-    if (
-      typeof properties.SEPAMandate === 'string' ||
-      typeof properties.SEPAMandate === 'number'
-    ) {
-      mandateOwners.set(
-        normalizeBusinessPartnerId(properties.SEPAMandate),
-        accountId
-      );
+    if (mandateId && !mandateOwners.has(mandateId)) {
+      mandateOwners.set(mandateId, accountId);
     }
   }
   return result;

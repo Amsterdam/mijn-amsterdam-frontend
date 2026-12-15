@@ -1,12 +1,20 @@
 import type { Express, Request, Response } from 'express';
 import { describe, expect, it, vi } from 'vitest';
 
+import BUSINESSPARTNERS_KVK from '../fixtures/afis/businesspartners-kvk.json' with {
+  type: 'json',
+};
+import E_MANDATES from '../fixtures/afis/e-mandates.json' with { type: 'json' };
 import BENK_VESTIGINGEN from '../fixtures/hr-kvk/vestigingen.json' with {
   type: 'json',
 };
 import { routes } from '../routes/afis.ts';
 
 vi.mock('../settings.ts', () => ({ MOCK_BASE_PATH: '/mocks-api' }));
+
+function withoutLeadingZeros(value: unknown) {
+  return String(value).replace(/^0+(?=\d)/, '');
+}
 
 type RouteCallback = (req: Request, res: Response, next: () => void) => void;
 
@@ -160,6 +168,36 @@ describe('AFIS local account mocks', () => {
       query: { $filter: "SndId eq '0000099413'" },
     });
     expect(response.feed).toEqual({ entry: [], count: 0 });
+  });
+
+  it('assigns invoices to the account that owns their mandate', () => {
+    const accountIds = [
+      ...BUSINESSPARTNERS_KVK.Record.map((record) => record.Zakenpartnernummer),
+      '0000067899',
+    ];
+    const existingMandateIds = E_MANDATES.feed.entry.map((entry) =>
+      withoutLeadingZeros(entry.content.properties.IMandateId)
+    );
+    for (const accountId of accountIds) {
+      const facturen = requestMockRoute('get-afis-facturen', {
+        query: { $filter: `Customer eq '${accountId}' and IsCleared eq false` },
+      });
+      const mandates = requestMockRoute('get-afis-emandates', {
+        query: { $filter: `SndId eq '${accountId}'` },
+      });
+      const mandateIds = mandates.feed.entry.map(
+        (entry: { content: { properties: { IMandateId: string | number } } }) =>
+          withoutLeadingZeros(entry.content.properties.IMandateId)
+      );
+      for (const entry of facturen.feed.entry) {
+        const mandateId = withoutLeadingZeros(
+          entry.content.properties.SEPAMandate
+        );
+        if (existingMandateIds.includes(mandateId)) {
+          expect(mandateIds, `${accountId} ${mandateId}`).toContain(mandateId);
+        }
+      }
+    }
   });
 
   it('keeps mandate creation and updates isolated to the selected account', () => {
