@@ -50,12 +50,12 @@
     "@amsterdam/piwik-tracker-react": "3.0.0",
     "@amsterdam/react-maps": "^1.1.1",
     "@azure/app-configuration": "^1.13.2",
-    "@azure/msal-node": "^7.2.3",
+    "@azure/msal-node": "^7.2.4",
     "@microsoft/applicationinsights-react-js": "^17.3.6",
     "@microsoft/applicationinsights-web": "^3.4.6",
     "@react-spring/web": "^9.7.5",
     "applicationinsights": "2.9.8",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "classnames": "^2.5.1",
     "compression": "^1.8.2",
     "connect-pg-simple": "^10.0.0",
@@ -126,7 +126,7 @@
     "zustand": "^5.1.0"
   },
   "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.69.1"
+    "@rollup/rollup-linux-x64-gnu": "4.70.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
