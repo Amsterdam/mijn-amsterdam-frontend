@@ -3,6 +3,7 @@ import {
   AFIS_VESTIGING_ONBEKEND,
   AFIS_VESTIGING_ONBEKEND_TITLE,
   getAfisVestigingPath,
+  sortAfisFacturen,
 } from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
 import {
   type ApiResponse,
@@ -17,7 +18,6 @@ import {
   fetchAfisFacturenByState,
   fetchAfisFacturenOverview,
 } from './afis-facturen.ts';
-import { sortAfisFacturen } from './afis-helpers.ts';
 import type {
   AfisFacturenCount,
   AfisFacturenOverviewResponse,

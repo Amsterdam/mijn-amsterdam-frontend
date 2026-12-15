@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import merge from 'lodash.merge';
 import { generatePath, type Params } from 'react-router';
+import thenby from 'thenby';
 import type { PartialDeep } from 'type-fest';
 
 import type {
@@ -9,10 +10,12 @@ import type {
   AfisEMandateFrontend,
   AfisFacturenResponse,
   AfisFactuur,
+  AfisFactuurState,
   AfisFactuurStateFrontend,
   AfisFactuurTermijn,
   EmandateStatusCode,
 } from '../../../../../../server/services/afis/afis-types.ts';
+import { dateSort } from '../../../../../../universal/helpers/date.ts';
 import type {
   PageConfig,
   ThemaConfigBase,
@@ -369,3 +372,32 @@ export const eMandateHistoryDisplayProps: DisplayProps<
     small: ['50%', '0', '50%'],
   },
 };
+
+export function sortAfisFacturen(
+  state: AfisFactuurState,
+  facturen: AfisFactuur[]
+): AfisFactuur[] {
+  switch (state) {
+    case 'open':
+      return facturen.sort(
+        thenby
+          .firstBy((factuur: AfisFactuur) =>
+            factuur.status === 'herinnering' ? -1 : 1
+          )
+          .thenBy((factuur: AfisFactuur) =>
+            [
+              'gedeeltelijke-betaling',
+              'handmatig-betalen',
+              'openstaand',
+            ].includes(factuur.status)
+              ? -1
+              : 1
+          )
+          .thenBy(dateSort('paymentDueDate', 'asc'))
+      );
+    case 'afgehandeld':
+      return facturen.sort(dateSort('debtClearingDate', 'desc'));
+    default:
+      return facturen.sort(dateSort('paymentDueDate', 'asc'));
+  }
+}

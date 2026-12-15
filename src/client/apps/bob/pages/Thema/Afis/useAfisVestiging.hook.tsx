@@ -15,6 +15,7 @@ import {
   AFIS_FACTUUR_STATES_FRONTEND,
   AFIS_VESTIGING_SELECTION_TITLE,
   getAfisVestigingPath,
+  sortAfisFacturen,
   themaConfig,
 } from './Afis-thema-config.ts';
 
@@ -97,8 +98,11 @@ export function useAfisFacturenAllVestigingen(vestigingen: AfisVestiging[]) {
             (sum, vestiging) => sum + (vestiging.facturen?.[state]?.count ?? 0),
             0
           ),
-          facturen: vestigingen.flatMap(
-            (vestiging) => vestiging.facturen?.[state]?.facturen ?? []
+          facturen: sortAfisFacturen(
+            state,
+            vestigingen.flatMap(
+              (vestiging) => vestiging.facturen?.[state]?.facturen ?? []
+            )
           ),
         },
       ])

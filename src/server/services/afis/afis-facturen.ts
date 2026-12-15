@@ -4,7 +4,10 @@ import { Decimal } from 'decimal.js';
 import { generatePath } from 'react-router';
 import slug from 'slugme';
 
-import { themaConfig } from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
+import {
+  sortAfisFacturen,
+  themaConfig,
+} from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
 import {
   type ApiResponse,
   apiErrorResult,
@@ -32,11 +35,7 @@ import {
 import { generateFullApiUrlBFF } from '../../routing/route-helpers.ts';
 import { captureMessage, trackEvent } from '../monitoring.ts';
 import { fetchEMandates } from './afis-e-mandates.ts';
-import {
-  getAfisApiConfig,
-  getFeedEntryProperties,
-  sortAfisFacturen,
-} from './afis-helpers.ts';
+import { getAfisApiConfig, getFeedEntryProperties } from './afis-helpers.ts';
 import { featureToggle, routes } from './afis-service-config.ts';
 import type {
   AccountingDocumentType,
