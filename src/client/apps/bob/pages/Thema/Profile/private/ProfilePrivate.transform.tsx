@@ -173,7 +173,23 @@ const adres: ProfileLabels<
   energieLabel: [
     'Energielabel',
     (_value, adres, brpData) => {
-      if (!brpData || !isMokum(brpData)) {
+      const unknownEnergyLabelMessage = (
+        <>
+          Onbekend.{' '}
+          <Link
+            rel="noopener noreferrer"
+            href="https://www.rijksoverheid.nl/themas/klimaat-milieu-en-natuur/energielabel-woningen-en-gebouwen/energielabel-woning"
+          >
+            Meer informatie
+          </Link>
+        </>
+      );
+
+      if (!brpData) {
+        return unknownEnergyLabelMessage;
+      }
+
+      if (!isMokum(brpData)) {
         return null;
       }
 
@@ -181,18 +197,9 @@ const adres: ProfileLabels<
       const geldigTotDatum = adres?.energieLabel?.geldigTotDatum;
 
       if (!energieKlasse) {
-        return (
-          <>
-            Onbekend.{' '}
-            <Link
-              rel="noopener noreferrer"
-              href="https://www.rijksoverheid.nl/themas/klimaat-milieu-en-natuur/energielabel-woningen-en-gebouwen/energielabel-woning"
-            >
-              Meer informatie
-            </Link>
-          </>
-        );
+        return unknownEnergyLabelMessage;
       }
+
       return geldigTotDatum
         ? `${energieKlasse} - geldig tot ${geldigTotDatum}`
         : energieKlasse;
