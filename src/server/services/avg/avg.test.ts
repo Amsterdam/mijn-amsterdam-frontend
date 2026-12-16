@@ -543,7 +543,7 @@ describe('AVG', () => {
       });
 
       const scope = remoteApi
-        .post('/smile', /readthemaperavgverzoek/gi)
+        .post('/smile', /themaperavgverzoek\.avgverzoek\.id IN \(1\)/gi)
         .reply(200, {
           rowcount: 0,
           List: [],

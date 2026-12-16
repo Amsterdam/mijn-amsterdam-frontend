@@ -2,6 +2,7 @@ import { generatePath } from 'react-router';
 import slug from 'slugme';
 
 import { themaConfig } from '../../../../client/apps/bob/pages/Thema/Jeugd/Jeugd-thema-config.ts';
+import { IS_PRODUCTION } from '../../../../universal/config/env.ts';
 import type { ApiResponse } from '../../../../universal/helpers/api.ts';
 import { apiSuccessResult } from '../../../../universal/helpers/api.ts';
 import {
@@ -22,6 +23,7 @@ import { fetchAanvragen } from '../../zorgned/zorgned-service.ts';
 import { getStatusLineItems } from '../../zorgned/zorgned-status-line-items.ts';
 import type {
   BSN,
+  ProductIdentificatie,
   ProductSoortCode,
   ZorgnedAanvraagTransformed,
 } from '../../zorgned/zorgned-types.ts';
@@ -81,6 +83,7 @@ export type LeerlingenvervoerVoorzieningFrontend = ZaakAanvraagDetail &
     documents: GenericDocument[];
     isActual: boolean;
     itemTypeCode: ProductSoortCode;
+    productIdentificatie?: ProductIdentificatie;
     displayStatus:
       | typeof WMO_DISPLAY_STATUS.ONTVANGEN
       | typeof WMO_DISPLAY_STATUS.IN_BEHANDELING
@@ -137,6 +140,9 @@ function transformVoorzieningenForFrontend(
         steps: lineItems,
         // NOTE: Keep! This field is added specifically for the Tips api.
         itemTypeCode: aanvraag.productsoortCode ?? '',
+        productIdentificatie: IS_PRODUCTION
+          ? undefined
+          : aanvraag.productIdentificatie,
         decision:
           hasDecision(aanvraag) && aanvraag.resultaat
             ? capitalizeFirstLetter(aanvraag.resultaat)
@@ -155,6 +161,7 @@ function transformVoorzieningenForFrontend(
         statusDateFormatted: defaultDateFormat(statusDate),
         maActieUrls: (aanvraag.maActieUrls as Record<string, string>) ?? {},
         maActies: aanvraag.maActies ?? [],
+        maCategorie: aanvraag.maCategorie ?? [],
         leverancier: aanvraag.leverancier,
       };
 
