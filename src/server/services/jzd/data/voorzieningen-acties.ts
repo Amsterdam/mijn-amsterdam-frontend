@@ -187,11 +187,11 @@ Identificatie	Voorzieningsoortcode	Leveringsvorm	maActies	maCategorie
 15901	BSW	PGB	stopzetten	C-02
 15901	BSW	ZIN	stopzetten-niet-via-formulier	B-WMO
 15901	BSW		stopzetten-niet-via-formulier	B-WMO
-010	AUT	PGB	stopzetten
+010	AUT	PGB	stopzetten	D-02
 010	AUT	ZIN	stopzetten	D-01
 010	AUT
-11H31	ORO	PGB	stopzetten
-11H31	ORO	ZIN	stopzetten
+11H31	ORO	PGB	stopzetten	D-02
+11H31	ORO	ZIN	stopzetten	D-01
 11H31	ORO
 16930	MAO		stopzetten-niet-via-formulier	B-WMO
 16930	MAO	PGB	stopzetten	C-02
@@ -385,7 +385,7 @@ Identificatie	Voorzieningsoortcode	Leveringsvorm	maActies	maCategorie
 13W16	WRA1	PGB	stopzetten	D-04
 13W16	WRA1	ZIN	stopzetten	D-05
 13W16	WRA1		stopzetten	D-05
-12120	GBW	PGB	stopzetten
+12120	GBW	PGB	stopzetten	D-02
 12120	GBW	ZIN	stopzetten	D-01
 12120	GBW
 12655	OVE	PGB	stopzetten	D-02
@@ -542,7 +542,7 @@ LLVOVV	LLV	ZIN	stopzetten-tijdelijk	A-LLV
 13W56	WRA5	ZIN	stopzetten	D-03
 13W56	WRA5
 031	PER	PGB	stopzetten	C-02
-031	PER	ZIN	stopzetten-niet-via-formulier
+031	PER	ZIN	stopzetten-niet-via-formulier	D-01
 031	PER
 11H07	ROL	PGB	stopzetten	D-02
 11H07	ROL	ZIN	stopzetten	D-01
@@ -562,11 +562,11 @@ LLVOVV	LLV	ZIN	stopzetten-tijdelijk	A-LLV
 11H04	ROL	PGB	stopzetten	D-02
 11H04	ROL	ZIN	stopzetten	D-01
 11H04	ROL
-11H99	ORO	PGB	stopzetten
-11H99	ORO	ZIN	stopzetten
+11H99	ORO	PGB	stopzetten	D-02
+11H99	ORO	ZIN	stopzetten	D-01
 11H99	ORO
-11H98	ORO	PGB	stopzetten
-11H98	ORO	ZIN	stopzetten
+11H98	ORO	PGB	stopzetten	D-02
+11H98	ORO	ZIN	stopzetten	D-01
 11H98	ORO
 08708	VVD	PGB	stopzetten	C-03
 08708	VVD	PGB	stopzetten-tijdelijk	C-03
@@ -586,16 +586,16 @@ LLVOVV	LLV	ZIN	stopzetten-tijdelijk	A-LLV
 08706	VVD
 12H02	SCO	PGB	stopzetten	D-02
 12H02	SCO	ZIN	stopzetten	D-01
-12H02	SCO		stopzetten
+12H02	SCO		stopzetten	D-02
 12H01	SCO	PGB	stopzetten	D-02
 12H01	SCO	ZIN	stopzetten	D-01
-12H01	SCO		stopzetten
+12H01	SCO		stopzetten	D-02
 02L15	AO5	ZIN	stopzetten-niet-via-formulier	B-WMO
 02L15	AO5	PGB	stopzetten	C-02
 02L15	AO5		stopzetten-niet-via-formulier	B-WMO
 13H07	RWT	PGB	stopzetten	D-02
 13H07	RWT	ZIN	stopzetten	D-01
-13H07	RWT		stopzetten
+13H07	RWT		stopzetten	D-02
 13W22	WRA2	PGB	stopzetten	D-04
 13W22	WRA2	ZIN	stopzetten	D-03
 13W22	WRA2
@@ -632,22 +632,22 @@ Z75	WRA
 13H02	RWT	PGB	stopzetten	D-02
 13H02	RWT	ZIN	stopzetten	D-01
 13H02	RWT
-8703	VVD	PGB	stopzetten	C-03
-8703	VVD	PGB	stopzetten-tijdelijk	C-03
-8703	VVD	ZIN	stopzetten	C-03
-8703	VVD
-8702	VVD	PGB	stopzetten	C-03
-8702	VVD	PGB	stopzetten-tijdelijk	C-03
-8702	VVD	ZIN	stopzetten	C-03
-8702	VVD
-8700	VVD	PGB	stopzetten	C-03
-8700	VVD	PGB	stopzetten-tijdelijk	C-03
-8700	VVD	ZIN	stopzetten	C-03
-8700	VVD
-8701	VVD	PGB	stopzetten	C-03
-8701	VVD	PGB	stopzetten-tijdelijk	C-03
-8701	VVD	ZIN	stopzetten	C-03
-8701	VVD
+08703	VVD	PGB	stopzetten	C-03
+08703	VVD	PGB	stopzetten-tijdelijk	C-03
+08703	VVD	ZIN	stopzetten	C-03
+08703	VVD
+08702	VVD	PGB	stopzetten	C-03
+08702	VVD	PGB	stopzetten-tijdelijk	C-03
+08702	VVD	ZIN	stopzetten	C-03
+08702	VVD
+08700	VVD	PGB	stopzetten	C-03
+08700	VVD	PGB	stopzetten-tijdelijk	C-03
+08700	VVD	ZIN	stopzetten	C-03
+08700	VVD
+08701	VVD	PGB	stopzetten	C-03
+08701	VVD	PGB	stopzetten-tijdelijk	C-03
+08701	VVD	ZIN	stopzetten	C-03
+08701	VVD
 12H99	OVE	PGB	stopzetten	D-02
 12H99	OVE	ZIN	stopzetten	D-01
 12H99	OVE

@@ -91,8 +91,8 @@ export function JZDVoorzieningActies({
             >
               formulier
             </MaLink>{' '}
-            stopzetten. Na nadat u de voorziening heeft stop gezet ontvang u
-            hier van bericht.
+            stopzetten. Nadat u de voorziening heeft stop gezet ontvang u hier
+            van bericht.
           </Paragraph>
         </VoorzieningActieContentCell>
       )}

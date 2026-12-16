@@ -1,5 +1,4 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "plugins": [
     {
       "path": "./biome-plugins/no-deep-ternary.grit",
