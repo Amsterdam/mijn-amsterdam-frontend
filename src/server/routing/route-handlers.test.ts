@@ -244,6 +244,10 @@ describe('routing.route-handlers', () => {
     test('fails closed when no allowed certificates are configured', () => {
       vi.stubEnv('BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED', '');
       const reqMock = RequestMock.new().get();
+      reqMock.headers = {
+        ...reqMock.headers,
+        'x-certificate-key': 'provided-certificate',
+      };
       const resMock = ResponseMock.new();
       const nextMock = vi.fn();
 
