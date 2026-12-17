@@ -67,6 +67,8 @@ async function fetchEnergieLabelForAddress(adress: EnergieLabelAddress) {
     }),
   };
 
+  console.log('Fetching energie label for address:', params);
+
   const requestConfig: DataRequestConfig = {
     params,
     transformResponse: transformEnergieLabelDataResponse,
