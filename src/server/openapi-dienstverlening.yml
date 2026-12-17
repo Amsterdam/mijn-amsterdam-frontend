@@ -20,6 +20,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthyResponse"
 
+  /api/integrations/v1/status/health:
+    get:
+      description: Endpoint for checking whether the integrations API has started.
+      responses:
+        "200":
+          description: Returns health and build information when the server is started.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthyResponse"
+
   /private/api/v1/services/jzd/voorziening:
     post:
       security:
@@ -195,10 +206,21 @@ components:
           type: string
           enum:
             - OK
-        content:
+        otapEnv:
           type: string
-          enum:
-            - OK
+        release:
+          type: string
+        gitSha:
+          oneOf:
+            - type: string
+            - type: integer
+        gitShaUrl:
+          type: string
+          format: uri
+        buildId:
+          type: string
+        instanceId:
+          type: string
     JzdVoorzieningenResponse:
       type: object
       properties:
