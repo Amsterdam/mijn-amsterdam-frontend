@@ -90,10 +90,11 @@ export function integrationsClientCertificateVerificationHandler(
   res: Response,
   next: NextFunction
 ) {
-  const certificate = req.headers['x-certificate-key'];
-  if (!certificate || typeof certificate !== 'string') {
+  const reqCertificate_ = req.headers['x-certificate-key'];
+  if (!reqCertificate_ || typeof reqCertificate_ !== 'string') {
     return sendUnauthorized(res, 'Client certificate is missing');
   }
+  const reqCertificate = Buffer.from(reqCertificate_).toString('base64');
 
   const allowedCertificates =
     process.env.BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED?.split(',')
@@ -108,7 +109,7 @@ export function integrationsClientCertificateVerificationHandler(
   }
 
   if (
-    !allowedCertificates.includes(Buffer.from(certificate).toString('base64'))
+    !allowedCertificates.includes(reqCertificate)
   ) {
     return sendUnauthorized(res, 'Client certificate is invalid');
   }
