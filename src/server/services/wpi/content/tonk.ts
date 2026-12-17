@@ -3,7 +3,7 @@ import type { WpiRequestStatusLabels } from '../wpi-types.ts';
 import { requestProcess as tozoRequestProcess } from './tozo.ts';
 
 export const LINK_MEER_INFO =
-  '<a rel="external noopener noreferrer" class="ams-link" href="https://www.amsterdam.nl/werk-inkomen/pak-je-kans/">Meer regelingen van de gemeente Amsterdam</a>';
+  '<a rel="external noopener noreferrer" class="ams-link" href="https://www.amsterdam.nl/regelingen-bij-laag-inkomen/">Meer regelingen van de gemeente Amsterdam</a>';
 
 const weigeringVerlengingLabels: WpiRequestStatusLabels = {
   notification: {

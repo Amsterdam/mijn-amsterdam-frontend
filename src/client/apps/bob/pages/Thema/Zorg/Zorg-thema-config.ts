@@ -39,7 +39,7 @@ export const themaConfig = {
   ],
   pageLinks: [
     {
-      to: 'https://www.amsterdam.nl/zorg-ondersteuning/',
+      to: 'https://www.amsterdam.nl/zorg-en-ondersteuning',
       title: 'Lees hier meer over zorg en ondersteuning',
     },
   ],

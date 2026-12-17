@@ -37,7 +37,7 @@ export const themaConfig: ThemaConfigBezwaren = {
   ],
   pageLinks: [
     {
-      to: 'https://www.amsterdam.nl/veelgevraagd/bezwaar-maken-tegen-een-besluit-van-de-gemeente-amsterdam-e5898',
+      to: 'https://www.amsterdam.nl/bezwaar-maken-tegen-een-besluit',
       title: 'Meer informatie over Bezwaar maken',
     },
   ],

@@ -98,10 +98,6 @@ export const themaConfig: VergunningenThemaConfig = {
       title: 'Toestemming voor afsluiten of blokkeren straat aanvragen (TVM)',
       to: 'https://www.amsterdam.nl/vergunningen-ontheffingen/werkzaamheden-straat/toestemming-afsluiten-blokkeren-straat/',
     },
-    {
-      title: 'Overige vergunningen en ontheffingen aanvragen',
-      to: 'https://www.amsterdam.nl/vergunningen-ontheffingen',
-    },
   ],
   uitlegPageSections: [
     {

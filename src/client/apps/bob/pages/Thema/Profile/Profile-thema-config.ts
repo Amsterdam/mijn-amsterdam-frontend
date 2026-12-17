@@ -89,7 +89,7 @@ export const profileLinks = {
   CHANGE_RESIDENT_COUNT:
     'https://www.amsterdam.nl/burgerzaken/verhuizen-inschrijving-briefadres/onjuiste-inschrijving-adres-melden/',
   REPORT_RELOCATION:
-    'https://www.amsterdam.nl/burgerzaken/verhuizing-doorgeven/',
+    'https://www.amsterdam.nl/verhuizing-binnen-of-naar-amsterdam-doorgeven',
 };
 
 export const BRP_LABEL_AANTAL_INGESCHREVEN_PERSONEN = 'Ingeschreven personen';

@@ -37,7 +37,7 @@ export const themaConfig: ParkerenThemaConfig = {
   },
   pageLinks: [
     {
-      to: 'https://www.amsterdam.nl/parkeren/parkeervergunning/parkeervergunning-bewoners/',
+      to: 'https://www.amsterdam.nl/parkeervergunning-voor-bewoners',
       title: 'Meer over parkeervergunningen',
     },
     {
