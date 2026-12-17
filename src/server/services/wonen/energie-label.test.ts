@@ -2,7 +2,6 @@ import { getAuthProfileAndToken } from '../../../testing/utils.ts';
 import { apiErrorResult } from '../../../universal/helpers/api.ts';
 import * as request from '../../helpers/source-api-request.ts';
 import * as brp from '../brp/brp.ts';
-import type { Adres } from '../brp/brp-types.ts';
 import { fetchEnergieLabel, forTesting } from './energie-label.ts';
 import type { EnergieLabelSourceData } from './energie-label.types.ts';
 
@@ -31,28 +30,37 @@ describe('fetchEnergieLabel', () => {
   );
 
   test.each([
-    [null, { postcode: '1011AB', huisnummer: '10' }],
-    ['A', { postcode: '1011AB', huisnummer: '10', huisnummertoevoeging: 'A' }],
+    [
+      null,
+      null,
+      { 'huisletter[isnull]': true, 'huisnummertoevoeging[isnull]': true },
+    ],
+    ['A', null, { huisletter: 'A', 'huisnummertoevoeging[isnull]': true }],
+    [null, '1', { 'huisletter[isnull]': true, huisnummertoevoeging: '1' }],
+    ['A', '1', { huisletter: 'A', huisnummertoevoeging: '1' }],
+    [
+      '',
+      '',
+      { 'huisletter[isnull]': true, 'huisnummertoevoeging[isnull]': true },
+    ],
   ])(
-    'sends huisnummertoevoeging only when it is not null',
-    async (huisnummertoevoeging, expectedParams) => {
-      const adres: Adres = {
-        straatnaam: null,
+    'matches the complete address with huisletter=%j and huisnummertoevoeging=%j',
+    async (huisletter, huisnummertoevoeging, expectedSuffixParams) => {
+      await forTesting.fetchEnergieLabelForAddress({
         postcode: '1011AB',
-        woonplaatsNaam: null,
-        landnaam: null,
         huisnummer: '10',
+        huisletter,
         huisnummertoevoeging,
-        huisletter: null,
-        begindatumVerblijf: null,
-        isBewoner: true,
-        isBriefadres: false,
-      };
-
-      await forTesting.fetchEnergieLabelForAddress(adres);
+      });
 
       expect(requestData).toHaveBeenCalledWith(
-        expect.objectContaining({ params: expectedParams })
+        expect.objectContaining({
+          params: {
+            postcode: '1011AB',
+            huisnummer: '10',
+            ...expectedSuffixParams,
+          },
+        })
       );
     }
   );
