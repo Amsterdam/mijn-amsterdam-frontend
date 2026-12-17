@@ -190,7 +190,7 @@ export const contentTips: ContentTipSource[] = [
       'U ziet deze tip omdat uw oudste kind geboren is tussen 1 januari 2016 - 31 december 2023 en u gehuwd bent of een geregisterd partnerschap hebt.',
     link: {
       title: 'Hoe vraagt u het aan?',
-      to: 'https://www.amsterdam.nl/veelgevraagd/achternaam-van-kind-kiezen-2f07e',
+      to: 'https://www.amsterdam.nl/achternaam-kind-kiezen',
     },
   },
   {
@@ -252,7 +252,7 @@ export const contentTips: ContentTipSource[] = [
     reason: 'U ziet deze tip omdat u een Vergunning bed & breakfast hebt',
     link: {
       title: 'U leest hier wat de voorwaarden zijn',
-      to: 'https://www.amsterdam.nl/wonen-bouwen-verbouwen/woonruimte-verhuren/vergunning-aanvragen-voor-bed-breakfast/',
+      to: 'https://www.amsterdam.nl/vergunning-aanvragen-voor-bed-breakfast',
     },
   },
   {

@@ -24,8 +24,7 @@ const THEMA_TITLE = 'Inkomen';
 const bijzondereBijstandActive = isEnabled('INKOMEN.bijzondereBijstand');
 
 export const wpiLinks = {
-  BIJSTANDSUITKERING:
-    'https://www.amsterdam.nl/werk-inkomen/bijstandsuitkering/',
+  BIJSTANDSUITKERING: 'https://www.amsterdam.nl/bijstandsuitkering',
   BBZ: 'https://www.amsterdam.nl/ondernemen/ondersteuning/bijstand-lening-aanvragen-ondernemers/',
   BIJZONDERE_BIJSTAND:
     'https://www.amsterdam.nl/werk-en-inkomen/regelingen-bij-laag-inkomen-pak-je-kans/regelingen-alfabet/bijzondere-bijstand/',
@@ -68,7 +67,7 @@ export const themaConfig = {
       title: 'Algemene informatie over Werk en Inkomen',
     },
     {
-      to: 'https://www.amsterdam.nl/werk-inkomen/contact/',
+      to: 'https://www.amsterdam.nl/werk-en-inkomen',
       title: 'Contact Werk en Inkomen',
     },
   ],

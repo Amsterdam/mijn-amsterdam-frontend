@@ -15,7 +15,7 @@ export const eMandateReceiver: EMandateReceiverSource = {
   RecCountry: 'NL',
 };
 
-// Public data, see also: https://www.amsterdam.nl/veelgevraagd/facturen-van-de-gemeente-controleren-gegevens-wijzigen-automatische-incasso-regelen-38caa#m4bgm6izgl3skf8ue1p
+// Public data, see also: https://www.amsterdam.nl/uw-betaling-aan-de-gemeente#m4bgm6izgl3skf8ue1p
 export const EMandateCreditorsGemeenteAmsterdam: AfisEMandateCreditor[] = [
   {
     name: 'Afval',
