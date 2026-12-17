@@ -15,7 +15,11 @@ import {
   BFF_BASE_PATH_PRIVATE,
   BffEndpoints,
 } from './bff-routes.ts';
-import { handleIsAuthenticated, nocache } from './route-handlers.ts';
+import {
+  handleIsAuthenticated,
+  integrationsClientCertificateVerificationHandler,
+  nocache,
+} from './route-handlers.ts';
 import { createBFFRouter, generateFullApiUrlBFF } from './route-helpers.ts';
 
 type CreateMainRouterOptions = {
@@ -50,7 +54,12 @@ export function createMainRouter({ isOT, isAP }: CreateMainRouterOptions) {
   router.use(BFF_BASE_PATH, nocache, routerPublicExternalConsumer);
 
   // Routes for external services, with their own authentication/authorization middleware.
-  router.use(BFF_BASE_PATH_INTEGRATIONS, nocache, routerIntegrations);
+  router.use(
+    BFF_BASE_PATH_INTEGRATIONS,
+    nocache,
+    integrationsClientCertificateVerificationHandler,
+    routerIntegrations
+  );
 
   // Routes mounted at BFF_BASE_PATH_ADMIN are for the admin panel.
   // These routes require authentication but are separate from the other protected routes, and have their own authentication middleware defined in app-router-admin.ts
