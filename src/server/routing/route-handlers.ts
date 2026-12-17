@@ -85,6 +85,37 @@ export function apiKeyVerificationHandler(
   return next();
 }
 
+export function integrationsClientCertificateVerificationHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  const certificate = req.headers['x-certificate-key'];
+  if (!certificate || typeof certificate !== 'string') {
+    return sendUnauthorized(res, 'Client certificate is missing');
+  }
+
+  const allowedCertificates =
+    process.env.BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED?.split(',')
+      .map((certificate) => certificate.trim())
+      .filter(Boolean);
+
+  if (!allowedCertificates?.length) {
+    return sendServiceUnavailable(
+      res,
+      'Integration client certificates are not configured'
+    );
+  }
+
+  if (
+    !allowedCertificates.includes(Buffer.from(certificate).toString('base64'))
+  ) {
+    return sendUnauthorized(res, 'Client certificate is invalid');
+  }
+
+  return next();
+}
+
 export function enableUToMamsApiKeyVerificationHandler(
   req: Request,
   res: Response,
