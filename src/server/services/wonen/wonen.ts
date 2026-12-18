@@ -11,8 +11,10 @@ import { fetchVVEData } from './zwd.ts';
 export async function fetchWonen(
   authProfileAndToken: AuthProfileAndToken
 ): Promise<ApiResponse<WonenDataFrontend>> {
-  const vveResponse = await fetchVVEData(authProfileAndToken);
-  const energieLabelResponse = await fetchEnergieLabel(authProfileAndToken);
+  const [vveResponse, energieLabelResponse] = await Promise.all([
+    fetchVVEData(authProfileAndToken),
+    fetchEnergieLabel(authProfileAndToken),
+  ]);
 
   return apiSuccessResult(
     {
