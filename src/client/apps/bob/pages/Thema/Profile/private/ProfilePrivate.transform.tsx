@@ -173,7 +173,11 @@ const adres: ProfileLabels<
   energieLabel: [
     'Energielabel',
     (_value, adres, brpData) => {
-      if (adres?.isBewoner !== true || !adres.energieLabel) {
+      if (
+        adres?.isBewoner !== true ||
+        !adres.energieLabel ||
+        (brpData && !isMokum(brpData))
+      ) {
         return null;
       }
 
@@ -191,10 +195,6 @@ const adres: ProfileLabels<
 
       if (!brpData) {
         return unknownEnergyLabelMessage;
-      }
-
-      if (!isMokum(brpData)) {
-        return null;
       }
 
       const energieKlasse = adres.energieLabel.energieKlasse;
