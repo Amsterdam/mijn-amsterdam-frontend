@@ -59,7 +59,11 @@ describe('<Profile />', () => {
               ...testState(
                 {
                   persoon: { mokum: true },
-                  adres: { straatnaam: 'Mooie Straat', huisnummer: '1' },
+                  adres: {
+                    straatnaam: 'Mooie Straat',
+                    huisnummer: '1',
+                    isBewoner: true,
+                  },
                 },
                 {
                   vve: null,
@@ -93,7 +97,11 @@ describe('<Profile />', () => {
         <Component
           state={{
             persoon: { mokum: false },
-            adres: { straatnaam: 'Mooie Straat', huisnummer: '1' },
+            adres: {
+              straatnaam: 'Mooie Straat',
+              huisnummer: '1',
+              isBewoner: true,
+            },
           }}
           wonen={{
             vve: null,
@@ -469,7 +477,11 @@ describe('<Profile />', () => {
       <Component
         state={{
           persoon: { mokum: true },
-          adres: { straatnaam: 'Mooie Straat', huisnummer: '1' },
+          adres: {
+            straatnaam: 'Mooie Straat',
+            huisnummer: '1',
+            isBewoner: true,
+          },
           adresHistorisch: [{ straatnaam: 'Vorige Straat', huisnummer: '2' }],
         }}
         wonen={{ vve: null, energieLabel: null }}
@@ -480,4 +492,31 @@ describe('<Profile />', () => {
 
     expect(screen.getAllByText('Energielabel')).toHaveLength(1);
   });
+
+  test.each([false, undefined])(
+    'hides the energy label when isBewoner is %s',
+    (isBewoner) => {
+      render(
+        <Component
+          state={{
+            persoon: { mokum: true },
+            adres: {
+              straatnaam: 'Mooie Straat',
+              huisnummer: '1',
+              isBewoner,
+            },
+          }}
+          wonen={{
+            vve: null,
+            energieLabel: {
+              energieklasse: 'A',
+              geldigTotDatum: null,
+            },
+          }}
+        />
+      );
+
+      expect(screen.queryByText('Energielabel')).not.toBeInTheDocument();
+    }
+  );
 });

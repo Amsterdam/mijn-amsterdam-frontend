@@ -1,7 +1,11 @@
 import { getAuthProfileAndToken } from '../../../testing/utils.ts';
-import { apiErrorResult } from '../../../universal/helpers/api.ts';
+import {
+  apiErrorResult,
+  apiSuccessResult,
+} from '../../../universal/helpers/api.ts';
 import * as request from '../../helpers/source-api-request.ts';
 import * as brp from '../brp/brp.ts';
+import type { BrpFrontend } from '../brp/brp-types.ts';
 import { fetchEnergieLabel, forTesting } from './energie-label.ts';
 import type { EnergieLabelSourceData } from './energie-label.types.ts';
 
@@ -26,6 +30,37 @@ describe('fetchEnergieLabel', () => {
       expect(fetchBrp).toHaveBeenCalledWith(authProfileAndToken);
       expect(response).toEqual(apiErrorResult('BRP unavailable', null));
       expect(requestData).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([true, false])(
+    'only queries the energy label for residents (isBewoner: %s)',
+    async (isBewoner) => {
+      const content = {
+        adres: {
+          postcode: '1011AB',
+          huisnummer: '10',
+          huisletter: null,
+          huisnummertoevoeging: null,
+          isBewoner,
+        },
+      } as BrpFrontend;
+      fetchBrp.mockResolvedValue(apiSuccessResult(content));
+      const energyLabelResponse = apiSuccessResult({
+        energieklasse: 'A',
+        geldigTotDatum: null,
+      });
+      requestData.mockResolvedValue(energyLabelResponse);
+
+      const response = await fetchEnergieLabel(getAuthProfileAndToken());
+
+      if (isBewoner) {
+        expect(requestData).toHaveBeenCalledOnce();
+        expect(response).toEqual(energyLabelResponse);
+      } else {
+        expect(requestData).not.toHaveBeenCalled();
+        expect(response).toEqual(apiSuccessResult(null));
+      }
     }
   );
 

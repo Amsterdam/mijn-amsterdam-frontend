@@ -173,7 +173,7 @@ const adres: ProfileLabels<
   energieLabel: [
     'Energielabel',
     (_value, adres, brpData) => {
-      if (!adres?.energieLabel) {
+      if (adres?.isBewoner !== true || !adres.energieLabel) {
         return null;
       }
 

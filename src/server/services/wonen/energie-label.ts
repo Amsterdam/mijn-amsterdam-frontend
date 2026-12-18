@@ -1,4 +1,7 @@
-import type { ApiResponse } from '../../../universal/helpers/api.ts';
+import {
+  type ApiResponse,
+  apiSuccessResult,
+} from '../../../universal/helpers/api.ts';
 import { defaultDateFormat } from '../../../universal/helpers/date.ts';
 import type { AuthProfileAndToken } from '../../auth/auth-types.ts';
 import type { DataRequestConfig } from '../../config/source-api.ts';
@@ -34,6 +37,10 @@ export async function fetchEnergieLabel(
 
   if (BrpResponse.status !== 'OK') {
     return BrpResponse;
+  }
+
+  if (BrpResponse.content.adres?.isBewoner !== true) {
+    return apiSuccessResult(null);
   }
 
   if (
