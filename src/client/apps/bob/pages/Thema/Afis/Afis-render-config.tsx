@@ -22,16 +22,16 @@ import { AfisThema } from './AfisThema.tsx';
 import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
 
 /**
- * Existing (deep) links without a vestiging. Private users keep these routes.
- * Commercial users are sent to the thema root, which continues to the destination directly when there is one
+ * Existing (deep) links without a vestiging. Users without vestigingen keep these routes.
+ * Users with vestigingen are sent to the thema root, which continues to the destination directly when there is one
  * vestiging, or asks for a vestiging first and then continues.
  */
-function withVestigingForCommercialUsers(Component: ComponentType) {
+function withLegacyRouteRedirect(Component: ComponentType) {
   return function AfisRouteWithoutVestiging() {
-    const { isCommercial } = useAfisVestigingContext();
+    const { vestigingen } = useAfisVestigingContext();
     const location = useLocation();
 
-    if (!isCommercial) {
+    if (!vestigingen.length) {
       return <Component />;
     }
 
@@ -73,22 +73,22 @@ export const AfisRoutes = [
   },
   {
     route: themaConfig.listPage.route.path,
-    Component: withVestigingForCommercialUsers(AfisList),
+    Component: withLegacyRouteRedirect(AfisList),
     isActive: themaConfig.featureToggle.active,
   },
   {
     route: themaConfig.detailPage.route.path,
-    Component: withVestigingForCommercialUsers(AfisFactuur),
+    Component: withLegacyRouteRedirect(AfisFactuur),
     isActive: themaConfig.featureToggle.active,
   },
   {
     route: themaConfig.detailPageBetaalvoorkeuren.route.path,
-    Component: withVestigingForCommercialUsers(AfisBetaalVoorkeuren),
+    Component: withLegacyRouteRedirect(AfisBetaalVoorkeuren),
     isActive: themaConfig.featureToggle.active,
   },
   {
     route: themaConfig.detailPageEMandate.route.path,
-    Component: withVestigingForCommercialUsers(AfisEMandateDetail),
+    Component: withLegacyRouteRedirect(AfisEMandateDetail),
     isActive: themaConfig.featureToggle.emandates.active,
   },
   {

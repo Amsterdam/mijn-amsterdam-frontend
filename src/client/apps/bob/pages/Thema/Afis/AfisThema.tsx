@@ -134,10 +134,10 @@ export function AfisDisclaimerOvergedragenFacturen() {
 export function AfisThema() {
   const {
     AFIS,
-    isCommercial,
     isVestigingNotFound,
     vestigingParam,
     vestigingen,
+    hasMultipleVestigingen,
   } = useAfisVestigingContext();
   const [searchParams] = useSearchParams();
 
@@ -145,7 +145,7 @@ export function AfisThema() {
     return <NotFound />;
   }
 
-  if (isCommercial && !vestigingParam && AFIS.status === 'OK') {
+  if (vestigingen.length && !vestigingParam && AFIS.status === 'OK') {
     const next = sanitizeAfisNextPath(
       searchParams.get(AFIS_VESTIGING_NEXT_PARAM)
     );
@@ -160,7 +160,7 @@ export function AfisThema() {
         />
       );
     }
-    if (vestigingen.length > 1) {
+    if (hasMultipleVestigingen) {
       return <AfisVestigingSelection next={next} />;
     }
   }
