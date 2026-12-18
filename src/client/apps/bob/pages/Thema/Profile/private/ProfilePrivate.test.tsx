@@ -461,4 +461,23 @@ describe('<Profile />', () => {
       screen.queryByText('VvE Prachtige Straat 13')
     ).not.toBeInTheDocument();
   });
+
+  test('omits energy labels for historical addresses while showing an unknown current label', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Component
+        state={{
+          persoon: { mokum: true },
+          adres: { straatnaam: 'Mooie Straat', huisnummer: '1' },
+          adresHistorisch: [{ straatnaam: 'Vorige Straat', huisnummer: '2' }],
+        }}
+        wonen={{ vve: null, energieLabel: null }}
+      />
+    );
+
+    await user.click(screen.getByTitle('Toon inhoud over Vorige adressen'));
+
+    expect(screen.getAllByText('Energielabel')).toHaveLength(1);
+  });
 });

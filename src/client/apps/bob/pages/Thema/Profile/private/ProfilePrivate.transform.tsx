@@ -173,6 +173,10 @@ const adres: ProfileLabels<
   energieLabel: [
     'Energielabel',
     (_value, adres, brpData) => {
+      if (!adres?.energieLabel) {
+        return null;
+      }
+
       const unknownEnergyLabelMessage = (
         <>
           Onbekend.{' '}
@@ -190,10 +194,6 @@ const adres: ProfileLabels<
       }
 
       if (!isMokum(brpData)) {
-        return null;
-      }
-
-      if (!adres?.energieLabel) {
         return null;
       }
 
