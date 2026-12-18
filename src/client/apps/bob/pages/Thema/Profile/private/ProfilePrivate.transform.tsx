@@ -115,7 +115,14 @@ delete persoonSecundair.nationaliteiten;
 delete persoonSecundair.indicatieGeheim;
 
 const adres: ProfileLabels<
-  Partial<Adres> & { aantalIngeschrevenPersonen: string; vveNaam?: string },
+  Partial<Adres> & {
+    aantalIngeschrevenPersonen: string;
+    vveNaam?: string;
+    energieLabel?: {
+      energieKlasse?: string | null;
+      geldigTotDatum?: string | null;
+    };
+  },
   AppState['BRP']['content']
 > = {
   locatiebeschrijving: 'Locatie',
@@ -161,6 +168,45 @@ const adres: ProfileLabels<
         );
       }
       return null;
+    },
+  ],
+  energieLabel: [
+    'Energielabel',
+    (_value, adres, brpData) => {
+      if (
+        adres?.isBewoner !== true ||
+        !adres.energieLabel ||
+        (brpData && !isMokum(brpData))
+      ) {
+        return null;
+      }
+
+      const unknownEnergyLabelMessage = (
+        <>
+          Onbekend.{' '}
+          <Link
+            rel="noopener noreferrer"
+            href="https://www.rijksoverheid.nl/themas/klimaat-milieu-en-natuur/energielabel-woningen-en-gebouwen/energielabel-woning"
+          >
+            Meer informatie
+          </Link>
+        </>
+      );
+
+      if (!brpData) {
+        return unknownEnergyLabelMessage;
+      }
+
+      const energieKlasse = adres.energieLabel.energieKlasse;
+      const geldigTotDatum = adres.energieLabel.geldigTotDatum;
+
+      if (!energieKlasse) {
+        return unknownEnergyLabelMessage;
+      }
+
+      return geldigTotDatum
+        ? `${energieKlasse} (geldig tot ${geldigTotDatum})`
+        : energieKlasse;
     },
   ],
   wozWaarde: [

@@ -1,6 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 
 import type { WonenDataFrontend } from '../../../../../../../server/services/wonen/wonen.types.ts';
+import {
+  apiErrorResult,
+  apiSuccessResult,
+} from '../../../../../../../universal/helpers/api.ts';
 import type { AppState } from '../../../../../../../universal/types/App.types.ts';
 import { MockApp } from '../../../MockApp.tsx';
 import { themaConfig } from '../Profile-thema-config.ts';
@@ -46,7 +50,11 @@ const wonenDataWithCases: WonenDataFrontend = {
   },
 } as unknown as WonenDataFrontend;
 
-function Component() {
+function Component({
+  wonenResponse = apiSuccessResult(wonenDataWithCases),
+}: {
+  wonenResponse?: AppState['WONEN'];
+}) {
   return (
     <MockApp
       routeEntry={routeEntry}
@@ -66,7 +74,7 @@ function Component() {
             },
           },
           KVK: { status: 'OK', content: null },
-          WONEN: { status: 'OK', content: wonenDataWithCases },
+          WONEN: wonenResponse,
         } as AppState
       }
     />
@@ -96,5 +104,34 @@ describe('VvEDetail', () => {
         .getAllByRole('cell')
         .map((cell) => cell.textContent)
     ).toEqual(['VvE verduurzamingsadvies', 'ZWD-101', '1 mei 2026']);
+  });
+
+  it('shows VvE data without a failure alert when only the energy label fails', () => {
+    render(
+      <Component
+        wonenResponse={apiSuccessResult(wonenDataWithCases, {
+          energieLabel: apiErrorResult('Energy label unavailable', null),
+        })}
+      />
+    );
+
+    expect(screen.getByText('VvE Prachtige Straat 13')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['the whole response', apiErrorResult('Wonen unavailable', null)],
+    [
+      'the VvE dependency',
+      apiSuccessResult(
+        { ...wonenDataWithCases, vve: null },
+        { vve: apiErrorResult('VvE unavailable', null) }
+      ),
+    ],
+  ])('shows a failure alert when %s fails', (_description, wonenResponse) => {
+    render(<Component wonenResponse={wonenResponse} />);
+
+    expect(
+      screen.getByRole('region', { name: 'Foutmelding' })
+    ).toBeInTheDocument();
   });
 });

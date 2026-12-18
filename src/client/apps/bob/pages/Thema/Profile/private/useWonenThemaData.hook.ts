@@ -1,4 +1,7 @@
-import { isError } from '../../../../../../../universal/helpers/api.ts';
+import {
+  hasFailedDependency,
+  isError,
+} from '../../../../../../../universal/helpers/api.ts';
 import { useAppStateGetter } from '../../../../../../hooks/useAppStateStore.ts';
 import { useIsLoading } from '../../../../../../hooks/useIsLoading.ts';
 import { useThemaBreadcrumbs } from '../../../../../../hooks/useThemaBreadcrumbs.ts';
@@ -14,7 +17,7 @@ export function useWonenThemaData() {
     title: themaConfig.BRP.id,
     vve,
     isLoading: useIsLoading(WONEN),
-    isError: isError(WONEN),
+    isError: isError(WONEN, false) || hasFailedDependency(WONEN, 'vve'),
     breadcrumbs,
   };
 }
