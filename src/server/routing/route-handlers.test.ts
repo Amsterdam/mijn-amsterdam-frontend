@@ -15,6 +15,7 @@ import {
   enableUToMamsApiKeyVerificationHandler,
   handleIsAuthenticated,
   healthStatusHandler,
+  integrationsClientCertificateVerificationHandler,
   OAuthVerificationHandler,
   requestID,
 } from './route-handlers.ts';
@@ -183,6 +184,83 @@ describe('routing.route-handlers', () => {
           process.env.BFF_ENABLEU_INCOMING_API_KEY = configuredApiKey;
         }
       }
+    });
+  });
+
+  describe('integrationsClientCertificateVerificationHandler', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    test('accepts a configured client certificate', () => {
+      const certificate = 'allowed-certificate';
+      vi.stubEnv(
+        'BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED',
+        Buffer.from(certificate).toString('base64')
+      );
+      const reqMock = RequestMock.new().get();
+      reqMock.headers = {
+        ...reqMock.headers,
+        'x-certificate-key': certificate,
+      };
+      const resMock = ResponseMock.new();
+      const nextMock = vi.fn();
+
+      integrationsClientCertificateVerificationHandler(
+        reqMock,
+        resMock,
+        nextMock
+      );
+
+      expect(nextMock).toHaveBeenCalledOnce();
+    });
+
+    test.each([undefined, 'invalid-certificate'])(
+      'rejects a missing or invalid client certificate',
+      (certificate) => {
+        vi.stubEnv(
+          'BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED',
+          Buffer.from('allowed-certificate').toString('base64')
+        );
+        const reqMock = RequestMock.new().get();
+        reqMock.headers = {
+          ...reqMock.headers,
+          'x-certificate-key': certificate,
+        };
+        const resMock = ResponseMock.new();
+        const nextMock = vi.fn();
+
+        integrationsClientCertificateVerificationHandler(
+          reqMock,
+          resMock,
+          nextMock
+        );
+
+        expect(nextMock).not.toHaveBeenCalled();
+        expect(resMock.status).toHaveBeenCalledWith(401);
+      }
+    );
+
+    test('fails closed when no allowed certificates are configured', () => {
+      vi.stubEnv('BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED', '');
+      const reqMock = RequestMock.new().get();
+      reqMock.headers = {
+        ...reqMock.headers,
+        'x-certificate-key': 'provided-certificate',
+      };
+      const resMock = ResponseMock.new();
+      const nextMock = vi.fn();
+
+      integrationsClientCertificateVerificationHandler(
+        reqMock,
+        resMock,
+        nextMock
+      );
+
+      expect(nextMock).not.toHaveBeenCalled();
+      expect(resMock.send).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 503 })
+      );
     });
   });
 
