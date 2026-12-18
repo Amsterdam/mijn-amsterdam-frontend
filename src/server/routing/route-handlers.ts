@@ -5,6 +5,7 @@ import { decodeProtectedHeader, jwtVerify } from 'jose';
 import jwksClient from 'jwks-rsa';
 import uid from 'uid-safe';
 
+import { OTAP_ENV } from '../../universal/config/env.ts';
 import { apiSuccessResult } from '../../universal/helpers/api.ts';
 import {
   destroySession,
@@ -13,6 +14,7 @@ import {
   isRequestAuthenticated,
 } from '../auth/auth-helpers.ts';
 import type { AuthenticatedRequest } from '../auth/auth-types.ts';
+import { RELEASE_VERSION } from '../config/app.ts';
 import { getFromEnv } from '../helpers/env.ts';
 import { IS_DB_ENABLED } from '../services/db/config.ts';
 import { captureException } from '../services/monitoring.ts';
@@ -21,6 +23,20 @@ import {
   sendServiceUnavailable,
   sendUnauthorized,
 } from './route-helpers.ts';
+
+const gitSHA = getFromEnv('MA_GIT_SHA', false) ?? -1;
+
+export function healthStatusHandler(_req: Request, res: Response) {
+  return res.json({
+    status: 'OK',
+    otapEnv: OTAP_ENV,
+    release: RELEASE_VERSION,
+    gitSha: gitSHA,
+    gitShaUrl: `https://github.com/Amsterdam/mijn-amsterdam-frontend/commit/${gitSHA}`,
+    buildId: process.env.MA_BUILD_ID ?? 'unknown',
+    instanceId: process.env.WEBSITE_INSTANCE_ID ?? 'unknown',
+  });
+}
 
 export async function handleIsAuthenticated(
   req: Request,
@@ -74,11 +90,34 @@ export function apiKeyVerificationHandler(
     getFromEnv('BFF_EXTERNAL_CONSUMER_API_KEY_2'),
   ];
 
-  if (apiKey && externalKeys.includes(apiKey)) {
-    return next();
+  if (!externalKeys.every(Boolean)) {
+    return sendServiceUnavailable(res, 'API key is not configured');
   }
 
-  return sendUnauthorized(res, 'Api key ongeldig');
+  if (!apiKey || !externalKeys.includes(apiKey)) {
+    return sendUnauthorized(res, 'Api key is invalid');
+  }
+
+  return next();
+}
+
+export function enableUToMamsApiKeyVerificationHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  const apiKey = req.headers['x-api-key'];
+  const expectedApiKey = getFromEnv('BFF_ENABLEU_INCOMING_API_KEY');
+
+  if (!expectedApiKey) {
+    return sendServiceUnavailable(res, 'API key is not configured');
+  }
+
+  if (typeof apiKey !== 'string' || apiKey !== expectedApiKey) {
+    return sendUnauthorized(res, 'Api key is invalid');
+  }
+
+  return next();
 }
 
 export function OAuthVerificationHandler(role?: string) {

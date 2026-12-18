@@ -28,7 +28,7 @@ exports[`DatalistFinancieelPeriode > renders afgekocht canon correctly 1`] = `
       >
         <a
           class="ams-link"
-          href="https://www.amsterdam.nl/wonen-leefomgeving/erfpacht/wat-is-erfpacht/algemene-bepalingen/"
+          href="https://www.amsterdam.nl/algemene-bepalingen-ab"
           rel="noopener noreferrer"
         >
           Algemene Bepaling Content
@@ -96,7 +96,7 @@ exports[`DatalistFinancieelPeriode > renders niet afgekocht canon correctly 1`] 
       >
         <a
           class="ams-link"
-          href="https://www.amsterdam.nl/wonen-leefomgeving/erfpacht/wat-is-erfpacht/algemene-bepalingen/"
+          href="https://www.amsterdam.nl/algemene-bepalingen-ab"
           rel="noopener noreferrer"
         >
           Algemene Bepaling Content

@@ -4,7 +4,7 @@ import express from 'express';
 import proxy from 'express-http-proxy';
 
 import { ZAAK_STATUS_ROUTE } from '../../client/apps/bob/pages/ZaakStatus/ZaakStatus-config.ts';
-import { IS_PRODUCTION, OTAP_ENV } from '../../universal/config/env.ts';
+import { IS_PRODUCTION } from '../../universal/config/env.ts';
 import {
   DATASETS,
   getDatasetCategoryId,
@@ -18,9 +18,7 @@ import {
   getZaakStatusQueryParams,
 } from '../auth/auth-helpers.ts';
 import { authRoutes } from '../auth/auth-routes.ts';
-import { RELEASE_VERSION } from '../config/app.ts';
 import { getAllFeatureToggles } from '../config/azure-appconfiguration.ts';
-import { getFromEnv } from '../helpers/env.ts';
 import { getRequestParamsFromQueryString } from '../helpers/source-api-request.ts';
 import {
   fetchDataset,
@@ -30,10 +28,11 @@ import {
 import { getDatasetEndpointConfig } from '../services/buurt/helpers.ts';
 import { loadClusterDatasets } from '../services/buurt/supercluster.ts';
 import { fetchSearchConfig } from '../services/cms/cms-content.ts';
-import { fetchActiveMaintenanceNotifications } from '../services/cms/cms-maintenance-notifications.ts';
-import type { QueryParamsMaintenanceNotifications } from '../services/cms/cms-types.ts';
 import { getFooter } from '../services/footer/footer.ts';
+import { fetchActiveServiceAlerts } from '../services/service-alerts/service-alerts.ts';
+import type { QueryParamsServiceAlerts } from '../services/service-alerts/service-alerts.types.ts';
 import { BffEndpoints } from './bff-routes.ts';
+import { healthStatusHandler } from './route-handlers.ts';
 import { generateFullApiUrlBFF, queryParams } from './route-helpers.ts';
 
 export const router = express.Router();
@@ -41,19 +40,16 @@ export const router = express.Router();
 /**
  * Serves the maintenance and outage notifications.
  */
-router.get(
-  BffEndpoints.CMS_MAINTENANCE_NOTIFICATIONS,
-  async (req, res, next) => {
-    try {
-      const response = await fetchActiveMaintenanceNotifications(
-        queryParams<QueryParamsMaintenanceNotifications>(req)
-      );
-      return res.json(response);
-    } catch (error) {
-      next(error);
-    }
+router.get(BffEndpoints.SERVICE_ALERTS, async (req, res, next) => {
+  try {
+    const response = await fetchActiveServiceAlerts(
+      queryParams<QueryParamsServiceAlerts>(req)
+    );
+    return res.json(response);
+  } catch (error) {
+    next(error);
   }
-);
+});
 
 /**
  * Serves the Footer content
@@ -187,21 +183,9 @@ export async function zaakStatusHandler(req: Request, res: Response) {
   return res.redirect(loginRouteWithReturnTo);
 }
 
-const gitSHA = getFromEnv('MA_GIT_SHA', false) ?? -1;
-
 router.get(
   [BffEndpoints.ROOT, BffEndpoints.STATUS_HEALTH],
-  (_req: Request, res: Response) => {
-    return res.json({
-      status: 'OK',
-      otapEnv: OTAP_ENV,
-      release: RELEASE_VERSION,
-      gitSha: gitSHA,
-      gitShaUrl: `https://github.com/Amsterdam/mijn-amsterdam-frontend/commit/${gitSHA}`,
-      buildId: process.env.MA_BUILD_ID ?? 'unknown',
-      instanceId: process.env.WEBSITE_INSTANCE_ID ?? 'unknown',
-    });
-  }
+  healthStatusHandler
 );
 
 function stripSetCookieFromResponse(cookieName: string) {

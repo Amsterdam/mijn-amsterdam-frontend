@@ -179,7 +179,7 @@ exports[`<Landing /> > Renders without crashing 1`] = `
             Kijk bij 
             <a
               class="ams-link"
-              href="https://www.amsterdam.nl/veelgevraagd/mijn-amsterdam-b5077"
+              href="https://www.amsterdam.nl/mijn-amsterdam"
               rel="noopener noreferrer"
             >
               veelgestelde vragen over Mijn Amsterdam

@@ -28,7 +28,7 @@ import { fetchZorgnedAanvragenWMO } from './wmo/wmo-zorgned-service.ts';
 const DEFAULT_INCLUDE_MATCH = true;
 const DEFAULT_EXCLUDE_MATCH = false;
 
-function isMaApiPropertyConfigMatch<T extends ZorgnedAanvraagTransformed>(
+function isMaApiPropertyConfigMatch<T extends object>(
   voorziening: T,
   actionConfig: JzdApiConfig<T>,
   matchType:

@@ -326,7 +326,7 @@ exports[`<Profile /> > Lives in Mokum + verbintenis: displays all data 1`] = `
                 <li>
                   <a
                     class="ams-link-list__link"
-                    href="https://www.amsterdam.nl/burgerzaken/verhuizing-doorgeven/"
+                    href="https://www.amsterdam.nl/verhuizing-binnen-of-naar-amsterdam-doorgeven"
                     rel="noopener noreferrer"
                   >
                     <span

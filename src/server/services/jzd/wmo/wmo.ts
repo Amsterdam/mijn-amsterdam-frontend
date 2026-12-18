@@ -2,6 +2,7 @@ import { generatePath } from 'react-router';
 import slug from 'slugme';
 
 import { themaConfig } from '../../../../client/apps/bob/pages/Thema/Zorg/Zorg-thema-config.ts';
+import { IS_PRODUCTION } from '../../../../universal/config/env.ts';
 import { FeatureToggle } from '../../../../universal/config/feature-toggles.ts';
 import {
   type ApiResponse,
@@ -34,6 +35,7 @@ import {
   getHulpmiddelenDisclaimer,
   hulpmiddelenDisclaimerConfig,
 } from './status-line-items/wmo-hulpmiddelen.ts';
+import { WMO_DISPLAY_STATUS } from './wmo-config.ts';
 import { wmoStatusLineItemsConfig } from './wmo-status-line-items.ts';
 import type { WMOVoorzieningFrontend } from './wmo-types.ts';
 import { fetchZorgnedAanvragenWMO } from './wmo-zorgned-service.ts';
@@ -84,8 +86,8 @@ function transformVoorzieningForFrontend(
   });
 
   const dateDecision =
-    steps.find((step) => step.status === 'Besluit genomen')?.datePublished ??
-    '';
+    steps.find((step) => step.status === WMO_DISPLAY_STATUS.BESLUIT_GENOMEN)
+      ?.datePublished ?? '';
 
   const disclaimer = getHulpmiddelenDisclaimer(
     hulpmiddelenDisclaimerConfig,
@@ -114,6 +116,9 @@ function transformVoorzieningForFrontend(
     steps,
     // NOTE: Keep! This field is added specifically for the Tips api.
     itemTypeCode: aanvraag.productsoortCode ?? '',
+    productIdentificatie: IS_PRODUCTION
+      ? undefined
+      : (aanvraag.productIdentificatie ?? ''),
     decision:
       hasDecision(aanvraag) && aanvraag.resultaat
         ? capitalizeFirstLetter(aanvraag.resultaat)
@@ -125,6 +130,7 @@ function transformVoorzieningForFrontend(
     statusDateFormatted: getLatestStatusDate(steps, true),
     maActieUrls: {},
     maActies: [],
+    maCategorie: [],
   };
 
   if (disclaimer) {
@@ -180,6 +186,7 @@ export async function fetchWmo(
         if (aanvraag.maActies) {
           return Object.assign(voorzieningTransformedBase, {
             maActies: aanvraag.maActies,
+            maCategorie: aanvraag.maCategorie ?? [],
             ...(aanvraag.maActieUrls
               ? { maActieUrls: aanvraag.maActieUrls }
               : {}),

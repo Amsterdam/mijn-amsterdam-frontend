@@ -12,7 +12,9 @@ import {
 } from '../../testing/utils.ts';
 import { OIDC_SESSION_COOKIE_NAME } from '../auth/auth-config.ts';
 import {
+  enableUToMamsApiKeyVerificationHandler,
   handleIsAuthenticated,
+  healthStatusHandler,
   OAuthVerificationHandler,
   requestID,
 } from './route-handlers.ts';
@@ -97,8 +99,91 @@ async function signToken(
 describe('routing.route-handlers', () => {
   const resMock = ResponseMock.new();
 
+  test('healthStatusHandler returns service and build status', () => {
+    const resMock = ResponseMock.new();
+    resMock.json = vi.fn().mockReturnThis();
+    healthStatusHandler(RequestMock.new().get(), resMock);
+
+    expect(resMock.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: 'OK',
+        otapEnv: expect.any(String),
+        release: expect.any(String),
+        gitSha: expect.anything(),
+        gitShaUrl: expect.stringContaining('/commit/'),
+        buildId: expect.any(String),
+        instanceId: expect.any(String),
+      })
+    );
+  });
+
   afterEach(() => {
     vi.resetAllMocks();
+  });
+
+  describe('enableUToMamsApiKeyVerificationHandler', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+    test('accepts the configured EnableU-to-MAMS API key', () => {
+      const reqMock = RequestMock.new().get();
+      reqMock.headers = {
+        ...reqMock.headers,
+        'x-api-key': process.env.BFF_ENABLEU_INCOMING_API_KEY,
+      };
+      const resMock = ResponseMock.new();
+      const nextMock = vi.fn();
+
+      enableUToMamsApiKeyVerificationHandler(reqMock, resMock, nextMock);
+
+      expect(nextMock).toHaveBeenCalledOnce();
+    });
+
+    test.each([undefined, 'invalid-key'])(
+      'rejects a missing or invalid API key',
+      (apiKey) => {
+        const reqMock = RequestMock.new().get();
+        reqMock.headers = {
+          ...reqMock.headers,
+          'x-api-key': apiKey,
+        };
+        const resMock = ResponseMock.new();
+        const nextMock = vi.fn();
+
+        enableUToMamsApiKeyVerificationHandler(reqMock, resMock, nextMock);
+
+        expect(nextMock).not.toHaveBeenCalled();
+        expect(resMock.status).toHaveBeenCalledWith(
+          HttpStatusCode.Unauthorized
+        );
+      }
+    );
+
+    test('fails closed when the API key is not configured', () => {
+      const configuredApiKey = process.env.BFF_ENABLEU_INCOMING_API_KEY;
+      delete process.env.BFF_ENABLEU_INCOMING_API_KEY;
+
+      try {
+        const reqMock = RequestMock.new().get();
+        reqMock.headers = {
+          ...reqMock.headers,
+          'x-api-key': 'provided-key',
+        };
+        const resMock = ResponseMock.new();
+        const nextMock = vi.fn();
+
+        enableUToMamsApiKeyVerificationHandler(reqMock, resMock, nextMock);
+
+        expect(nextMock).not.toHaveBeenCalled();
+        expect(resMock.send).toHaveBeenCalledWith(
+          expect.objectContaining({ code: 503 })
+        );
+      } finally {
+        if (configuredApiKey) {
+          process.env.BFF_ENABLEU_INCOMING_API_KEY = configuredApiKey;
+        }
+      }
+    });
   });
 
   describe('OAuthVerificationHandler', () => {

@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
+import type {
+  ZorgnedAanvraagTransformed,
+  ZorgnedStatusLineItemTransformerConfig,
+} from '../../../zorgned/zorgned-types.ts';
+import { WMO_ACTIONS, WMO_DISPLAY_STATUS } from '../wmo-config.ts';
 import {
   EINDE_RECHT,
   EINDE_RECHT_PGB,
   FAKE_DECISION_DOCUMENT_ID,
+  getActionDate,
   getDecisionDocument,
   getDocumentDecisionDate,
   getDocumentMeerInformatieDate,
   getTransformerConfigBesluit,
+  hasAction,
   hasDecision,
   hasMeerInformatieNodig,
   isCancelled,
@@ -20,8 +27,11 @@ import {
   isDocumentDecisionDateActive,
   isEindeGeldigheidVerstreken,
   isGeleverdVisible,
+  isMeerInformatieOntvangenVisible,
   isOpdrachtGegeven,
   isOpdrachtGegevenVisible,
+  MEER_INFORMATIE,
+  MEER_INFORMATIE_ONTVANGEN,
 } from './wmo-generic.ts';
 import {
   DOC_BESLUIT,
@@ -29,6 +39,19 @@ import {
   getAanvraagTransformed,
   today,
 } from './wmo-status-line-items.test-utils.ts';
+
+function isStepVisible(
+  config: ZorgnedStatusLineItemTransformerConfig,
+  aanvraag: ZorgnedAanvraagTransformed
+) {
+  const { isVisible } = config;
+
+  if (typeof isVisible === 'function') {
+    return isVisible(aanvraag, new Date(), [aanvraag]);
+  }
+
+  return isVisible ?? true;
+}
 
 describe('wmo-generic', () => {
   describe('decision and document helpers', () => {
@@ -56,11 +79,6 @@ describe('wmo-generic', () => {
     const aanvraagWithRequest = getAanvraagTransformed({
       documenten: [DOC_MEER_INFORMATIE],
       datumAanvraag: '2024-01-01',
-    });
-    const aanvraagWithRequestAction = getAanvraagTransformed({
-      documenten: [],
-      datumAanvraag: '2024-01-01',
-      procesAanvraagActieOmschrijvingen: ['Verzoek om meer informatie'],
     });
     const cancelledAanvraag = getAanvraagTransformed({
       datumIngangGeldigheid: '2024-06-14',
@@ -92,8 +110,240 @@ describe('wmo-generic', () => {
       expect(hasMeerInformatieNodig(aanvraagWithRequest)).toBe(true);
     });
 
-    it('hasMeerInformatieNodig is true when the request action exists without a document', () => {
-      expect(hasMeerInformatieNodig(aanvraagWithRequestAction)).toBe(true);
+    it('getActionDate returns the date for the matching action', () => {
+      const aanvraag = getAanvraagTransformed({
+        procesAanvraagActies: [
+          {
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+            datum: '2024-06-09',
+          },
+          {
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
+            datum: '2024-06-12',
+          },
+        ],
+      });
+
+      expect(getActionDate(aanvraag, WMO_ACTIONS.IN_BEHANDELING)).toBe(
+        '2024-06-12'
+      );
+    });
+
+    it('getActionDate matches action descriptions case-insensitively', () => {
+      const aanvraag = getAanvraagTransformed({
+        procesAanvraagActies: [
+          {
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE.toUpperCase(),
+            datum: '2024-06-09',
+          },
+        ],
+      });
+
+      expect(getActionDate(aanvraag, WMO_ACTIONS.VERZOEK_MEER_INFORMATIE)).toBe(
+        '2024-06-09'
+      );
+    });
+
+    it('getActionDate is undefined when the action or date is missing', () => {
+      const withoutAction = getAanvraagTransformed({
+        procesAanvraagActies: [
+          {
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+            datum: '2024-06-09',
+          },
+        ],
+      });
+      const withoutDate = getAanvraagTransformed({
+        procesAanvraagActies: [
+          {
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
+          },
+        ],
+      });
+
+      expect(
+        getActionDate(withoutAction, WMO_ACTIONS.IN_BEHANDELING)
+      ).toBeUndefined();
+      expect(
+        getActionDate(withoutDate, WMO_ACTIONS.IN_BEHANDELING)
+      ).toBeUndefined();
+      expect(
+        getActionDate(
+          getAanvraagTransformed({ procesAanvraagActies: undefined }),
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE
+        )
+      ).toBeUndefined();
+    });
+
+    it('hasAction is true for a matching action regardless of casing', () => {
+      const aanvraag = getAanvraagTransformed({
+        procesAanvraagActieOmschrijvingen: [
+          'Melding ontvangen',
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+        ],
+      });
+
+      expect(hasAction(aanvraag, WMO_ACTIONS.VERZOEK_MEER_INFORMATIE)).toBe(
+        true
+      );
+    });
+
+    it('hasAction is false when no matching action or action list exists', () => {
+      const withoutAction = getAanvraagTransformed({
+        procesAanvraagActieOmschrijvingen: ['Melding ontvangen'],
+      });
+      const withoutActions = getAanvraagTransformed({
+        procesAanvraagActieOmschrijvingen: undefined,
+      });
+
+      expect(hasAction(withoutAction, WMO_ACTIONS.IN_BEHANDELING)).toBe(false);
+      expect(
+        hasAction(withoutActions, WMO_ACTIONS.VERZOEK_MEER_INFORMATIE)
+      ).toBe(false);
+    });
+
+    it('isMeerInformatieOntvangen is false when In behandeling predates Verzoek without a decision', () => {
+      const aanvraag = getAanvraagTransformed({
+        resultaat: null,
+        procesAanvraagActieOmschrijvingen: [
+          WMO_ACTIONS.IN_BEHANDELING,
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+        ],
+        procesAanvraagActies: [
+          {
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
+            datum: '2024-06-08',
+          },
+          {
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+            datum: '2024-06-09',
+          },
+        ],
+      });
+
+      expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(false);
+    });
+
+    it('isMeerInformatieOntvangen is true when In behandeling follows Verzoek without a decision', () => {
+      const aanvraag = getAanvraagTransformed({
+        resultaat: null,
+        procesAanvraagActieOmschrijvingen: [
+          WMO_ACTIONS.IN_BEHANDELING,
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+        ],
+        procesAanvraagActies: [
+          {
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+            datum: '2024-06-09',
+          },
+          {
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
+            datum: '2024-06-12',
+          },
+        ],
+      });
+
+      expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(true);
+    });
+
+    it('isMeerInformatieOntvangen is true when the action dates are equal', () => {
+      const aanvraag = getAanvraagTransformed({
+        resultaat: null,
+        procesAanvraagActieOmschrijvingen: [
+          WMO_ACTIONS.IN_BEHANDELING,
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+        ],
+        procesAanvraagActies: [
+          {
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+            datum: '2024-06-09',
+          },
+          {
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
+            datum: '2024-06-09',
+          },
+        ],
+      });
+
+      expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(true);
+    });
+
+    it('isMeerInformatieOntvangen is true when Verzoek has no date and there is no decision', () => {
+      const aanvraag = getAanvraagTransformed({
+        resultaat: null,
+        procesAanvraagActieOmschrijvingen: [
+          WMO_ACTIONS.IN_BEHANDELING,
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+        ],
+        procesAanvraagActies: [
+          {
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
+            datum: '2024-06-12',
+          },
+        ],
+      });
+
+      expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(true);
+    });
+
+    it('isMeerInformatieOntvangen is true when a decision exists and Verzoek is present', () => {
+      const aanvraag = getAanvraagTransformed({
+        documenten: [DOC_BESLUIT],
+        procesAanvraagActieOmschrijvingen: [
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+        ],
+      });
+
+      expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(true);
+    });
+
+    it('keeps the request document visible when its action is later than the decision', () => {
+      const aanvraag = getAanvraagTransformed({
+        documenten: [DOC_BESLUIT, DOC_MEER_INFORMATIE],
+        procesAanvraagActieOmschrijvingen: [
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+          WMO_ACTIONS.IN_BEHANDELING,
+        ],
+        procesAanvraagActies: [
+          {
+            omschrijving: WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+            datum: '2024-06-11',
+          },
+          {
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
+            datum: '2024-06-12',
+          },
+        ],
+      });
+
+      expect(isStepVisible(MEER_INFORMATIE, aanvraag)).toBe(true);
+      expect(isStepVisible(MEER_INFORMATIE_ONTVANGEN, aanvraag)).toBe(false);
+      expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(false);
+    });
+
+    it('isMeerInformatieOntvangen is false when Verzoek is missing', () => {
+      const aanvraag = getAanvraagTransformed({
+        procesAanvraagActieOmschrijvingen: [WMO_ACTIONS.IN_BEHANDELING],
+        procesAanvraagActies: [
+          {
+            omschrijving: WMO_ACTIONS.IN_BEHANDELING,
+            datum: '2024-06-12',
+          },
+        ],
+      });
+
+      expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(false);
+    });
+
+    it('isMeerInformatieOntvangen is false when In behandeling is missing and there is no decision', () => {
+      const aanvraag = getAanvraagTransformed({
+        resultaat: null,
+        procesAanvraagActieOmschrijvingen: [
+          WMO_ACTIONS.VERZOEK_MEER_INFORMATIE,
+        ],
+      });
+
+      expect(isMeerInformatieOntvangenVisible(aanvraag)).toBe(false);
     });
 
     it('isDocumentDecisionDateActive is true after WCAG threshold', () => {
@@ -205,7 +455,7 @@ describe('wmo-generic', () => {
     const transformer = getTransformerConfigBesluit(() => true, true);
 
     it('has status Besluit genomen', () => {
-      expect(transformer.status).toBe('Besluit genomen');
+      expect(transformer.status).toBe(WMO_DISPLAY_STATUS.BESLUIT_GENOMEN);
     });
 
     it('returns decision date as datePublished', () => {
