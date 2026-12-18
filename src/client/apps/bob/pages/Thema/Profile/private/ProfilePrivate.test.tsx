@@ -41,7 +41,7 @@ describe('<Profile />', () => {
   const routeEntry = themaConfig.BRP.route.path;
 
   test.each([
-    ['A', '01 januari 2030', 'A - geldig tot 01 januari 2030'],
+    ['A', '01 januari 2030', 'A (geldig tot 01 januari 2030)'],
     [null, null, 'Onbekend. Meer informatie'],
     [undefined, '01 januari 2030', 'Onbekend. Meer informatie'],
     ['', null, 'Onbekend. Meer informatie'],
@@ -187,7 +187,7 @@ describe('<Profile />', () => {
     expect(screen.getByText('Mooier')).toBeInTheDocument();
     expect(screen.getByText('Neverland')).toBeInTheDocument();
     expect(
-      screen.getByText('A - geldig tot 31 december 2024')
+      screen.getByText('A (geldig tot 31 december 2024)')
     ).toBeInTheDocument();
 
     const panelHeadings = [

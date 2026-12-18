@@ -296,7 +296,7 @@ exports[`<Profile /> > Lives in Mokum + verbintenis: displays all data 1`] = `
                 <dd
                   class="_Datalist__description_240c86 _Content_d05464 redacted"
                 >
-                  A - geldig tot 31 december 2024
+                  A (geldig tot 31 december 2024)
                 </dd>
                 <dt
                   class="_Datalist__title_240c86 _Label_d05464"

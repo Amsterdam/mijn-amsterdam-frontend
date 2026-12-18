@@ -205,7 +205,7 @@ const adres: ProfileLabels<
       }
 
       return geldigTotDatum
-        ? `${energieKlasse} - geldig tot ${geldigTotDatum}`
+        ? `${energieKlasse} (geldig tot ${geldigTotDatum})`
         : energieKlasse;
     },
   ],
