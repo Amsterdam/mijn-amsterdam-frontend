@@ -1,6 +1,4 @@
-import { capitalizeFirstLetter } from '../../../../../universal/helpers/text.ts';
 import type { Unshaped } from '../../../../../universal/types/App.types.ts';
-import { parseHTML } from '../../../../helpers/html-react-parse.tsx';
 import { Datalist } from '../../../Datalist/Datalist.tsx';
 import { GenericBase, GenericContent } from './GenericBase.tsx';
 import { Url } from './Url.tsx';
@@ -16,42 +14,30 @@ export function MyArePanelContentSport({
 }: MyArePanelContentSportProps) {
   switch (datasetId) {
     case 'sporthal':
-    case 'zwembad':
       return (
-        <GenericBase
-          title={panelItem.naam}
-          supTitle={datasetId === 'sporthal' ? 'Sporthallen' : 'Zwembaden'}
-        >
+        <GenericBase title={panelItem.naam} supTitle="Sporthallen">
           <Datalist
             rows={[
-              { label: 'Adres', content: panelItem.adres },
+              { label: 'Huisnummer', content: panelItem.huisnummer },
+              { label: 'Postcode', content: panelItem.postcode },
               {
-                label: 'E-mail',
-                content: (
-                  <Url
-                    url={`mailto:${panelItem.emailadres}`}
-                    urlTitle={panelItem.emailadres}
-                  />
-                ),
+                label: 'Toegankelijk voor minder validen',
+                content:
+                  panelItem.toegankelijkheidMindervaliden === 'Ja'
+                    ? 'Ja'
+                    : 'Nee',
               },
               {
-                label: 'Telefoonnummer',
-                content: (
-                  <Url
-                    url={`tel:${panelItem.telefoonnummer}`}
-                    urlTitle={panelItem.telefoonnummer}
-                  />
-                ),
+                label: 'Website',
+                content: <Url url={panelItem.website} />,
+                isVisible: !!panelItem.website,
               },
-              { label: 'Website', content: <Url url={panelItem.website} /> },
             ]}
           />
         </GenericBase>
       );
     case 'sportpark':
-      return (
-        <GenericBase title={panelItem.omschrijving} supTitle="Sportparken" />
-      );
+      return <GenericBase title={panelItem.naam} supTitle="Sportparken" />;
     case 'sportveld':
       return (
         <GenericBase title={panelItem.sportfunctie} supTitle="Sportvelden">
@@ -60,7 +46,7 @@ export function MyArePanelContentSport({
               { label: 'Soort ondergrond', content: panelItem.soortOndergrond },
               {
                 label: 'Sportpark',
-                content: panelItem.sportpark,
+                content: panelItem.parkNaam,
               },
             ]}
           />
@@ -75,40 +61,19 @@ export function MyArePanelContentSport({
         >
           <Datalist
             rows={[
+              { label: 'Huisnummer', content: panelItem.huisnummer },
+              { label: 'Postcode', content: panelItem.postcode },
               {
-                label: 'Omschrijving',
-                content: parseHTML(panelItem.omschrijving),
-              },
-              { label: 'Adres', content: panelItem.adres },
-              {
-                label: 'E-mail',
-                content: (
-                  <Url
-                    url={`mailto:${panelItem.emailadres}`}
-                    urlTitle={panelItem.emailadres}
-                  />
-                ),
-                isVisible: !!panelItem.emailadres,
-              },
-              {
-                label: 'Telefoonnummer',
-                content: (
-                  <Url
-                    url={`tel:${panelItem.telefoonnummer}`}
-                    urlTitle={panelItem.telefoonnummer}
-                  />
-                ),
-                isVisible: !!panelItem.telefoonnummer,
+                label: 'Toegankelijk voor minder validen',
+                content:
+                  panelItem.toegankelijkheidMindervaliden === 'Ja'
+                    ? 'Ja'
+                    : 'Nee',
               },
               {
                 label: 'Website',
                 content: <Url url={panelItem.website} />,
                 isVisible: !!panelItem.website,
-              },
-              {
-                label: 'Bijzonderheden',
-                content: panelItem.bijzonderheden,
-                isVisible: !!panelItem.bijzonderheden,
               },
             ]}
           />
@@ -138,11 +103,11 @@ export function MyArePanelContentSport({
               },
               {
                 label: 'Stadspasvergoeding jeugd',
-                content: panelItem.stadspasJeugd ? 'Ja' : 'Nee',
+                content: panelItem.stadspasJeugd === 'Ja' ? 'Ja' : 'Nee',
               },
               {
                 label: 'Aangepast sporten',
-                content: panelItem.aangepastSporten === 'True' ? 'Ja' : 'Nee',
+                content: panelItem.aangepastSporten === 'Ja' ? 'Ja' : 'Nee',
               },
               {
                 label: 'Website',
@@ -153,47 +118,39 @@ export function MyArePanelContentSport({
           />
         </GenericBase>
       );
-    case 'openbaresportplek':
+    case 'speeltoestellen':
       return (
-        <GenericBase
-          title={`${panelItem.sportvoorziening}`}
-          supTitle="Openbare sportplekken"
-        >
+        <GenericBase title={panelItem.naam} supTitle="Speeltoestellen">
           <Datalist
             rows={[
               {
-                label: 'Locatie',
-                content: capitalizeFirstLetter(panelItem.naam.toLowerCase()),
-                isVisible: !!panelItem.naam,
+                label: 'Type',
+                content: panelItem.type,
+                isVisible: !!panelItem.type,
               },
               {
-                label: 'Omschrijving',
-                content: parseHTML(panelItem.omschrijving),
-                isVisible: !!panelItem.omschrijving,
+                label: 'Activiteit',
+                content: panelItem.typeActiviteit,
+                isVisible: !!panelItem.typeActiviteit,
               },
               {
-                label: 'Soort locatie',
-                content: panelItem.soortLocatie,
-                isVisible: !!panelItem.soortLocatie,
-              },
-              {
-                label: 'Soort ondergrond',
-                content: panelItem.soortOndergrond,
-                isVisible: !!panelItem.soortOndergrond,
+                label: 'Speelplek',
+                content: panelItem.speelplekNaam,
+                isVisible: !!panelItem.speelplekNaam,
               },
             ]}
           />
         </GenericBase>
       );
-    case 'hardlooproute':
+    case 'speelplekken':
       return (
-        <GenericBase title={panelItem.naam} supTitle="Hardlooproutes">
+        <GenericBase title={panelItem.naam} supTitle="Speelplekken">
           <Datalist
             rows={[
               {
-                label: 'Lengte',
-                content: panelItem.lengte + ' km',
-                isVisible: !!panelItem.lengte,
+                label: 'Oppervlakte',
+                content: panelItem.oppervlakte,
+                isVisible: !!panelItem.oppervlakte,
               },
             ]}
           />

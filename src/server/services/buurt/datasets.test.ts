@@ -1,97 +1,13 @@
 import nock from 'nock';
 
-import { remoteApiHost } from '../../../testing/setup.ts';
 import type { DatasetConfig } from './datasets.ts';
 import {
+  datasetEndpoints,
   fetchMeldingenBuurt,
-  transformHardlooproutesResponse,
   transformMeldingenBuurtResponse,
 } from './datasets.ts';
-import type { DsoApiResponse } from './dso-helpers.ts';
 
 describe('Custom dataset tranformations', () => {
-  it('Should group distance of hardlooproute', () => {
-    const sourceResponse = {
-      _embedded: {
-        hardlooproute: [
-          {
-            id: 1,
-            lengte: 2.6,
-            geometry: { coordinates: [1, 2], type: 'Point' },
-          },
-          {
-            id: 2,
-            lengte: 5.5,
-            geometry: { coordinates: [1, 2], type: 'Point' },
-          },
-          {
-            id: 3,
-            lengte: 9,
-            geometry: { coordinates: [1, 2], type: 'Point' },
-          },
-          {
-            id: 4,
-            lengte: 11,
-            geometry: { coordinates: [1, 2], type: 'Point' },
-          },
-        ],
-      },
-    };
-
-    const transformedFeatures = [
-      {
-        geometry: { coordinates: [1, 2], type: 'Point' },
-        properties: {
-          lengte: '0-5 km',
-          id: '1',
-          datasetId: 'hardlooproute',
-        },
-        type: 'Feature',
-      },
-      {
-        geometry: { coordinates: [1, 2], type: 'Point' },
-        properties: {
-          lengte: '0-5 km',
-          id: '2',
-          datasetId: 'hardlooproute',
-        },
-        type: 'Feature',
-      },
-      {
-        geometry: { coordinates: [1, 2], type: 'Point' },
-        properties: {
-          lengte: '6-10 km',
-          id: '3',
-          datasetId: 'hardlooproute',
-        },
-        type: 'Feature',
-      },
-      {
-        geometry: { coordinates: [1, 2], type: 'Point' },
-        properties: {
-          lengte: 'Meer dan 10 km',
-          id: '4',
-          datasetId: 'hardlooproute',
-        },
-        type: 'Feature',
-      },
-    ];
-
-    const config: DatasetConfig = {
-      featureType: 'Point',
-      triesUntilConsiderdStale: 5,
-      listUrl: remoteApiHost,
-    };
-
-    const result = transformHardlooproutesResponse(
-      'hardlooproute',
-      config,
-      sourceResponse as unknown as DsoApiResponse
-    );
-
-    expect(result).toStrictEqual(transformedFeatures);
-  });
-
   test('fetchMeldingenBuurt:success', async () => {
     const baseUrl =
       'https://api.meldingen.amsterdam.nl/signals/v1/public/signals';
@@ -208,6 +124,39 @@ describe('Custom dataset tranformations', () => {
       content: null,
       message: 'Failed to fetch meldingen buurt data',
       status: 'ERROR',
+    });
+  });
+
+  describe('Sport v2 dataset endpoints', () => {
+    it('uses the v2 tables and filters combined indoor locations by type', () => {
+      const getListUrl = (endpoint: DatasetConfig) =>
+        typeof endpoint.listUrl === 'function'
+          ? endpoint.listUrl(endpoint)
+          : endpoint.listUrl;
+
+      for (const endpoint of [
+        datasetEndpoints.sportaanbieder,
+        datasetEndpoints.sportpark,
+        datasetEndpoints.sportveld,
+        datasetEndpoints.gymzaal,
+        datasetEndpoints.sportzaal,
+        datasetEndpoints.sporthal,
+        datasetEndpoints.speeltoestellen,
+        datasetEndpoints.speelplekken,
+      ]) {
+        expect(getListUrl(endpoint)).toContain('/v1/sport/v2/');
+        expect(endpoint.detailUrl).toContain('/v1/sport/v2/');
+      }
+
+      expect(
+        new URL(getListUrl(datasetEndpoints.gymzaal)).searchParams.get('type')
+      ).toBe('Gymzaal');
+      expect(
+        new URL(getListUrl(datasetEndpoints.sportzaal)).searchParams.get('type')
+      ).toBe('Sportzaal');
+      expect(
+        new URL(getListUrl(datasetEndpoints.sporthal)).searchParams.get('type')
+      ).toBe('Sporthal');
     });
   });
 

@@ -14,7 +14,6 @@ import {
   IconAfvalRest,
   IconAfvalTextiel,
   IconAuto,
-  IconBasketbal,
   IconBekendmaking,
   IconBread,
   IconCivieleConstructies,
@@ -23,8 +22,6 @@ import {
   IconGeneral,
   IconGroenWater,
   IconGymzaal,
-  IconHardlopen,
-  IconJeuDeBoules,
   IconMeldingen,
   IconOverig,
   IconOverlastBedrijven,
@@ -39,12 +36,8 @@ import {
   IconSportveld,
   IconSportzaal,
   IconTafeltennis,
-  IconTennis,
-  IconVoetbal,
-  IconVolleybal,
   IconWegenVerkeerStraatmeubilair,
   IconWior,
-  IconZwembad,
 } from '../../assets/icons/map/index.tsx';
 import styles from './Datasets.module.scss';
 
@@ -147,16 +140,6 @@ export const datasetIcons: Record<
         <IconSportzaal fill={Colors.white} />
       </DatasetIcon>
     ),
-    zwembad: (
-      <DatasetIcon className={styles.DatasetIcon__valid}>
-        <IconZwembad fill={Colors.white} />
-      </DatasetIcon>
-    ),
-    hardlooproute: (
-      <DatasetIcon className={styles.DatasetIcon__valid}>
-        <IconHardlopen fill={Colors.white} />
-      </DatasetIcon>
-    ),
     sportveld: (
       <DatasetIcon className={styles.DatasetIcon__valid}>
         <IconSportveld fill={Colors.white} />
@@ -167,46 +150,14 @@ export const datasetIcons: Record<
         <IconGeneral fill={Colors.white} />
       </DatasetIcon>
     ),
-    openbaresportplek: (
+    speeltoestellen: (
       <DatasetIcon className={styles.DatasetIcon__valid}>
         <IconFitness fill={Colors.white} />
       </DatasetIcon>
     ),
-  },
-  openbaresportplek: {
-    voetbal: (
+    speelplekken: (
       <DatasetIcon className={styles.DatasetIcon__valid}>
-        <IconVoetbal fill={Colors.white} />
-      </DatasetIcon>
-    ),
-    beachvolley: (
-      <DatasetIcon className={styles.DatasetIcon__valid}>
-        <IconVolleybal fill={Colors.white} />
-      </DatasetIcon>
-    ),
-    basketbal: (
-      <DatasetIcon className={styles.DatasetIcon__valid}>
-        <IconBasketbal fill={Colors.white} />
-      </DatasetIcon>
-    ),
-    'fitness / bootcamp': (
-      <DatasetIcon className={styles.DatasetIcon__valid}>
-        <IconFitness fill={Colors.white} />
-      </DatasetIcon>
-    ),
-    tennis: (
-      <DatasetIcon className={styles.DatasetIcon__valid}>
-        <IconTennis fill={Colors.white} />
-      </DatasetIcon>
-    ),
-    'jeu de boules': (
-      <DatasetIcon className={styles.DatasetIcon__valid}>
-        <IconJeuDeBoules fill={Colors.white} />
-      </DatasetIcon>
-    ),
-    overig: (
-      <DatasetIcon className={styles.DatasetIcon__valid}>
-        <IconOverig fill={Colors.white} />
+        <IconSportpark fill={Colors.white} />
       </DatasetIcon>
     ),
     skate: (
@@ -377,10 +328,10 @@ export function getIconHtml(feature: MaPointFeature) {
     case 'sporthal':
     case 'sportpark':
     case 'sportzaal':
-    case 'zwembad':
-    case 'hardlooproute':
     case 'sportveld':
     case 'sportaanbieder':
+    case 'speeltoestellen':
+    case 'speelplekken':
       childId = datasetId;
       datasetId = 'sport';
       break;
@@ -388,12 +339,6 @@ export function getIconHtml(feature: MaPointFeature) {
       childId = getIconChildIdFromValue(
         datasetId,
         feature.properties.fractie_omschrijving as string
-      );
-      break;
-    case 'openbaresportplek':
-      childId = getIconChildIdFromValue(
-        datasetId,
-        feature.properties.sportvoorziening as string
       );
       break;
     case 'parkeerzones':

@@ -163,23 +163,44 @@ export const DATASETS: DatasetCategories = {
           },
         },
       },
-      zwembad: { title: 'Zwembaden' },
-      sporthal: { title: 'Sporthal' },
-      gymzaal: {
-        title: 'Gymzaal',
+      speeltoestellen: {
+        title: 'Speeltoestellen',
         filters: {
-          indicatieToegankelijkMindervaliden: {
+          typeActiviteit: {
+            title: 'Activiteit',
+            sort: 'asc',
+          },
+          type: {
+            title: 'Type',
+            sort: 'asc',
+          },
+        },
+      },
+      speelplekken: { title: 'Speelplekken' },
+      sporthal: {
+        title: 'Sporthal',
+        filters: {
+          toegankelijkheidMindervaliden: {
             title: 'Toegankelijk voor minder validen',
             sort: 'asc',
             valueConfig: {
-              '': { title: 'Nee' },
+              Null: { title: 'Onbekend' },
+              True: { title: 'Ja' },
+              False: { title: 'Nee' },
             },
           },
-          indicatieVoorzieningenMindervaliden: {
-            title: 'Voorzieningen voor minder validen',
+        },
+      },
+      gymzaal: {
+        title: 'Gymzaal',
+        filters: {
+          toegankelijkheidMindervaliden: {
+            title: 'Toegankelijk voor minder validen',
             sort: 'asc',
             valueConfig: {
-              '': { title: 'Nee' },
+              Null: { title: 'Onbekend' },
+              True: { title: 'Ja' },
+              False: { title: 'Nee' },
             },
           },
         },
@@ -187,57 +208,14 @@ export const DATASETS: DatasetCategories = {
       sportzaal: {
         title: 'Sportzaal',
         filters: {
-          type: {
-            title: 'Type',
-            sort: 'asc',
-          },
-          indicatieToegankelijkMindervaliden: {
+          toegankelijkheidMindervaliden: {
             title: 'Toegankelijk voor minder validen',
             sort: 'asc',
             valueConfig: {
-              '': { title: 'Nee' },
-            },
-          },
-          indicatieVoorzieningenMindervaliden: {
-            title: 'Voorzieningen voor minder validen',
-            sort: 'asc',
-            valueConfig: {
-              '': { title: 'Nee' },
-            },
-          },
-        },
-      },
-      openbaresportplek: {
-        title: 'Openbare sportplek',
-        filters: {
-          sportvoorziening: {
-            sort: 'asc',
-            valueConfig: {
               Null: { title: 'Onbekend' },
+              True: { title: 'Ja' },
+              False: { title: 'Nee' },
             },
-          },
-          soortOndergrond: {
-            title: 'Soort ondergrond',
-            sort: 'asc',
-            valueConfig: {
-              '': { title: 'Onbekend' },
-            },
-          },
-          soortLocatie: {
-            title: 'Soort locatie',
-            sort: 'asc',
-            valueConfig: {
-              '': { title: 'Onbekend' },
-            },
-          },
-        },
-      },
-      hardlooproute: {
-        title: 'Hardlooproutes',
-        filters: {
-          lengte: {
-            title: 'Lengte',
-            sort: 'asc',
           },
         },
       },

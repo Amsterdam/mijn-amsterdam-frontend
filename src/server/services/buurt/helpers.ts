@@ -518,8 +518,6 @@ export function getFeaturePolylineColor(
       }
     case 'sportpark':
       return 'green';
-    case 'hardlooproute':
-      return 'purple';
     case 'wior':
       return '#FEC813';
     default:
