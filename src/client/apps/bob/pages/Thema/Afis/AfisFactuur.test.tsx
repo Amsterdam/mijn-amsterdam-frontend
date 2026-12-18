@@ -6,7 +6,7 @@ import type {
   AfisThemaResponse,
 } from '../../../../../../server/services/afis/afis-types.ts';
 import { bffApi } from '../../../../../../testing/utils.ts';
-import type { ApiResponse } from '../../../../../../universal/helpers/api.ts';
+import type { ApiSuccessResponse } from '../../../../../../universal/helpers/api.ts';
 import { MockApp } from '../../MockApp.tsx';
 import { AfisFactuur } from './AfisFactuur.tsx';
 
@@ -40,7 +40,7 @@ const eMandate: AfisEMandateFrontend = {
   link: { to: '', title: '' },
 };
 
-const testState: Record<'AFIS', ApiResponse<AfisThemaResponse>> = {
+const testState: Record<'AFIS', ApiSuccessResponse<AfisThemaResponse>> = {
   AFIS: {
     status: 'OK',
     content: {
@@ -98,10 +98,6 @@ describe('<AfisFactuur />', () => {
     expect(screen.getByText(mockFactuur.statusDescription)).toBeInTheDocument();
     expect(screen.getByText('Incassomachtiging kenmerk')).toBeInTheDocument();
     expect(screen.getByText(eMandate.eMandateIdSource!)).toBeInTheDocument();
-    expect(screen.getByText('Incassomachtiging status')).toBeInTheDocument();
-    expect(
-      await screen.findByText('Actief sinds 22 april 2023.')
-    ).toBeInTheDocument();
   });
 
   test('renders factuur details correctly when eMandate is not found', async () => {
@@ -113,8 +109,83 @@ describe('<AfisFactuur />', () => {
 
     expect(screen.getByText('Incassomachtiging kenmerk')).toBeInTheDocument();
     expect(screen.getByText(eMandate.eMandateIdSource!)).toBeInTheDocument();
-    expect(screen.getByText('Incassomachtiging status')).toBeInTheDocument();
-    expect(await screen.findByText('Niet meer actief')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Incassomachtiging status')
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Niet meer actief')).not.toBeInTheDocument();
+  });
+
+  test('hides overdue status for termijnen when the eMandate is stopped', async () => {
+    const termijnenFactuur: AfisFactuurType = {
+      ...mockFactuur,
+      status: 'factuur-in-termijnen',
+      termijnen: [
+        {
+          term: '1',
+          paymentDueDate: '2023-10-01',
+          paymentDueDateFormatted: '2023-10-01',
+          debtClearingDate: null,
+          debtClearingDateFormatted: null,
+          amountOriginal: '10.00',
+          amountOriginalFormatted: '€ 10,00',
+          paymentStatus: 'Openstaand - termijn verstreken',
+          statusDescription: '01 - € 10,00\nOpenstaand - termijn verstreken',
+        },
+        {
+          term: '2',
+          paymentDueDate: '2023-10-15',
+          paymentDueDateFormatted: '2023-10-15',
+          debtClearingDate: '2023-10-01',
+          debtClearingDateFormatted: '2023-10-01',
+          amountOriginal: '15.00',
+          amountOriginalFormatted: '€ 15,00',
+          paymentStatus: 'Betaald op 2023-10-01',
+          statusDescription: '02 - € 15,00\nBetaald op 2023-10-01',
+        },
+      ],
+    };
+    const termijnenTestState: Record<
+      'AFIS',
+      ApiSuccessResponse<AfisThemaResponse>
+    > = {
+      AFIS: {
+        ...testState.AFIS,
+        content: {
+          ...testState.AFIS.content!,
+          facturen: {
+            open: {
+              facturen: [termijnenFactuur],
+              count: 1,
+              state: 'open',
+            },
+            afgehandeld: null,
+            overgedragen: null,
+          },
+        },
+      },
+    };
+    mockEmandatesApiRequest([{ ...eMandate, status: '0' }]);
+
+    render(
+      <MockApp
+        routeEntry={`/afis/factuur/${termijnenFactuur.factuurNummer}/open`}
+        routePath={routePath}
+        component={AfisFactuur}
+        state={termijnenTestState}
+      />
+    );
+
+    expect(
+      await screen.findByText(/Deze automatische incasso is gestopt/)
+    ).toBeInTheDocument();
+    expect(screen.getByText('Termijnen')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Openstaand - termijn verstreken')
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Status' })).toBeVisible();
+    expect(screen.getByText('Betaald op 2023-10-01')).toBeInTheDocument();
+    expect(screen.getByText('1')).toBeInTheDocument();
+    expect(screen.getByText('€ 10,00')).toBeInTheDocument();
   });
 
   test('shows warning when factuur is not found', async () => {
