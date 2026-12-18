@@ -66,7 +66,7 @@ async function fetchEnergieLabelForAddress(adress: EnergieLabelAddress) {
   const params = {
     postcode: adress.postcode,
     huisnummer: adress.huisnummer,
-    // Missing suffixes must be filtered too, otherwise neighbouring dwellings match.
+    // Also filter for missing letters and additions to avoid matching other homes.
     ...(adress.huisletter
       ? { huisletter: adress.huisletter }
       : { 'huisletter[isnull]': true }),
