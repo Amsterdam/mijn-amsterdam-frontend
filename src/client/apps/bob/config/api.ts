@@ -109,6 +109,7 @@ export const ErrorNames: Record<string /* ApiStateKey */, string> = {
   WPI_TONK: 'Aanvraag TONK',
   WPI_TOZO: 'Aanvraag Tozo',
 
+  WONEN_energieLabel: 'Energielabel',
   WONEN_vve: 'Vereniging van Eigenaren (VvE)',
 };
 
