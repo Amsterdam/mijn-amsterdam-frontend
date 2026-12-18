@@ -215,7 +215,28 @@ describe('fetchAfisNotifications', () => {
     expect(result.content?.notifications).toEqual([]);
   });
 
-  it('does not present a partial total when the open invoices of a vestiging are missing', async () => {
+  it('shows an unavailable notification when the open invoices of the only vestiging are missing', async () => {
+    (fetchIsKnownInAFIS as Mock).mockResolvedValue(
+      apiSuccessResult({
+        isKnown: true,
+        businessPartnerIdEncrypted: null,
+        facturen: null,
+        vestigingen: [vestiging('000038509490', [], ['open'])],
+      })
+    );
+
+    const result = await fetchAfisNotifications(
+      getAuthProfileAndToken('commercial')
+    );
+
+    expect(result.content?.notifications).toEqual([
+      expect.objectContaining({
+        title: 'Aantal openstaande facturen niet beschikbaar',
+      }),
+    ]);
+  });
+
+  it('has no notification when the open invoices of one of multiple vestigingen are missing', async () => {
     (fetchIsKnownInAFIS as Mock).mockResolvedValue(
       apiSuccessResult({
         isKnown: true,
@@ -234,14 +255,7 @@ describe('fetchAfisNotifications', () => {
       getAuthProfileAndToken('commercial')
     );
 
-    expect(result.content?.notifications).toEqual([
-      expect.objectContaining({
-        title: 'Aantal openstaande facturen niet beschikbaar',
-      }),
-    ]);
-    expect(result.content?.notifications[0].description).not.toContain(
-      '1 openstaande'
-    );
+    expect(result.content?.notifications).toEqual([]);
   });
 
   it('has no notification when there are no open invoices', async () => {
