@@ -1,6 +1,5 @@
 import {
   Alert,
-  Button,
   Grid,
   Heading,
   Link,
@@ -154,7 +153,6 @@ function AfisBetaalVoorkeurenContent() {
     businesspartnerDetails,
     businessPartnerDetailsLabels,
     hasBusinessPartnerDetailsError,
-    refetchBusinessPartnerDetails,
     hasFailedFullNameDependency,
     hasFailedPhoneDependency,
     isLoadingBusinessPartnerDetails,
