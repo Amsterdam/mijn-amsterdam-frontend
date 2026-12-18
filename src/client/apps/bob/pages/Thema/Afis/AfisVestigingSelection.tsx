@@ -4,9 +4,9 @@ import { Alert, Paragraph } from '@amsterdam/design-system-react';
 
 import type { AfisVestiging } from '../../../../../../server/services/afis/afis-types.ts';
 import { isError } from '../../../../../../universal/helpers/api.ts';
+import { DataView } from '../../../../../components/DataView/DataView.tsx';
 import { MaRouterLink } from '../../../../../components/MaLink/MaLink.tsx';
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
-import { TableV2 } from '../../../../../components/Table/TableV2.tsx';
 import type { DisplayProps } from '../../../../../components/Table/TableV2.types.ts';
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
@@ -23,6 +23,7 @@ const AFIS_COUNT_NOT_AVAILABLE = 'Niet beschikbaar';
 
 type AfisVestigingTableRow = {
   id: string;
+  title: string;
   vestiging: ReactNode;
   vestigingsnummer: string;
   aantalFacturen: string;
@@ -38,8 +39,9 @@ const vestigingDisplayProps: DisplayProps<AfisVestigingTableRow> = {
   },
   colWidths: {
     large: ['40%', '20%', '20%', '20%'],
-    small: ['100%', '0', '0', '0'],
+    small: ['100%', '100%', '0', '0'],
   },
+  enableMobileListView: true,
 };
 
 function displayCount(count: number | null) {
@@ -56,6 +58,7 @@ function getVestigingRow(
   );
   return {
     id: vestiging.id,
+    title: vestiging.title,
     vestiging: (
       <MaRouterLink
         maVariant="fatNoUnderline"
@@ -128,7 +131,7 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
               {AFIS_COUNT_NOT_AVAILABLE}&quot;.
             </Alert>
           )}
-          <TableV2
+          <DataView
             caption="Vestigingen"
             contentAfterTheCaption={
               <Paragraph size="small" className="ams-mb-m">
