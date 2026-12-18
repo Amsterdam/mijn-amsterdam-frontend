@@ -193,8 +193,12 @@ const adres: ProfileLabels<
         return null;
       }
 
-      const energieKlasse = adres?.energieLabel?.energieKlasse;
-      const geldigTotDatum = adres?.energieLabel?.geldigTotDatum;
+      if (!adres?.energieLabel) {
+        return null;
+      }
+
+      const energieKlasse = adres.energieLabel.energieKlasse;
+      const geldigTotDatum = adres.energieLabel.geldigTotDatum;
 
       if (!energieKlasse) {
         return unknownEnergyLabelMessage;
