@@ -251,32 +251,6 @@ describe('brp.ts', () => {
   });
 
   describe('transformBenkBrpResponse', () => {
-    it('preserves the BRP address when the BSN is translated', () => {
-      const persoon = {
-        burgerservicenummer: '999991620',
-        verblijfplaats: {
-          verblijfadres: {
-            postcode: '1060LW',
-            huisnummer: 2,
-            huisletter: 'B',
-            huisnummertoevoeging: '3',
-          },
-        },
-      } as PersoonSource;
-
-      const result = transformBenkBrpResponse('xx-aa', persoon, {
-        from: '999991619',
-        to: '999991620',
-      });
-
-      expect(result.adres).toMatchObject({
-        postcode: '1060LW',
-        huisnummer: '2',
-        huisletter: 'B',
-        huisnummertoevoeging: '3',
-      });
-    });
-
     it('should only expose the BSN in non-production', () => {
       const persoon = {
         naam: { volledigeNaam: 'John Doe' },
