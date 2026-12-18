@@ -118,7 +118,11 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
       pageContentMain={
         <PageContentCell>
           {isIncomplete && (
-            <Alert headingLevel={2} heading="Niet alle gegevens beschikbaar">
+            <Alert
+              headingLevel={2}
+              heading="Niet alle gegevens beschikbaar"
+              className="ams-mb-m"
+            >
               Wij kunnen nu niet alle facturen ophalen. Waar een aantal niet
               beschikbaar is, ziet u bij de vestiging &quot;
               {AFIS_COUNT_NOT_AVAILABLE}&quot;.

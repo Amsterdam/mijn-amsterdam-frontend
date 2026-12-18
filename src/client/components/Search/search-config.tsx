@@ -110,9 +110,6 @@ export interface ApiSearchConfig {
 
   // Whether or not this api is active
   isEnabled?: boolean;
-
-  // A notice shown with the search results when this api's data is incomplete, so missing results are not mistaken for "no results".
-  getIncompleteNotice?: (apiContent: ApiBaseItem) => string | null;
 }
 
 // Used any here because the shape of the items can differ greatly between different API's and it's not worth the effort to type them all at the moment.
@@ -412,26 +409,17 @@ export const apiSearchConfigs: ApiSearchConfig[] = [
         factuur.afzender,
       ]),
     getApiBaseItems: (data: AfisThemaResponse) => {
-      const overviews = data?.vestigingen
-        ? data.vestigingen.map((vestiging) => vestiging.facturen)
-        : [data?.facturen];
-      return overviews.flatMap((facturen) =>
-        facturen
-          ? Object.values(facturen).flatMap(
-              (byState) => byState?.facturen ?? []
-            )
-          : []
-      );
+      if (data?.facturen) {
+        return Object.values(data.facturen).flatMap(
+          (byState) => byState?.facturen ?? []
+        );
+      }
+      return [];
     },
-    getIncompleteNotice: (data: AfisThemaResponse) =>
-      data?.vestigingen?.some((vestiging) => vestiging.failedStates.length)
-        ? 'Niet alle facturen konden worden doorzocht. Probeer het later opnieuw.'
-        : null,
     displayTitle: (item: AfisFactuurFrontend) => {
       return (term: string) => {
         return displayLinkToSearchResult(term, [
           `Factuur ${item.factuurNummer}`,
-          ...(item.vestigingTitle ? [item.vestigingTitle] : []),
           item.paymentDueDateFormatted,
           item.statusDescription,
         ]);

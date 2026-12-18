@@ -360,7 +360,6 @@ describe('Search hooks and helpers', () => {
     expect(result.current).toEqual({
       resultsAM: [],
       resultsMA: [],
-      incompleteNotices: [],
       setTerm: expect.any(Function),
       term: '',
     });

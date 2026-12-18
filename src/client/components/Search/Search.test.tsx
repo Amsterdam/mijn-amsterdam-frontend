@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import nock from 'nock';
-import { afterEach, describe, expect, it, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 
 import { bffApi } from '../../../testing/utils.ts';
 import type { AppState } from '../../../universal/types/App.types.ts';
@@ -127,56 +127,6 @@ describe('<Search />', () => {
     );
 
     expect(onFinishCallback).toHaveBeenCalledWith('Resultaat geklikt');
-  });
-
-  it('Shows a notice with the Mijn Amsterdam results when not all invoices could be searched', async () => {
-    mockSearchConfig();
-    mockSwiftSearch();
-
-    const user = userEvent.setup();
-    const screen = render(
-      <MockApp
-        state={
-          {
-            AFIS: {
-              status: 'OK',
-              content: {
-                isKnown: true,
-                businessPartnerIdEncrypted: null,
-                facturen: null,
-                vestigingen: [
-                  {
-                    id: 'onbekend',
-                    vestigingsnummer: null,
-                    name: null,
-                    title: 'Onbekende vestiging',
-                    accountCount: 1,
-                    businessPartnerIdEncrypted: 'bp',
-                    facturenScopeEncrypted: 'scope',
-                    facturen: null,
-                    facturenCount: { total: null, open: null },
-                    failedStates: ['open'],
-                  },
-                ],
-              },
-            },
-          } as unknown as AppState
-        }
-        routePath="/"
-        routeEntry="/"
-        component={Search}
-      />
-    );
-
-    await screen.findByPlaceholderText('Zoeken naar...');
-    await user.keyboard('factuur');
-
-    expect(
-      await screen.findByText(
-        'Niet alle facturen konden worden doorzocht. Probeer het later opnieuw.'
-      )
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
   test('Clear search input', async () => {

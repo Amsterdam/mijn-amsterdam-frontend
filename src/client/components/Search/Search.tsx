@@ -3,17 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Button,
   Heading,
-  Icon,
   Link,
   Paragraph,
-  Row,
   UnorderedList,
 } from '@amsterdam/design-system-react';
-import {
-  CloseIcon,
-  InfoIcon,
-  SearchIcon,
-} from '@amsterdam/design-system-react-icons';
+import { CloseIcon, SearchIcon } from '@amsterdam/design-system-react-icons';
 import classnames from 'classnames';
 import { useNavigate } from 'react-router';
 import { useDebouncedCallback } from 'use-debounce';
@@ -38,7 +32,6 @@ interface ResultSetProps {
   isLoading?: boolean;
   term: string;
   extendedResults?: boolean;
-  notices?: string[];
   onClickResult?: (
     result: SearchEntry,
     resultNumber: number,
@@ -55,7 +48,6 @@ export function ResultSet({
   term,
   extendedResults = false,
   totalResultsCount,
-  notices = [],
   onClickResult,
 }: ResultSetProps) {
   return (
@@ -110,14 +102,6 @@ export function ResultSet({
           );
         })}
       </UnorderedList>
-      {!!term &&
-        !isLoading &&
-        notices.map((notice) => (
-          <Row key={notice} gap="x-small" className={styles.ResultNotice}>
-            <Icon svg={InfoIcon} size="small" />
-            <Paragraph size="small">{notice}</Paragraph>
-          </Row>
-        ))}
     </div>
   );
 }
@@ -156,7 +140,6 @@ export function Search({
     setTerm: setTerm_,
     resultsMA,
     resultsAM,
-    incompleteNotices,
   } = useSearchIndex(extendedAMResults);
 
   const setTerm = useCallback(
@@ -332,7 +315,6 @@ export function Search({
               results={resultsMA.slice(0, maxResultCountDisplay / 2) || []}
               totalResultsCount={resultsMA.length || 0}
               noResultsMessage="Niets gevonden op Mijn Amsterdam"
-              notices={incompleteNotices}
               onClickResult={() => onFinish('Resultaat geklikt')}
             />
             <ResultSet
