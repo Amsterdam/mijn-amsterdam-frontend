@@ -317,7 +317,6 @@ export function Search({
               noResultsMessage="Niets gevonden op Mijn Amsterdam"
               onClickResult={() => onFinish('Resultaat geklikt')}
             />
-
             <ResultSet
               title="Overige informatie op Amsterdam.nl"
               term={term}

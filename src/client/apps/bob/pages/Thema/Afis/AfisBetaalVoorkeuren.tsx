@@ -18,12 +18,14 @@ import type { DisplayProps } from '../../../../../components/Table/TableV2.types
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { ThemaPaginaDataView } from '../../../../../components/Thema/ThemaPaginaDataView.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
+import { NotFound } from '../../NotFound/NotFound.tsx';
 import styles from './AfisBetaalVoorkeuren.module.scss';
 import { AfisEmandateRefetchInterval } from './AfisEmandateFetchInterval.tsx';
 import { useAfisBetaalVoorkeurenData } from './useAfisBetaalVoorkeurenData.tsx';
 import { useSignRequestPayloadStorage } from './useAfisEMandatesSignRequest.tsx';
 import { useAfisEMandatesApi } from './useAfisEmandatesApi.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
+import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
 
 type AfisBusinessPartnerProps = {
   businesspartner: Omit<
@@ -87,14 +89,18 @@ function AfisBusinessPartnerDetails({
   );
 }
 
-function AfisMultipleVestigingenDisclaimer({
-  className,
-}: {
-  className?: string;
-}) {
+export function AfisBetaalVoorkeuren() {
+  const { isVestigingNotFound } = useAfisVestigingContext();
+  if (isVestigingNotFound) {
+    return <NotFound />;
+  }
+  return <AfisBetaalVoorkeurenContent />;
+}
+
+function AfisMultipleVestigingenDisclaimer() {
   return (
     <Alert
-      className={className}
+      className="ams-mb-m"
       severity="warning"
       heading="Inzage in uw betaalvoorkeuren van de gemeente Amsterdam"
       headingLevel={2}
@@ -107,7 +113,26 @@ function AfisMultipleVestigingenDisclaimer({
   );
 }
 
-export function AfisBetaalVoorkeuren() {
+function AfisMultipleDebiteurnummersInfo() {
+  return (
+    <PageContentCell>
+      <Alert
+        heading="Meerdere debiteurnummers"
+        headingLevel={3}
+        className="ams-mb-m"
+      >
+        <Paragraph>
+          Deze vestiging heeft meerdere debiteurnummers. Hieronder ziet u de
+          facturatiegegevens en automatische incasso&apos;s van één
+          debiteurnummer. De facturen van alle debiteurnummers ziet u in het
+          overzicht van deze vestiging.
+        </Paragraph>
+      </Alert>
+    </PageContentCell>
+  );
+}
+
+function AfisBetaalVoorkeurenContent() {
   const {
     businessPartnerIdEncrypted,
     isThemaPaginaError,
@@ -117,6 +142,7 @@ export function AfisBetaalVoorkeuren() {
     themaConfig,
     themaId,
     belastingenLinkListItem,
+    vestiging,
     showMultipleVestigingenDisclaimer,
   } = useAfisThemaData();
 
@@ -141,7 +167,6 @@ export function AfisBetaalVoorkeuren() {
   } = useAfisEMandatesApi();
 
   const payloadStorage = useSignRequestPayloadStorage();
-
   const isLoadingAllAPis =
     isThemaPaginaLoading ||
     isLoadingBusinessPartnerDetails ||
@@ -185,7 +210,7 @@ export function AfisBetaalVoorkeuren() {
   const pageContentTop = (
     <PageContentCell spanWide={8}>
       {showMultipleVestigingenDisclaimer && (
-        <AfisMultipleVestigingenDisclaimer className="ams-mb-m" />
+        <AfisMultipleVestigingenDisclaimer />
       )}
       <Paragraph className="ams-mb-m">
         Hieronder kunt u uw gegevens bekijken en een automatische incasso
@@ -230,6 +255,9 @@ export function AfisBetaalVoorkeuren() {
 
   const pageContentMain = (
     <>
+      {!!vestiging && vestiging.accountCount > 1 && (
+        <AfisMultipleDebiteurnummersInfo />
+      )}
       <AfisBusinessPartnerDetails
         businesspartner={businesspartnerDetails}
         labels={businessPartnerDetailsLabels}

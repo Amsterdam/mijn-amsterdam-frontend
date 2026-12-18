@@ -87,40 +87,43 @@ describe('<AfisBetaalVoorkeuren />', () => {
     });
   });
 
-  test('Shows multiple vestigingen disclaimer when enabled', async () => {
+  it('shows account data without an account selector for restricted users', async () => {
     const stateWithMultipleVestigingen = {
       ...testState,
       AFIS: {
         ...testState.AFIS,
         content: {
           ...testState.AFIS.content,
-          showMultipleVestigingenDisclaimer: true,
+          isRestricted: true,
+          accounts: [
+            {
+              id: 'restricted-account',
+              name: 'Vestiging Oost',
+              vestigingsnummer: '000038509490',
+              businessPartnerIdEncrypted,
+            },
+          ],
         },
       },
     } as AppState;
 
-    const screen = render(<Component state={stateWithMultipleVestigingen} />);
+    const screen = render(
+      <MockApp
+        routeEntry="/facturen-en-betalen/vestiging/restricted-account/betaalvoorkeuren"
+        routePath="/facturen-en-betalen/vestiging/:zakenpartnernummer/betaalvoorkeuren"
+        component={AfisBetaalVoorkeuren}
+        state={stateWithMultipleVestigingen}
+      />
+    );
 
     await waitFor(() => {
-      expect(
-        screen.getByText(
-          'Inzage in uw betaalvoorkeuren van de gemeente Amsterdam'
-        )
-      ).toBeInTheDocument();
+      expect(screen.getByText('someone@example.org')).toBeInTheDocument();
     });
-  });
-
-  test('Does not show multiple vestigingen disclaimer by default', async () => {
-    const screen = render(<Component />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Taxon Expeditions BV')).toBeInTheDocument();
-    });
-
     expect(
-      screen.queryByText(
-        'Inzage in uw betaalvoorkeuren van de gemeente Amsterdam'
-      )
+      screen.queryByRole('combobox', { name: 'Vestiging' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('combobox', { name: 'Vestiging' })
     ).not.toBeInTheDocument();
   });
 });

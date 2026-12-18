@@ -57,6 +57,11 @@ describe('AfisFacturenTables', () => {
       facturenByState: {
         open: { count: 3, facturen: [{ id: 1 }, { id: 2 }, { id: 3 }] },
       },
+      dependencyErrors: {
+        open: false,
+        afgehandeld: false,
+        overgedragen: false,
+      },
       tableConfig: {
         open: {
           title: 'Open facturen',

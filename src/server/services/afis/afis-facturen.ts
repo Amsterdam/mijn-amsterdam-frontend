@@ -3,9 +3,11 @@ import { parseISO } from 'date-fns/parseISO';
 import { Decimal } from 'decimal.js';
 import { generatePath } from 'react-router';
 import slug from 'slugme';
-import thenby from 'thenby';
 
-import { themaConfig } from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
+import {
+  sortAfisFacturen,
+  themaConfig,
+} from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
 import {
   type ApiResponse,
   apiErrorResult,
@@ -47,6 +49,7 @@ import type {
   AfisFactuurTermijn,
   AfisInvoicesPartialPaymentsSource,
   AfisInvoicesSource,
+  BusinessPartnerId,
   XmlNullable,
 } from './afis-types.ts';
 
@@ -253,6 +256,7 @@ function transformFactuur(
   state: AfisFactuurState,
   sourceInvoice: XmlNullable<AfisFactuurPropertiesSource>,
   sessionID: SessionID,
+  businessPartnerID: BusinessPartnerId,
   deelbetalingen?: AfisFactuurDeelbetalingen
 ): AfisFactuur {
   const invoice = replaceXmlNulls(sourceInvoice);
@@ -265,7 +269,7 @@ function transformFactuur(
   if (isFactuurCreatedInAFIS(accountingDocumentId)) {
     factuurDocumentIdEncrypted = encryptSessionIdWithRouteIdParam(
       sessionID,
-      factuurDocumentId
+      `${businessPartnerID}|${factuurDocumentId}`
     );
   }
 
@@ -439,6 +443,7 @@ function transformFacturen(
   state: AfisFactuurState,
   responseData: AfisInvoicesSource,
   sessionID: SessionID,
+  businessPartnerID: BusinessPartnerId,
   deelbetalingen?: AfisFactuurDeelbetalingen
 ): AfisFacturenResponse {
   const feedProperties = getFeedEntryProperties(responseData);
@@ -457,6 +462,7 @@ function transformFacturen(
         state,
         invoiceProperties,
         sessionID,
+        businessPartnerID,
         deelbetalingen
       );
     });
@@ -637,7 +643,13 @@ export async function fetchAfisFacturen(
     params: getFactuurRequestQueryParams(params),
     formatUrl: ({ url }) => url + AFIS_FACTUUR_REQUEST_API_PATH,
     transformResponse: (responseData) =>
-      transformFacturen(params.state, responseData, sessionID, deelbetalingen),
+      transformFacturen(
+        params.state,
+        responseData,
+        sessionID,
+        params.businessPartnerID,
+        deelbetalingen
+      ),
   });
 
   return requestData<AfisFacturenResponse>(config);
@@ -744,22 +756,7 @@ export async function fetchAfisFacturenOverview(
 
   if (openstaandeFacturenResult.status === 'OK') {
     const facturenOpen = openFacturenContent?.facturen ?? [];
-    const facturen = facturenOpen.sort(
-      thenby
-        .firstBy((factuur: AfisFactuur) =>
-          factuur.status === 'herinnering' ? -1 : 1
-        )
-        .thenBy((factuur: AfisFactuur) =>
-          [
-            'gedeeltelijke-betaling',
-            'handmatig-betalen',
-            'openstaand',
-          ].includes(factuur.status)
-            ? -1
-            : 1
-        )
-        .thenBy(dateSort('paymentDueDate', 'asc'))
-    );
+    const facturen = sortAfisFacturen('open', facturenOpen);
 
     const openFacturenContentSorted: AfisFacturenResponse = {
       count: openFacturenContent?.count ?? 0,
@@ -885,14 +882,9 @@ export async function fetchAfisFacturenByState(
     const facturen = combineTermijnFacturen(
       facturenResponse.content?.facturen ?? []
     );
-    if (params.state === 'afgehandeld') {
-      facturen.sort(dateSort('debtClearingDate', 'desc'));
-    } else {
-      facturen.sort(dateSort('paymentDueDate', 'asc'));
-    }
     return apiSuccessResult({
       ...facturenResponse.content,
-      facturen,
+      facturen: sortAfisFacturen(params.state, facturen),
     });
   }
 

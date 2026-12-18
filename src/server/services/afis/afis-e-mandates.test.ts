@@ -623,6 +623,24 @@ describe('afis-e-mandates service (with nock)', () => {
       });
     });
 
+    it('createEMandateProviderPayload returns commercial users to their vestiging', () => {
+      const payload = emandates.forTesting.createEMandateSignRequestPayload(
+        { firstName: 'John', lastName: 'Doe', businessPartnerId: '123' },
+        {
+          iban: validSenderIBAN,
+          name: 'Test',
+          refId: 'ref',
+          subId: 'sub123',
+        },
+        { ...validPayload, vestigingId: '000038509490' }
+      );
+
+      // The return url contains the vestigingsnummer, never the debiteurnummer.
+      expect(payload.return_url).toBe(
+        'http://frontend-host/facturen-en-betalen/vestiging/000038509490/betaalvoorkeuren/emandate/test?iban=NL35BOOG9343513650'
+      );
+    });
+
     it('getEMandateSourceByCreditor finds the correct source', () => {
       const sourceMandates = [validSourceMandate];
       const result = emandates.forTesting.getEMandateSourceByCreditor(
@@ -675,6 +693,7 @@ describe('afis-e-mandates service (with nock)', () => {
       const url = emandates.forTesting.getEmandateApiUrl(
         routes.protected.AFIS_EMANDATES_UPDATE_LIFETIME,
         authProfile.sid,
+        '123',
         validSourceMandate
       );
       expect(
@@ -691,6 +710,7 @@ describe('afis-e-mandates service (with nock)', () => {
       ).toStrictEqual({
         content: {
           payload: {
+            businessPartnerId: '123',
             IMandateId: '1',
           },
           sessionID: 'sid',
