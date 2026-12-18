@@ -87,6 +87,7 @@ export type AfisThemaResponse = {
   isKnown: boolean;
   /** Private: the single account. Commercial: `null`, accounts are reached through `vestigingen`. */
   businessPartnerIdEncrypted: string | null;
+  businessPartnerId?: string | null;
   /** Private: invoice overview of the single account. Commercial: `null`, see `vestigingen`. */
   facturen: AfisFacturenOverviewResponse | null;
   /** Commercial only. */

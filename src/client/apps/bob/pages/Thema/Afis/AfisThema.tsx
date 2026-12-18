@@ -2,7 +2,6 @@ import React from 'react';
 
 import {
   Alert,
-  Button,
   Heading,
   Link,
   Paragraph,
