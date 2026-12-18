@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Paragraph } from '@amsterdam/design-system-react';
+import { Alert, Paragraph } from '@amsterdam/design-system-react';
 
 import type { AfisVestiging } from '../../../../../../server/services/afis/afis-types.ts';
 import { isError } from '../../../../../../universal/helpers/api.ts';
@@ -16,7 +16,6 @@ import {
   getAfisVestigingPath,
   themaConfig,
 } from './Afis-thema-config.ts';
-import { AfisIncompleteAlert } from './AfisIncompleteAlert.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
 
@@ -119,11 +118,11 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
       pageContentMain={
         <PageContentCell>
           {isIncomplete && (
-            <AfisIncompleteAlert>
+            <Alert headingLevel={2} heading="Niet alle gegevens beschikbaar">
               Wij kunnen nu niet alle facturen ophalen. Waar een aantal niet
               beschikbaar is, ziet u bij de vestiging &quot;
               {AFIS_COUNT_NOT_AVAILABLE}&quot;.
-            </AfisIncompleteAlert>
+            </Alert>
           )}
           <TableV2
             caption="Vestigingen"

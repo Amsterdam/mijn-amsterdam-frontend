@@ -1,3 +1,4 @@
+import { Alert } from '@amsterdam/design-system-react';
 import { useParams } from 'react-router';
 
 import type { AfisFactuurStateFrontend } from '../../../../../../server/services/afis/afis-types.ts';
@@ -5,7 +6,6 @@ import { ListPagePaginated } from '../../../../../components/ListPagePaginated/L
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
 import { NotFound } from '../../NotFound/NotFound.tsx';
-import { AfisIncompleteAlert } from './AfisIncompleteAlert.tsx';
 import {
   AfisDisclaimer,
   AfisDisclaimerOvergedragenFacturen,
@@ -69,10 +69,10 @@ function AfisListContent({ themaContextParams }: AfisListProps) {
       pageContentTop={
         <PageContentCell>
           {isListPageIncomplete && !isListPageLoading && (
-            <AfisIncompleteAlert>
+            <Alert heading="Niet alle gegevens beschikbaar" headingLevel={2}>
               Wij kunnen nu niet alle facturen tonen. Deze lijst is daardoor
               niet compleet.
-            </AfisIncompleteAlert>
+            </Alert>
           )}
           <AfisListPageBody state={state} />
         </PageContentCell>
