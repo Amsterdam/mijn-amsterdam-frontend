@@ -191,7 +191,7 @@ describe('fetchAfisNotifications', () => {
     expect(result).toEqual(apiDependencyError({ afis: errorResponse }));
   });
 
-  it('summarizes the open invoices of all vestigingen, including the unknown vestiging', async () => {
+  it('has no notification when the user chooses between multiple vestigingen', async () => {
     (fetchIsKnownInAFIS as Mock).mockResolvedValue(
       apiSuccessResult({
         isKnown: true,
@@ -212,12 +212,7 @@ describe('fetchAfisNotifications', () => {
       getAuthProfileAndToken('commercial')
     );
 
-    expect(result.content?.notifications).toHaveLength(1);
-    expect(result.content?.notifications[0]).toMatchObject({
-      description: expect.stringContaining('U heeft 2 openstaande facturen.'),
-      // The thema root decides between the selection page and the single vestiging.
-      link: { to: '/facturen-en-betalen' },
-    });
+    expect(result.content?.notifications).toEqual([]);
   });
 
   it('does not present a partial total when the open invoices of a vestiging are missing', async () => {

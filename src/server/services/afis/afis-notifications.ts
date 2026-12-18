@@ -96,6 +96,10 @@ export async function fetchAfisNotifications(
 
   const vestigingen = afisKnownResponse.content?.vestigingen;
 
+  if (vestigingen && vestigingen.length > 1) {
+    return apiSuccessResult({ notifications: [] });
+  }
+
   if (vestigingen?.some(({ failedStates }) => failedStates.includes('open'))) {
     return apiSuccessResult({
       notifications: [createAfisFacturenUnavailableNotification()],
