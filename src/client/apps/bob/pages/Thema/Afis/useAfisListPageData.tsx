@@ -45,7 +45,6 @@ export function useAfisListPageData(
     isListPageLoading: state !== 'open' ? api.isLoading : false,
     isListPageIncomplete:
       state === 'open' ? dependencyErrors.open : api.isIncomplete,
-    retryListPage: api.retry,
     listPageTitle,
     routeConfig: routeConfigListPage,
     breadcrumbs:

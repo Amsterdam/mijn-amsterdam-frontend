@@ -212,38 +212,6 @@ describe('AfisEMandateDetail', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows pending activation alert and calls cancel when retry clicked', async () => {
-    (useSignRequestPayloadStorage as Mock).mockReturnValue({
-      hasPayloads: () => true,
-    });
-
-    (useEmandateApis as Mock).mockReturnValue({
-      lifetimeUpdateApi: {
-        fetch: vi.fn(),
-      },
-    });
-
-    (useSignRequestStatusCheck as Mock).mockReturnValue({
-      isRequestingStatusCheck: false,
-      isPendingActivation: true,
-      isTakingLong: true,
-      cancel: mockCancel,
-    });
-
-    render(<Detail />);
-
-    expect(
-      screen.getByText(/U vraagt een incassomachtiging aan voor/i)
-    ).toBeInTheDocument();
-
-    const retryButton = screen.getByRole('button', {
-      name: /Probeer het opnieuw/i,
-    });
-    await userEvent.click(retryButton);
-
-    expect(mockCancel).toHaveBeenCalled();
-  });
-
   it('renders action buttons when not pending and not requesting', () => {
     (useSignRequestPayloadStorage as Mock).mockReturnValue({
       hasPayloads: () => false,

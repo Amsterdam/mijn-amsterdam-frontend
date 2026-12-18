@@ -5,7 +5,7 @@ import { ListPagePaginated } from '../../../../../components/ListPagePaginated/L
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
 import { NotFound } from '../../NotFound/NotFound.tsx';
-import { AfisIncompleteAlert, reloadAfisData } from './AfisIncompleteAlert.tsx';
+import { AfisIncompleteAlert } from './AfisIncompleteAlert.tsx';
 import {
   AfisDisclaimer,
   AfisDisclaimerOvergedragenFacturen,
@@ -43,7 +43,6 @@ function AfisListContent({ themaContextParams }: AfisListProps) {
   const { state = 'open' } = useParams<{ state: AfisFactuurStateFrontend }>();
   const {
     isListPageIncomplete,
-    retryListPage,
     facturen,
     isListPageError,
     isListPageLoading,
@@ -70,9 +69,7 @@ function AfisListContent({ themaContextParams }: AfisListProps) {
       pageContentTop={
         <PageContentCell>
           {isListPageIncomplete && !isListPageLoading && (
-            <AfisIncompleteAlert
-              onRetry={state !== 'open' ? retryListPage : reloadAfisData}
-            >
+            <AfisIncompleteAlert>
               Wij kunnen nu niet alle facturen tonen. Deze lijst is daardoor
               niet compleet.
             </AfisIncompleteAlert>

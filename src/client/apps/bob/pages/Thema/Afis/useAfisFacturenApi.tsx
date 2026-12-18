@@ -144,8 +144,7 @@ export function useAfisFacturenApi(
         )
       : null;
 
-  const { data, isError, isLoading, fetch } =
-    useBffApi<AfisFacturenResponse>(url);
+  const { data, isError, isLoading } = useBffApi<AfisFacturenResponse>(url);
   const facturenResponse = data?.content ?? null;
   const facturenByStateApiUpdated = useTransformFacturen(
     facturenResponse
@@ -160,7 +159,6 @@ export function useAfisFacturenApi(
     isLoading,
     isError,
     isIncomplete: data?.status === 'OK' && !!data.failedDependencies,
-    retry: () => fetch(),
   } as const;
 }
 

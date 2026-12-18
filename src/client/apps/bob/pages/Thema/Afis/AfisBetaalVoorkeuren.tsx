@@ -285,21 +285,6 @@ function AfisBetaalVoorkeurenContent() {
       {hasEMandatesError && (
         <>Wij kunnen nu geen automatische incasso&apos;s laten zien.</>
       )}
-      {(hasBusinessPartnerDetailsError || hasEMandatesError) && (
-        <Button
-          variant="secondary"
-          onClick={() => {
-            if (hasBusinessPartnerDetailsError) {
-              refetchBusinessPartnerDetails();
-            }
-            if (hasEMandatesError) {
-              fetchEMandates();
-            }
-          }}
-        >
-          Opnieuw proberen
-        </Button>
-      )}
     </>
   );
 

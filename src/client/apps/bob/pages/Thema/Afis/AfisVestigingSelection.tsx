@@ -16,7 +16,7 @@ import {
   getAfisVestigingPath,
   themaConfig,
 } from './Afis-thema-config.ts';
-import { AfisIncompleteAlert, reloadAfisData } from './AfisIncompleteAlert.tsx';
+import { AfisIncompleteAlert } from './AfisIncompleteAlert.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
 
@@ -119,7 +119,7 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
       pageContentMain={
         <PageContentCell>
           {isIncomplete && (
-            <AfisIncompleteAlert onRetry={reloadAfisData}>
+            <AfisIncompleteAlert>
               Wij kunnen nu niet alle facturen ophalen. Waar een aantal niet
               beschikbaar is, ziet u bij de vestiging &quot;
               {AFIS_COUNT_NOT_AVAILABLE}&quot;.

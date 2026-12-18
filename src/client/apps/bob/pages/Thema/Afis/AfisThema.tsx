@@ -23,7 +23,6 @@ import {
   themaConfig,
 } from './Afis-thema-config.ts';
 import { AfisFacturenTables } from './AfisFacturenTables.tsx';
-import { reloadAfisData } from './AfisIncompleteAlert.tsx';
 import { AfisVestigingSelection } from './AfisVestigingSelection.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
@@ -246,18 +245,6 @@ function AfisThemaOverview() {
             <br />- {listPageTitle[state]} kunnen nu niet getoond worden.
           </React.Fragment>
         ))}
-      {vestiging && isPartialError && (
-        <>
-          <br />
-          <Button
-            variant="secondary"
-            className="ams-mt-s"
-            onClick={reloadAfisData}
-          >
-            Opnieuw proberen
-          </Button>
-        </>
-      )}
     </>
   );
 

@@ -87,38 +87,6 @@ describe('<AfisBetaalVoorkeuren />', () => {
     });
   });
 
-  it('retries failed account details and e-mandates without changing accounts', async () => {
-    const state = {
-      ...testState,
-      AFIS: {
-        ...testState.AFIS,
-        content: {
-          ...testState.AFIS.content,
-          businessPartnerIdEncrypted: 'retry-reference',
-        },
-      },
-    } as AppState;
-    bffApi
-      .get('/services/afis/businesspartner?id=retry-reference')
-      .reply(500, { status: 'ERROR', content: null, message: 'Unavailable' });
-    bffApi
-      .get('/services/afis/e-mandates?id=retry-reference')
-      .reply(500, { status: 'ERROR', content: null, message: 'Unavailable' });
-    bffApi
-      .get('/services/afis/businesspartner?id=retry-reference')
-      .reply(200, { status: 'OK', content: businessPartnerDetails });
-    bffApi
-      .get('/services/afis/e-mandates?id=retry-reference')
-      .reply(200, { status: 'OK', content: [] });
-    const page = render(<Component state={state} />);
-
-    fireEvent.click(
-      await page.findByRole('button', { name: 'Opnieuw proberen' })
-    );
-
-    expect(await page.findByText('someone@example.org')).toBeInTheDocument();
-  });
-
   it('shows account data without an account selector for restricted users', async () => {
     const stateWithMultipleVestigingen = {
       ...testState,
