@@ -233,6 +233,21 @@ describe('auth-helpers', () => {
     });
   });
 
+  it.each(['', '12345', '0000385094901', '00003850949a', ['000038509490']])(
+    'rejects the invalid eHerkenning vestiging restriction %j',
+    (restriction) => {
+      expect(() =>
+        getAuthProfile(
+          { authMethod: 'eherkenning', sid: 'session' } as MaSession,
+          {
+            [EH_ATTR_PRIMARY_ID]: '69599076',
+            'urn:etoegang:1.9:ServiceRestriction:Vestigingsnr': restriction,
+          } as unknown as TokenData
+        )
+      ).toThrow('Invalid eHerkenning vestiging restriction');
+    }
+  );
+
   describe('createLogoutHandler', async () => {
     const authProfileAndToken = getAuthProfileAndToken('commercial');
     const resMock = ResponseMock.new();

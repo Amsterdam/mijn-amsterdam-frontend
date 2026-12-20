@@ -40,13 +40,22 @@ export function getReturnToUrlZaakStatus(queryParams?: ParsedQs) {
   return redirectUrl;
 }
 
+// https://www.kvk.nl/over-het-handelsregister/vestigingsnummer/
+const VESTIGINGSNUMMER_PATTERN = /^\d{12}$/;
+
 function getEHerkenningVestigingRestriction(tokenData: TokenData) {
   const restriction =
     tokenData['urn:etoegang:1.9:ServiceRestriction:Vestigingsnr'];
-  if (restriction != null && typeof restriction !== 'string') {
+  if (restriction == null) {
+    return {};
+  }
+  if (
+    typeof restriction !== 'string' ||
+    !VESTIGINGSNUMMER_PATTERN.test(restriction)
+  ) {
     throw new Error('Invalid eHerkenning vestiging restriction');
   }
-  return restriction ? { vestigingsnummer: restriction } : {};
+  return { vestigingsnummer: restriction };
 }
 
 export function getAuthProfile(
