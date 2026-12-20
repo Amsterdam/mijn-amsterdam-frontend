@@ -1,24 +1,13 @@
 import type { Request } from 'express';
 import type { Session } from 'express-openid-connect';
 
-interface AuthProfileBase {
+export interface AuthProfile {
+  authMethod: 'eherkenning' | 'digid';
+  profileType: ProfileType;
   id: string; // User id (bsn/kvknr)
   sid: SessionID;
-}
-
-interface AuthProfileEHerkenning extends AuthProfileBase {
-  authMethod: 'eherkenning';
-  profileType: 'commercial';
   vestigingsnummer?: string;
 }
-
-interface AuthProfileDigiD extends AuthProfileBase {
-  authMethod: 'digid';
-  profileType: Exclude<ProfileType, 'commercial'>;
-  vestigingsnummer?: never;
-}
-
-export type AuthProfile = AuthProfileEHerkenning | AuthProfileDigiD;
 
 export interface MaSession extends Session {
   sid: SessionID;
