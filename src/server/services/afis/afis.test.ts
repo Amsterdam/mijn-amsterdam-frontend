@@ -253,6 +253,24 @@ describe('fetchIsKnownInAFIS ', () => {
       expect(response.status).toBe('OK');
     });
 
+    it('is not known when the only account of a restricted vestiging is blocked', async () => {
+      const auth = getAuthProfileAndToken('commercial');
+      auth.profile.vestigingsnummer = '000007680856';
+      remoteApi.post(ROUTES.businesspartnerKVK).reply(200, {
+        Record: {
+          KVK: 11111111,
+          Zakenpartnernummer: '113',
+          Vestigingsnummer: '000007680856',
+          Gevonden: 'Ja',
+          Blokkade: 'Ja',
+        },
+      });
+
+      const response = await fetchIsKnownInAFIS(auth);
+
+      expect(response.content).toMatchObject({ isKnown: false });
+    });
+
     it('groups authorized accounts by vestigingsnummer without exposing account ids', async () => {
       remoteApi.post(ROUTES.businesspartnerKVK).reply(200, {
         Record: [

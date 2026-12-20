@@ -34,10 +34,7 @@ import {
   updateAfisEMandate,
 } from './afis-e-mandates.ts';
 import { EMANDATE_CREATION_FAILED_ALERT_MESSAGE } from './afis-e-mandates-config.ts';
-import {
-  fetchAfisFacturenByState,
-  fetchAfisFacturenOverview,
-} from './afis-facturen.ts';
+import { fetchAfisFacturenByState } from './afis-facturen.ts';
 import {
   debugEmandates,
   getEmandateValidityDateFormatted,
@@ -53,10 +50,7 @@ import type {
   EMandateUpdatePayload,
   POMEMandateSignRequestPayload,
 } from './afis-types.ts';
-import {
-  fetchAfisFacturenByStateForScope,
-  fetchAfisFacturenOverviewForScope,
-} from './afis-vestigingen.ts';
+import { fetchAfisFacturenByStateForScope } from './afis-vestigingen.ts';
 
 function isPostiveInt(str: string) {
   return /^\d+$/.test(str);
@@ -130,19 +124,6 @@ function isAfisFacturenStateParam(
       'afgehandeldeIncassoTermijnen',
     ].includes(state)
   );
-}
-
-/** Route handler for the invoice overview of one account or of a scope of accounts (vestiging). */
-export function handleFetchAfisFacturenOverview(
-  payload: BusinessPartnerIdPayload | AfisFacturenScopePayload,
-  sessionID: SessionID
-) {
-  if ('businessPartnerIds' in payload) {
-    return fetchAfisFacturenOverviewForScope(sessionID, payload);
-  }
-  return fetchAfisFacturenOverview(sessionID, {
-    businessPartnerID: payload.businessPartnerId,
-  });
 }
 
 export function handleAfisRequestWithEncryptedPayloadQueryParam<

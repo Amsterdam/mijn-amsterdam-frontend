@@ -49,7 +49,7 @@ describe('Subsidie', () => {
 
     const result = await fetchSubsidieNotifications({
       ...authProfileAndToken,
-      profile: getAuthProfileAndToken('commercial').profile,
+      profile: { ...authProfileAndToken.profile, authMethod: 'eherkenning' },
     });
 
     expect(result.content).toEqual({

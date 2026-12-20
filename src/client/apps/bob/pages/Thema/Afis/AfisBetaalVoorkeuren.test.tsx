@@ -51,17 +51,6 @@ describe('<AfisBetaalVoorkeuren />', () => {
         content: [],
         status: 'OK',
       });
-
-    bffApi
-      .get(`/services/afis/facturen/overzicht?id=${businessPartnerIdEncrypted}`)
-      .reply(200, {
-        content: {
-          open: { facturen: [], count: 0 },
-          afgehandeld: { facturen: [], count: 0 },
-          overgedragen: { facturen: [], count: 0 },
-        },
-        status: 'OK',
-      });
   });
 
   const routePath = themaConfig.detailPageBetaalvoorkeuren.route.path;

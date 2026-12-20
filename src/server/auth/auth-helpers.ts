@@ -63,8 +63,9 @@ export function getAuthProfile(
   tokenData: TokenData
 ): AuthProfile {
   const idAttr = OIDC_TOKEN_ID_ATTRIBUTE[maSession.authMethod](tokenData);
+  const id = String(tokenData[idAttr]);
   return {
-    id: String(tokenData[idAttr]),
+    id,
     sid: maSession.sid,
     authMethod: maSession.authMethod,
     profileType: maSession.profileType,

@@ -22,7 +22,6 @@ import {
   handleAfisRequestWithEncryptedPayloadQueryParam,
   handleEmandateLifetimeUpdate,
   handleFetchAfisFacturen,
-  handleFetchAfisFacturenOverview,
 } from './afis-route-handlers.ts';
 import {
   OAUTH_ROLE_AFIS_EMANDATE_SIGN_REQUEST_STATUS_NOTIFY,
@@ -47,17 +46,6 @@ attachDocumentDownloadRoute(
 );
 
 const PAYLOAD_QUERY_PARAM_NAME = 'id';
-
-/**
- * Fetches the invoice overview of one account or of all accounts of a vestiging.
- */
-routerProtected.get(
-  routes.protected.AFIS_FACTUREN_OVERVIEW,
-  handleAfisRequestWithEncryptedPayloadQueryParam<
-    BusinessPartnerIdPayload | AfisFacturenScopePayload,
-    ReturnType<typeof handleFetchAfisFacturenOverview>
-  >(handleFetchAfisFacturenOverview, PAYLOAD_QUERY_PARAM_NAME)
-);
 
 {
   /**
