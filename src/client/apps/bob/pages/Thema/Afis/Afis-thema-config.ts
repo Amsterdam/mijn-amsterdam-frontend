@@ -66,7 +66,6 @@ export const themaConfig = {
   featureToggle: propagateFeatureToggles({
     active: true,
     emandates: { active: isEnabled('AFIS.EMandates') },
-    vestigingen: { active: isEnabled('AFIS.vestigingen') },
   }),
 
   listPage: {

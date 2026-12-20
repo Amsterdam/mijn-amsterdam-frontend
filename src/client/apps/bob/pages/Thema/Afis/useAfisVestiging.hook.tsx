@@ -9,7 +9,6 @@ import type {
 import type { LinkProps } from '../../../../../../universal/types/App.types.ts';
 import { isLoading } from '../../../../../helpers/api.ts';
 import { useAppStateStore } from '../../../../../hooks/useAppStateStore.ts';
-import { useProfileTypeValue } from '../../../../../hooks/useProfileType.ts';
 import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
 import {
   AFIS_FACTUUR_STATES_FRONTEND,
@@ -21,12 +20,8 @@ import {
 
 export function useAfisVestigingContext() {
   const AFIS = useAppStateStore((state) => state.AFIS);
-  const profileType = useProfileTypeValue();
   const { vestiging: vestigingParam } = useParams<{ vestiging?: string }>();
 
-  const isCommercial =
-    profileType === 'commercial' &&
-    themaConfig.featureToggle.vestigingen.active;
   const vestigingen = AFIS.content?.vestigingen ?? [];
   const vestiging =
     (vestigingParam &&
@@ -36,13 +31,12 @@ export function useAfisVestigingContext() {
 
   return {
     AFIS,
-    isCommercial,
     vestigingen,
+    hasVestigingen: vestigingen.length > 0,
     vestiging,
     vestigingParam: vestigingParam ?? null,
     hasMultipleVestigingen: vestigingen.length > 1,
-    isVestigingNotFound:
-      !!vestigingParam && isAfisLoaded && (!isCommercial || !vestiging),
+    isVestigingNotFound: !!vestigingParam && isAfisLoaded && !vestiging,
     selectionPath: themaConfig.route.path,
     overviewPath: vestiging
       ? getAfisVestigingPath(themaConfig.route.path, vestiging.id)

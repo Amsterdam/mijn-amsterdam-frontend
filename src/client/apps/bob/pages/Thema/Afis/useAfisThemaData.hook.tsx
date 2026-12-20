@@ -56,9 +56,9 @@ function withVestigingPath<T extends ThemaRouteConfig>(
 
 /**
  * The invoices for the current context:
- * - Private users: their single account.
- * - Commercial users in this thema: the vestiging in the url (all its accounts combined).
- * - Commercial users in another thema (e.g. Erfpacht): all authorized accounts combined.
+ * - Without vestigingen: the single account.
+ * - With vestigingen in this thema: the vestiging in the url (all its accounts combined).
+ * - With vestigingen in another thema (e.g. Erfpacht): all authorized accounts combined.
  */
 export function useAfisFacturenData(
   themaContextParams?: AfisFacturenThemaContextParams
@@ -70,7 +70,7 @@ export function useAfisFacturenData(
     routeConfigListPage = themaConfig.listPage.route,
   } = themaContextParams || {};
 
-  const { AFIS, isCommercial, vestigingen, vestiging } =
+  const { AFIS, hasVestigingen, vestigingen, vestiging } =
     useAfisVestigingContext();
   const isAfisThema = themaId === themaAfis.id;
   const isThemaPaginaLoading = useIsLoading(AFIS);
@@ -89,7 +89,7 @@ export function useAfisFacturenData(
     tableConfig: contextTableConfig,
   };
 
-  if (isCommercial && isAfisThema) {
+  if (hasVestigingen && isAfisThema) {
     facturen = vestiging?.facturen ?? null;
     facturenScopeEncrypted = vestiging?.facturenScopeEncrypted ?? null;
     businessPartnerIdEncrypted = vestiging?.businessPartnerIdEncrypted ?? null;
@@ -102,7 +102,7 @@ export function useAfisFacturenData(
         tableConfig: getFacturenTableConfig({ listPagePath: listPage.path }),
       };
     }
-  } else if (isCommercial) {
+  } else if (hasVestigingen) {
     facturen = allVestigingen.facturen;
     facturenScopeEncrypted = AFIS.content?.facturenScopeEncrypted ?? null;
     businessPartnerIdEncrypted = null;
@@ -115,7 +115,6 @@ export function useAfisFacturenData(
     isThemaPaginaError: isError(AFIS, false),
     isThemaPaginaLoading,
     themaId,
-    isCommercial,
     vestiging,
     facturenByState,
     tableConfig: routeConfigs.tableConfig,

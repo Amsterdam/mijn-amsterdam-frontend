@@ -506,15 +506,13 @@ describe('<Afis /> for commercial users', () => {
   });
 });
 
-describe('<Afis /> for commercial users with AFIS.vestigingen disabled', () => {
+describe('<Afis /> for commercial users without vestigingen in the response', () => {
   beforeEach(() => {
     useProfileTypeStore.setState({ profileType: 'commercial' });
-    themaConfig.featureToggle.vestigingen.active = false;
   });
 
   afterEach(() => {
     useProfileTypeStore.setState({ profileType: 'private' });
-    themaConfig.featureToggle.vestigingen.active = true;
   });
 
   it('shows the disclaimer instead of invoices for multiple vestigingen', async () => {
