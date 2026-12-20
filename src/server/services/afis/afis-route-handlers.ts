@@ -27,7 +27,6 @@ import {
   type EncryptedPayloadAndSessionID,
   getDecryptedPayload,
 } from '../shared/decrypt-route-param.ts';
-import { authorizeAfisAccount } from './afis.ts';
 import {
   createEMandateFromStatusNotificationPayload,
   fetchEmandateSignRequestStatusFromPaymentProvider,
@@ -156,16 +155,6 @@ export function handleAfisRequestWithEncryptedPayloadQueryParam<
 
     const payloadDecrypted = decryptResult.content.payload as QueryPayload;
 
-    const authorization = await authorizeAfisAccount(
-      res.locals.authProfileAndToken,
-      'businessPartnerIds' in payloadDecrypted
-        ? payloadDecrypted.businessPartnerIds
-        : payloadDecrypted.businessPartnerId
-    );
-    if (authorization.status !== 'OK') {
-      return sendResponse(res, authorization);
-    }
-
     // Call the service method with the decrypted payload.
     const serviceMethodResponse = await serviceMethod(
       payloadDecrypted,
@@ -192,23 +181,6 @@ export async function handleAfisEMandateSignRequestStatus(
   }
 
   const payloadDecrypted = decryptResult.content;
-
-  const auth = res.locals.authProfileAndToken;
-  if (auth.profile.profileType === 'commercial') {
-    if (payloadDecrypted.sessionID !== auth.profile.sid) {
-      return sendResponse(
-        res,
-        apiErrorResult('Not authorized for this signing request', null, 403)
-      );
-    }
-    const authorization = await authorizeAfisAccount(
-      auth,
-      payloadDecrypted.businessPartnerId
-    );
-    if (authorization.status !== 'OK') {
-      return sendResponse(res, authorization);
-    }
-  }
 
   // Call the service method with the decrypted payload.
   const serviceMethodResponse =

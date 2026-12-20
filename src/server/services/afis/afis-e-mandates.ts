@@ -357,13 +357,11 @@ function getSignRequestApiUrl(
 function getEmandateApiUrl(
   route: string,
   sessionID: SessionID,
-  businessPartnerId: BusinessPartnerId,
   afisEMandateSource: AfisEMandateSource
 ) {
   const url = generateFullApiUrlBFF(route, [
     {
       payload: encryptPayloadAndSessionID(sessionID, {
-        businessPartnerId,
         IMandateId: afisEMandateSource.IMandateId.toString(),
       }),
     },
@@ -384,13 +382,11 @@ function addEmandateApiUrls(
     eMandate.deactivateUrl = getEmandateApiUrl(
       routes.protected.AFIS_EMANDATES_DEACTIVATE,
       sessionID,
-      businessPartnerId,
       afisEMandateSource
     );
     eMandate.lifetimeUpdateUrl = getEmandateApiUrl(
       routes.protected.AFIS_EMANDATES_UPDATE_LIFETIME,
       sessionID,
-      businessPartnerId,
       afisEMandateSource
     );
   }
@@ -683,17 +679,11 @@ function createEMandateSignRequestPayload(
 }
 
 function transformEMandatesRedirectUrlResponse(
-  responseData: POMSignRequestUrlResponseSource,
-  businessPartnerId?: BusinessPartnerId,
-  sessionID?: SessionID
+  responseData: POMSignRequestUrlResponseSource
 ): AfisEMandateSignRequestResponse | null {
   if (responseData?.paylink) {
     const [statusCheckPayload] = encrypt(
-      JSON.stringify({
-        paylinkId: responseData.paylink_id,
-        businessPartnerId,
-        sessionID,
-      })
+      JSON.stringify({ paylinkId: responseData.paylink_id })
     );
     return {
       redirectUrl: responseData.paylink,
@@ -704,8 +694,7 @@ function transformEMandatesRedirectUrlResponse(
 }
 
 export async function fetchEmandateSignRequestRedirectUrlFromPaymentProvider(
-  eMandateSignRequestPayload: EMandateSignRequestPayload,
-  sessionID?: SessionID
+  eMandateSignRequestPayload: EMandateSignRequestPayload
 ) {
   const creditor = EMandateCreditorsGemeenteAmsterdam.find(
     (creditor) => creditor.iban === eMandateSignRequestPayload.creditorIBAN
@@ -732,12 +721,7 @@ export async function fetchEmandateSignRequestRedirectUrlFromPaymentProvider(
     formatUrl: ({ url }) => {
       return `${url}/v3/paylinks`;
     },
-    transformResponse: (response) =>
-      transformEMandatesRedirectUrlResponse(
-        response,
-        eMandateSignRequestPayload.businessPartnerId,
-        sessionID
-      ),
+    transformResponse: transformEMandatesRedirectUrlResponse,
     data: createEMandateSignRequestPayload(
       businessPartnerResponse.content,
       creditor,
@@ -807,7 +791,7 @@ export async function deactivateEmandate(
   }
 
   return updateAfisEMandate(
-    { IMandateId: eMandateStatusChangePayload.IMandateId, LifetimeTo },
+    { ...eMandateStatusChangePayload, LifetimeTo },
     transformResponse
   );
 }

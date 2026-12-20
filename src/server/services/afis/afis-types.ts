@@ -533,11 +533,7 @@ export type AfisFacturenScopePayload = {
   vestigingTitle?: string;
 };
 
-export type EMandateSignRequestStatusPayload = {
-  paylinkId: string;
-  businessPartnerId?: BusinessPartnerId;
-  sessionID?: SessionID;
-};
+export type EMandateSignRequestStatusPayload = { paylinkId: string };
 
 export type EMandateUpdatePayload = {
   IMandateId: AfisEMandateUpdatePayload['IMandateId'];

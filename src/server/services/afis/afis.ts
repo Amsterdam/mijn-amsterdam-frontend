@@ -150,36 +150,6 @@ export async function fetchAfisAccounts(
   return response as ApiResponse<AfisAuthorizedAccount[]>;
 }
 
-/**
- * Verifies that (every) business partner id in a decrypted payload belongs to the current commercial login.
- * Private payloads are bound to the session by encryption and contain the single account of the user.
- */
-export async function authorizeAfisAccount(
-  auth: AuthProfileAndToken,
-  businessPartnerIds: unknown
-) {
-  if (auth.profile.profileType !== 'commercial') {
-    return apiSuccessResult(true);
-  }
-  const ids = Array.isArray(businessPartnerIds)
-    ? businessPartnerIds
-    : [businessPartnerIds];
-  if (!ids.length || ids.some((id) => typeof id !== 'string')) {
-    return apiErrorResult('Not authorized for this AFIS account', null, 403);
-  }
-  const accounts = await fetchAfisAccounts(auth);
-  if (accounts.status !== 'OK') {
-    return accounts;
-  }
-  const authorizedIds = new Set(
-    accounts.content.map((account) => account.businessPartnerId)
-  );
-  if (!ids.every((id) => authorizedIds.has(id))) {
-    return apiErrorResult('Not authorized for this AFIS account', null, 403);
-  }
-  return apiSuccessResult(true);
-}
-
 function getSelectionKey(authProfileAndToken: AuthProfileAndToken) {
   const { sid, id, vestigingsnummer } = authProfileAndToken.profile;
   return createHash('sha256')

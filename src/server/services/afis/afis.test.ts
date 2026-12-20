@@ -2,20 +2,13 @@ import { afterEach, beforeEach, describe } from 'vitest';
 
 import {
   getAuthProfileAndToken,
-  RequestMock,
-  ResponseAuthenticatedMock,
   remoteApi,
   TEST_SESSION_ID,
 } from '../../../testing/utils.ts';
-import { apiSuccessResult } from '../../../universal/helpers/api.ts';
 import { featureToggle } from '../../config/feature-toggles.ts';
-import {
-  decrypt,
-  encryptPayloadAndSessionID,
-} from '../../helpers/encrypt-decrypt.ts';
+import { decrypt } from '../../helpers/encrypt-decrypt.ts';
 import { fetchAfisAccounts, fetchIsKnownInAFIS } from './afis.ts';
 import { formatBusinessPartnerId } from './afis-helpers.ts';
-import { handleAfisRequestWithEncryptedPayloadQueryParam } from './afis-route-handlers.ts';
 
 const BASE_ROUTE = '/afis/RESTAdapter';
 
@@ -453,49 +446,6 @@ describe('fetchIsKnownInAFIS ', () => {
       }
     );
   });
-});
-
-describe('AFIS account authorization', () => {
-  it.each([
-    ['113', true],
-    ['96', false],
-  ] as const)(
-    'authorizes account %s: %s',
-    async (businessPartnerId, isAllowed) => {
-      const auth = getAuthProfileAndToken('commercial');
-      auth.profile = {
-        ...auth.profile,
-        authMethod: 'eherkenning',
-        profileType: 'commercial',
-        vestigingsnummer: '000038509490',
-      };
-      remoteApi.post(ROUTES.businesspartnerKVK).reply(200, {
-        Record: {
-          KVK: auth.profile.id,
-          Zakenpartnernummer: '113',
-          Vestigingsnummer: '000038509490',
-          Blokkade: 'Nee',
-          Gevonden: 'Ja',
-        },
-      });
-      const service = vi.fn().mockResolvedValue(apiSuccessResult(true));
-      const handler = handleAfisRequestWithEncryptedPayloadQueryParam(service);
-      const req = RequestMock.new().setQuery({
-        payload: encryptPayloadAndSessionID(auth.profile.sid, {
-          businessPartnerId: formatBusinessPartnerId(businessPartnerId),
-        }),
-      });
-      const res = ResponseAuthenticatedMock.new();
-      res.locals.authProfileAndToken = auth;
-
-      await handler(req, res);
-
-      expect(service).toHaveBeenCalledTimes(isAllowed ? 1 : 0);
-      if (!isAllowed) {
-        expect(res.status).toHaveBeenCalledWith(403);
-      }
-    }
-  );
 });
 
 describe('fetchIsKnownInAFIS with AFIS.vestigingen disabled', () => {

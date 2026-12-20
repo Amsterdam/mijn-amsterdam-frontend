@@ -693,7 +693,6 @@ describe('afis-e-mandates service (with nock)', () => {
       const url = emandates.forTesting.getEmandateApiUrl(
         routes.protected.AFIS_EMANDATES_UPDATE_LIFETIME,
         authProfile.sid,
-        '123',
         validSourceMandate
       );
       expect(
@@ -710,7 +709,6 @@ describe('afis-e-mandates service (with nock)', () => {
       ).toStrictEqual({
         content: {
           payload: {
-            businessPartnerId: '123',
             IMandateId: '1',
           },
           sessionID: 'sid',
