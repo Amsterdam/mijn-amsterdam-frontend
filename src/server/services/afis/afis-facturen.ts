@@ -49,7 +49,6 @@ import type {
   AfisFactuurTermijn,
   AfisInvoicesPartialPaymentsSource,
   AfisInvoicesSource,
-  BusinessPartnerId,
   XmlNullable,
 } from './afis-types.ts';
 
@@ -256,7 +255,6 @@ function transformFactuur(
   state: AfisFactuurState,
   sourceInvoice: XmlNullable<AfisFactuurPropertiesSource>,
   sessionID: SessionID,
-  businessPartnerID: BusinessPartnerId,
   deelbetalingen?: AfisFactuurDeelbetalingen
 ): AfisFactuur {
   const invoice = replaceXmlNulls(sourceInvoice);
@@ -269,7 +267,7 @@ function transformFactuur(
   if (isFactuurCreatedInAFIS(accountingDocumentId)) {
     factuurDocumentIdEncrypted = encryptSessionIdWithRouteIdParam(
       sessionID,
-      `${businessPartnerID}|${factuurDocumentId}`
+      factuurDocumentId
     );
   }
 
@@ -443,7 +441,6 @@ function transformFacturen(
   state: AfisFactuurState,
   responseData: AfisInvoicesSource,
   sessionID: SessionID,
-  businessPartnerID: BusinessPartnerId,
   deelbetalingen?: AfisFactuurDeelbetalingen
 ): AfisFacturenResponse {
   const feedProperties = getFeedEntryProperties(responseData);
@@ -462,7 +459,6 @@ function transformFacturen(
         state,
         invoiceProperties,
         sessionID,
-        businessPartnerID,
         deelbetalingen
       );
     });
@@ -643,13 +639,7 @@ export async function fetchAfisFacturen(
     params: getFactuurRequestQueryParams(params),
     formatUrl: ({ url }) => url + AFIS_FACTUUR_REQUEST_API_PATH,
     transformResponse: (responseData) =>
-      transformFacturen(
-        params.state,
-        responseData,
-        sessionID,
-        params.businessPartnerID,
-        deelbetalingen
-      ),
+      transformFacturen(params.state, responseData, sessionID, deelbetalingen),
   });
 
   return requestData<AfisFacturenResponse>(config);
