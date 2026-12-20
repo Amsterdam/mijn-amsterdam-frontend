@@ -151,36 +151,4 @@ describe('<Erfpacht />', () => {
     expect(screen.getByText('E477/48-2')).toBeInTheDocument();
     expect(screen.getByText('E7418/35-3')).toBeInTheDocument();
   });
-
-  it('Shows a notice when the open invoices could not be retrieved', () => {
-    const testState = {
-      ERFPACHT: {
-        status: 'OK',
-        content: null,
-      },
-      AFIS: {
-        status: 'OK',
-        content: {
-          isKnown: true,
-          businessPartnerIdEncrypted: 'bpIDEncrypted-555',
-          facturen: {
-            open: null,
-            afgehandeld: { count: 0, facturen: [] },
-            overgedragen: { count: 0, facturen: [] },
-          },
-        },
-        failedDependencies: {
-          open: { status: 'ERROR', message: 'Facturen ophalen mislukt.' },
-        },
-      },
-    } as unknown as AppState;
-
-    const screen = render(<Component state={testState} />);
-
-    expect(
-      screen.getByText(
-        'Niet alle facturen kunnen nu getoond worden. Probeer het later opnieuw.'
-      )
-    ).toBeInTheDocument();
-  });
 });

@@ -95,4 +95,53 @@ describe('AfisFacturenTables', () => {
     expect(screen.getByText('Open facturen')).toBeInTheDocument();
     expect(screen.queryByText('View More')).not.toBeInTheDocument();
   });
+
+  describe('when facturen could not be retrieved completely', () => {
+    const notice =
+      'Niet alle facturen kunnen nu getoond worden. Probeer het later opnieuw.';
+    const mockUseAfisFacturenData = {
+      facturenByState: {
+        open: { count: 1, facturen: [{ id: 1 }] },
+      },
+      dependencyErrors: {
+        open: true,
+        afgehandeld: false,
+        overgedragen: false,
+      },
+      tableConfig: {
+        open: {
+          title: 'Open facturen',
+          displayProps: {},
+          maxItems: 5,
+          listPageLinkLabel: 'View More',
+          listPageRoute: '/open',
+        },
+      },
+    };
+
+    it('shows a notice in another thema', () => {
+      (useAfisFacturenData as Mock).mockReturnValue(mockUseAfisFacturenData);
+      const themaContextParams = {
+        themaId: 'test-thema',
+      } as unknown as AfisFacturenThemaContextParams;
+
+      render(
+        <MockApp
+          component={() => (
+            <AfisFacturenTables themaContextParams={themaContextParams} />
+          )}
+        />
+      );
+
+      expect(screen.getByText(notice)).toBeInTheDocument();
+    });
+
+    it('does not show the notice in the Afis thema itself', () => {
+      (useAfisFacturenData as Mock).mockReturnValue(mockUseAfisFacturenData);
+
+      render(<MockApp component={AfisFacturenTables} />);
+
+      expect(screen.queryByText(notice)).not.toBeInTheDocument();
+    });
+  });
 });
