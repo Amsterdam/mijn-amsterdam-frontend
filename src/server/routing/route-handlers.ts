@@ -124,9 +124,7 @@ export function integrationsClientCertificateVerificationHandler(
     );
   }
 
-  if (
-    !allowedCertificates.includes(reqCertificate)
-  ) {
+  if (!allowedCertificates.includes(reqCertificate)) {
     return sendUnauthorized(res, 'Client certificate is invalid');
   }
 
