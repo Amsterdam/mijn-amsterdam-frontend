@@ -16,9 +16,9 @@ import {
 import type { AuthenticatedRequest } from '../auth/auth-types.ts';
 import { RELEASE_VERSION } from '../config/app.ts';
 import { getFromEnv } from '../helpers/env.ts';
-import { logger } from '../logging.ts';
 import { IS_DB_ENABLED } from '../services/db/config.ts';
 import { captureException } from '../services/monitoring.ts';
+import { getAllowedIntegrationCertificates } from './route-handlers-config.ts';
 import {
   type ResponseAuthenticated,
   sendServiceUnavailable,
@@ -26,11 +26,6 @@ import {
 } from './route-helpers.ts';
 
 const gitSHA = getFromEnv('MA_GIT_SHA', false) ?? -1;
-const BFF_INTEGRATIONS_CERTIFICATES_ALLOWED_DER =
-  getFromEnv('BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED')?.split(',')
-      .map((certificate) => certificate.trim())
-      .filter(Boolean).map((certificate) =>
-      getCertificateDer(Buffer.from(certificate, 'base64').toString('utf8'))) || [];
 
 export function healthStatusHandler(_req: Request, res: Response) {
   return res.json({
@@ -107,22 +102,6 @@ export function apiKeyVerificationHandler(
   return next();
 }
 
-function getCertificateDer(pem: string): Buffer {
-  const [, certificate] =
-    pem
-      .trim()
-      .match(
-        /^-----BEGIN CERTIFICATE-----([A-Za-z0-9+/=\s]+)-----END CERTIFICATE-----$/
-      ) ?? [];
-  if (!certificate) {
-    throw new Error('Expected a PEM certificate');
-  }
-
-  // Forwarded PEM headers can have their line breaks removed or replaced by whitespace.
-  const normalizedPem = `-----BEGIN CERTIFICATE-----\n${certificate.replace(/\s/g, '')}\n-----END CERTIFICATE-----`;
-  return new X509Certificate(normalizedPem).raw;
-}
-
 export function integrationsClientCertificateVerificationHandler(
   req: Request,
   res: Response,
@@ -133,14 +112,10 @@ export function integrationsClientCertificateVerificationHandler(
     return sendUnauthorized(res, 'Client certificate is missing');
   }
 
-  let reqCertificate: Buffer;
-  try {
-    reqCertificate = getCertificateDer(reqCertificate_);
-  } catch {
-    return sendUnauthorized(res, 'Client certificate is invalid');
-  }
-
-  const reqCertificateMatchesAllowed = BFF_INTEGRATIONS_CERTIFICATES_ALLOWED_DER.some(
+  const reqCertificate = new X509Certificate(
+    decodeURIComponent(reqCertificate_)
+  ).raw;
+  const reqCertificateMatchesAllowed = getAllowedIntegrationCertificates().some(
     (certificate) => certificate.equals(reqCertificate)
   );
   if (!reqCertificateMatchesAllowed) {

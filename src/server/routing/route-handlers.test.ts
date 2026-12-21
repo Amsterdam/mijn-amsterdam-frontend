@@ -1,4 +1,4 @@
-import { createPrivateKey } from 'node:crypto';
+import { createPrivateKey, X509Certificate } from 'node:crypto';
 
 import { SignJWT } from 'jose';
 import nock from 'nock';
@@ -19,6 +19,9 @@ import {
   OAuthVerificationHandler,
   requestID,
 } from './route-handlers.ts';
+import { getAllowedIntegrationCertificates } from './route-handlers-config.ts';
+
+vi.mock('./route-handlers-config.ts');
 
 // Dummy private key only used for testing - can not be smaller
 // To generate: openssl genrsa -out private.pem 2048
@@ -211,25 +214,63 @@ AQH/MAoGCCqGSM49BAMCA0gAMEUCIQDykys+HXZVGlI6k7E8Li+RgoDWYYlQBwYb
 mQim4P7kXwIgSmNpuXI7IkVeX0KINmmc2tTViUSwcIxKA10Pdicls0U=
 -----END CERTIFICATE-----`;
 
-    afterEach(() => {
-      vi.unstubAllEnvs();
+    beforeEach(() => {
+      vi.mocked(getAllowedIntegrationCertificates).mockReturnValue([
+        new X509Certificate(certificate).raw,
+      ]);
     });
 
     test.each([
+      ['no allowed certificates', [], false],
+      [
+        'multiple allowed certificates',
+        [
+          new X509Certificate(otherCertificate).raw,
+          new X509Certificate(certificate).raw,
+        ],
+        true,
+      ],
+    ] as const)(
+      'handles %s',
+      (_description, allowedCertificates, isAllowed) => {
+        vi.mocked(getAllowedIntegrationCertificates).mockReturnValue(
+          allowedCertificates
+        );
+        const reqMock = RequestMock.new().get();
+        reqMock.headers = {
+          ...reqMock.headers,
+          'x-client-certificate': encodeURIComponent(certificate),
+        };
+        const resMock = ResponseMock.new();
+        const nextMock = vi.fn();
+
+        integrationsClientCertificateVerificationHandler(
+          reqMock,
+          resMock,
+          nextMock
+        );
+
+        if (isAllowed) {
+          expect(nextMock).toHaveBeenCalledOnce();
+          expect(resMock.status).not.toHaveBeenCalled();
+        } else {
+          expect(nextMock).not.toHaveBeenCalled();
+          expect(resMock.status).toHaveBeenCalledWith(401);
+        }
+      }
+    );
+
+    test.each([
       ['original PEM', certificate],
-      ['no line breaks', certificate.replace(/\n/g, '')],
+      ['URL-encoded PEM', encodeURIComponent(certificate)],
       ['CRLF line breaks', certificate.replace(/\n/g, '\r\n')],
-      ['space-separated lines', certificate.replace(/\n/g, ' ')],
-      ['tab-separated lines', certificate.replace(/\n/g, '\t')],
+      [
+        'URL-encoded CRLF line breaks',
+        encodeURIComponent(certificate.replace(/\n/g, '\r\n')),
+      ],
     ])(
       'accepts the same DER certificate with %s',
       (_format, headerCertificate) => {
-        vi.stubEnv(
-          'BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED',
-          ` , ${Buffer.from(otherCertificate).toString('base64')}, ${Buffer.from(
-            `${certificate}\n`
-          ).toString('base64')} , `
-        );
         const reqMock = RequestMock.new().get();
         reqMock.headers = {
           ...reqMock.headers,
@@ -253,16 +294,10 @@ mQim4P7kXwIgSmNpuXI7IkVeX0KINmmc2tTViUSwcIxKA10Pdicls0U=
       undefined,
       '',
       ['duplicate-header', 'duplicate-header'],
-      'invalid-certificate',
-      '-----BEGIN CERTIFICATE-----aW52YWxpZA==-----END CERTIFICATE-----',
-      otherCertificate,
+      encodeURIComponent(otherCertificate),
     ])(
-      'rejects a missing, malformed, or unlisted client certificate (%j)',
+      'rejects a missing or unlisted client certificate (%j)',
       (headerCertificate) => {
-        vi.stubEnv(
-          'BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED',
-          Buffer.from(certificate).toString('base64')
-        );
         const reqMock = RequestMock.new().get();
         reqMock.headers = {
           ...reqMock.headers,
@@ -283,37 +318,32 @@ mQim4P7kXwIgSmNpuXI7IkVeX0KINmmc2tTViUSwcIxKA10Pdicls0U=
     );
 
     test.each([
-      undefined,
-      '',
-      ' , ',
-      'not-base64',
-      Buffer.from('invalid-certificate').toString('base64'),
-      `${Buffer.from(certificate).toString('base64')},invalid-certificate`,
+      'invalid-certificate',
+      '-----BEGIN CERTIFICATE-----aW52YWxpZA==-----END CERTIFICATE-----',
+      '%',
+      encodeURIComponent(encodeURIComponent(certificate)),
+      certificate.replace(/\n/g, ''),
     ])(
-      'fails closed for missing or malformed configuration (%j)',
-      (configuredCertificates) => {
-        vi.stubEnv(
-          'BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED',
-          configuredCertificates
-        );
+      'throws for a malformed client certificate (%j)',
+      (headerCertificate) => {
         const reqMock = RequestMock.new().get();
         reqMock.headers = {
           ...reqMock.headers,
-          'x-client-certificate': certificate,
+          'x-client-certificate': headerCertificate,
         };
         const resMock = ResponseMock.new();
         const nextMock = vi.fn();
 
-        integrationsClientCertificateVerificationHandler(
-          reqMock,
-          resMock,
-          nextMock
-        );
+        expect(() =>
+          integrationsClientCertificateVerificationHandler(
+            reqMock,
+            resMock,
+            nextMock
+          )
+        ).toThrow();
 
         expect(nextMock).not.toHaveBeenCalled();
-        expect(resMock.send).toHaveBeenCalledWith(
-          expect.objectContaining({ code: 503 })
-        );
+        expect(resMock.status).not.toHaveBeenCalled();
       }
     );
   });
