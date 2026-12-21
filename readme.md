@@ -100,6 +100,14 @@ The codebase is also written in typescript so a compilation step is required for
 We use an OIDC idp to authenticate the users via Digid or Eherkenning. The max session duration is 15 \* 60 seconds = 15 minutes. Incoming tokens are verified and passed along with the requests to the microservices.
 In the microservices these tokens are verified once more for added security.
 
+#### Integration client certificates
+
+The integration routes read the PEM client certificate forwarded by Application Gateway in `X-Client-Certificate`.
+`BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED` remains a comma-separated list of base64-encoded PEM certificates
+(encode each PEM file with `base64 -w0 client.pem`). Certificates are parsed and compared by their DER bytes,
+so PEM line breaks and whitespace do not affect matching. Malformed incoming certificates return 401;
+missing or malformed allowlist configuration returns 503.
+
 ### BFF Development api
 
 The BFF also has a router that's intended for development purposes only. Not all api requests are targeted at the BFF api in production, some requests are made to the microservice api's directly.

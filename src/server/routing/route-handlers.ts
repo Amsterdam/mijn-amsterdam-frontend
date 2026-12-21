@@ -1,4 +1,4 @@
-import { createPublicKey } from 'node:crypto';
+import { createPublicKey, X509Certificate } from 'node:crypto';
 
 import type { NextFunction, Request, Response } from 'express';
 import { decodeProtectedHeader, jwtVerify } from 'jose';
@@ -16,6 +16,7 @@ import {
 import type { AuthenticatedRequest } from '../auth/auth-types.ts';
 import { RELEASE_VERSION } from '../config/app.ts';
 import { getFromEnv } from '../helpers/env.ts';
+import { logger } from '../logging.ts';
 import { IS_DB_ENABLED } from '../services/db/config.ts';
 import { captureException } from '../services/monitoring.ts';
 import {
@@ -25,6 +26,11 @@ import {
 } from './route-helpers.ts';
 
 const gitSHA = getFromEnv('MA_GIT_SHA', false) ?? -1;
+const BFF_INTEGRATIONS_CERTIFICATES_ALLOWED_DER =
+  getFromEnv('BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED')?.split(',')
+      .map((certificate) => certificate.trim())
+      .filter(Boolean).map((certificate) =>
+      getCertificateDer(Buffer.from(certificate, 'base64').toString('utf8'))) || [];
 
 export function healthStatusHandler(_req: Request, res: Response) {
   return res.json({
@@ -101,30 +107,43 @@ export function apiKeyVerificationHandler(
   return next();
 }
 
+function getCertificateDer(pem: string): Buffer {
+  const [, certificate] =
+    pem
+      .trim()
+      .match(
+        /^-----BEGIN CERTIFICATE-----([A-Za-z0-9+/=\s]+)-----END CERTIFICATE-----$/
+      ) ?? [];
+  if (!certificate) {
+    throw new Error('Expected a PEM certificate');
+  }
+
+  // Forwarded PEM headers can have their line breaks removed or replaced by whitespace.
+  const normalizedPem = `-----BEGIN CERTIFICATE-----\n${certificate.replace(/\s/g, '')}\n-----END CERTIFICATE-----`;
+  return new X509Certificate(normalizedPem).raw;
+}
+
 export function integrationsClientCertificateVerificationHandler(
   req: Request,
   res: Response,
   next: NextFunction
 ) {
-  const reqCertificate_ = req.headers['x-certificate-key'];
+  const reqCertificate_ = req.headers['x-client-certificate'];
   if (!reqCertificate_ || typeof reqCertificate_ !== 'string') {
     return sendUnauthorized(res, 'Client certificate is missing');
   }
-  const reqCertificate = Buffer.from(reqCertificate_).toString('base64');
 
-  const allowedCertificates =
-    process.env.BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED?.split(',')
-      .map((certificate) => certificate.trim())
-      .filter(Boolean);
-
-  if (!allowedCertificates?.length) {
-    return sendServiceUnavailable(
-      res,
-      'Integration client certificates are not configured'
-    );
+  let reqCertificate: Buffer;
+  try {
+    reqCertificate = getCertificateDer(reqCertificate_);
+  } catch {
+    return sendUnauthorized(res, 'Client certificate is invalid');
   }
 
-  if (!allowedCertificates.includes(reqCertificate)) {
+  const reqCertificateMatchesAllowed = BFF_INTEGRATIONS_CERTIFICATES_ALLOWED_DER.some(
+    (certificate) => certificate.equals(reqCertificate)
+  );
+  if (!reqCertificateMatchesAllowed) {
     return sendUnauthorized(res, 'Client certificate is invalid');
   }
 

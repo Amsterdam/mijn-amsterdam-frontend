@@ -188,44 +188,85 @@ describe('routing.route-handlers', () => {
   });
 
   describe('integrationsClientCertificateVerificationHandler', () => {
+    const certificate = `-----BEGIN CERTIFICATE-----
+MIIBmTCCAT+gAwIBAgIUYtZxezF8y/OWlew5/lNKIu9U/28wCgYIKoZIzj0EAwIw
+IjEgMB4GA1UEAwwXaW50ZWdyYXRpb24tY2xpZW50LXRlc3QwHhcNMjYxMjIxMDgx
+OTM3WhcNMzYxMjE4MDgxOTM3WjAiMSAwHgYDVQQDDBdpbnRlZ3JhdGlvbi1jbGll
+bnQtdGVzdDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABDxRcw4XX2rtieVochlA
+hPeirVLZ6WVS7m3ZG0tIfuSt/Wtjg09jOal1MXKCaEbApQlktt+8r3OAgSwD/HVb
+3YujUzBRMB0GA1UdDgQWBBRiGycBTsW5t5QK67lu6jlPcIqavDAfBgNVHSMEGDAW
+gBRiGycBTsW5t5QK67lu6jlPcIqavDAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49
+BAMCA0gAMEUCIDNvjLmK9SeTDIoe2xcfEFqKg3Glo2/OEkhGGDRyUTReAiEAr2g5
+8G/j8a32MSbgFdepS4Eq9uKkLuGtKVlEX5mE+PI=
+-----END CERTIFICATE-----`;
+    const otherCertificate = `-----BEGIN CERTIFICATE-----
+MIIBpTCCAUugAwIBAgIUMvLumZREAhkkg9+LV2Vt68U/3+UwCgYIKoZIzj0EAwIw
+KDEmMCQGA1UEAwwdb3RoZXItaW50ZWdyYXRpb24tY2xpZW50LXRlc3QwHhcNMjYx
+MjIxMDgxOTM2WhcNMzYxMjE4MDgxOTM2WjAoMSYwJAYDVQQDDB1vdGhlci1pbnRl
+Z3JhdGlvbi1jbGllbnQtdGVzdDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABFye
+phOBhMt0V7Ge/yNL3/nDe9lBAhnn62gCJSO0FJO880l5HYz9GxrF1RhRNC89dZ9X
+Rek7JE6R5mNjMCwIA2+jUzBRMB0GA1UdDgQWBBQ4ES3yuv4wwP7G3Tb/2jzbNoPr
+QzAfBgNVHSMEGDAWgBQ4ES3yuv4wwP7G3Tb/2jzbNoPrQzAPBgNVHRMBAf8EBTAD
+AQH/MAoGCCqGSM49BAMCA0gAMEUCIQDykys+HXZVGlI6k7E8Li+RgoDWYYlQBwYb
+mQim4P7kXwIgSmNpuXI7IkVeX0KINmmc2tTViUSwcIxKA10Pdicls0U=
+-----END CERTIFICATE-----`;
+
     afterEach(() => {
       vi.unstubAllEnvs();
     });
 
-    test('accepts a configured client certificate', () => {
-      const certificate = 'allowed-certificate';
-      vi.stubEnv(
-        'BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED',
-        Buffer.from(certificate).toString('base64')
-      );
-      const reqMock = RequestMock.new().get();
-      reqMock.headers = {
-        ...reqMock.headers,
-        'x-certificate-key': certificate,
-      };
-      const resMock = ResponseMock.new();
-      const nextMock = vi.fn();
-
-      integrationsClientCertificateVerificationHandler(
-        reqMock,
-        resMock,
-        nextMock
-      );
-
-      expect(nextMock).toHaveBeenCalledOnce();
-    });
-
-    test.each([undefined, 'invalid-certificate'])(
-      'rejects a missing or invalid client certificate',
-      (certificate) => {
+    test.each([
+      ['original PEM', certificate],
+      ['no line breaks', certificate.replace(/\n/g, '')],
+      ['CRLF line breaks', certificate.replace(/\n/g, '\r\n')],
+      ['space-separated lines', certificate.replace(/\n/g, ' ')],
+      ['tab-separated lines', certificate.replace(/\n/g, '\t')],
+    ])(
+      'accepts the same DER certificate with %s',
+      (_format, headerCertificate) => {
         vi.stubEnv(
           'BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED',
-          Buffer.from('allowed-certificate').toString('base64')
+          ` , ${Buffer.from(otherCertificate).toString('base64')}, ${Buffer.from(
+            `${certificate}\n`
+          ).toString('base64')} , `
         );
         const reqMock = RequestMock.new().get();
         reqMock.headers = {
           ...reqMock.headers,
-          'x-certificate-key': certificate,
+          'x-client-certificate': headerCertificate,
+        };
+        const resMock = ResponseMock.new();
+        const nextMock = vi.fn();
+
+        integrationsClientCertificateVerificationHandler(
+          reqMock,
+          resMock,
+          nextMock
+        );
+
+        expect(nextMock).toHaveBeenCalledOnce();
+        expect(resMock.status).not.toHaveBeenCalled();
+      }
+    );
+
+    test.each([
+      undefined,
+      '',
+      ['duplicate-header', 'duplicate-header'],
+      'invalid-certificate',
+      '-----BEGIN CERTIFICATE-----aW52YWxpZA==-----END CERTIFICATE-----',
+      otherCertificate,
+    ])(
+      'rejects a missing, malformed, or unlisted client certificate (%j)',
+      (headerCertificate) => {
+        vi.stubEnv(
+          'BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED',
+          Buffer.from(certificate).toString('base64')
+        );
+        const reqMock = RequestMock.new().get();
+        reqMock.headers = {
+          ...reqMock.headers,
+          'x-client-certificate': headerCertificate,
         };
         const resMock = ResponseMock.new();
         const nextMock = vi.fn();
@@ -241,27 +282,40 @@ describe('routing.route-handlers', () => {
       }
     );
 
-    test('fails closed when no allowed certificates are configured', () => {
-      vi.stubEnv('BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED', '');
-      const reqMock = RequestMock.new().get();
-      reqMock.headers = {
-        ...reqMock.headers,
-        'x-certificate-key': 'provided-certificate',
-      };
-      const resMock = ResponseMock.new();
-      const nextMock = vi.fn();
+    test.each([
+      undefined,
+      '',
+      ' , ',
+      'not-base64',
+      Buffer.from('invalid-certificate').toString('base64'),
+      `${Buffer.from(certificate).toString('base64')},invalid-certificate`,
+    ])(
+      'fails closed for missing or malformed configuration (%j)',
+      (configuredCertificates) => {
+        vi.stubEnv(
+          'BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED',
+          configuredCertificates
+        );
+        const reqMock = RequestMock.new().get();
+        reqMock.headers = {
+          ...reqMock.headers,
+          'x-client-certificate': certificate,
+        };
+        const resMock = ResponseMock.new();
+        const nextMock = vi.fn();
 
-      integrationsClientCertificateVerificationHandler(
-        reqMock,
-        resMock,
-        nextMock
-      );
+        integrationsClientCertificateVerificationHandler(
+          reqMock,
+          resMock,
+          nextMock
+        );
 
-      expect(nextMock).not.toHaveBeenCalled();
-      expect(resMock.send).toHaveBeenCalledWith(
-        expect.objectContaining({ code: 503 })
-      );
-    });
+        expect(nextMock).not.toHaveBeenCalled();
+        expect(resMock.send).toHaveBeenCalledWith(
+          expect.objectContaining({ code: 503 })
+        );
+      }
+    );
   });
 
   describe('OAuthVerificationHandler', () => {
