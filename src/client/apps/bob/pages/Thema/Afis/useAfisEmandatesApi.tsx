@@ -101,6 +101,7 @@ export function useAfisEMandatesApi() {
     breadcrumbs,
     eMandate,
     eMandates,
+    isEMandatesLoaded: eMandatesApiResponse?.status === 'OK',
     eMandateTableConfig,
     hasEMandatesError: isError,
     isLoadingEMandates: isThemaPaginaLoading || (!isDirty && isLoading), // Show loading only on first load.

@@ -41,6 +41,7 @@ describe('AfisEmandateFactuurReference', () => {
 
   (useAfisEMandatesApi as Mock).mockReturnValue({
     eMandates: [mockEMandate],
+    isEMandatesLoaded: true,
   });
 
   it('Renders a link with the correct href and text when eMandate is active', () => {
@@ -88,12 +89,33 @@ describe('AfisEmandateFactuurReference', () => {
       expect(result.current).toBeNull();
     });
 
+    it('Does not treat an unavailable eMandate response as inactive', () => {
+      (useAfisEMandatesApi as Mock).mockReturnValueOnce({
+        eMandates: [],
+        isEMandatesLoaded: false,
+      });
+      const factuur = { eMandateId: 'EMANDATE123' } as AfisFactuurFrontend;
+      const { result } = renderHook(() =>
+        useAfisEmandateFactuurReferenceContent('EMANDATE123', factuur)
+      );
+      const rows = result.current?.rows ?? [];
+
+      const screen = render(<Datalist rows={rows} />);
+      expect(result.current?.isActive).toBeNull();
+      expect(screen.getByText('EMANDATE123')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', {
+          name: 'Let op! Deze automatische incasso is gestopt. Betaal de factuur zelf via uw bank:',
+        })
+      ).not.toBeInTheDocument();
+    });
+
     it('Returns content when eMandateId and factuur are provided', () => {
       const factuur = { eMandateId: 'EMANDATE123' } as AfisFactuurFrontend; // Mock factuur with eMandateId
       const { result } = renderHook(() =>
         useAfisEmandateFactuurReferenceContent('EMANDATE123', factuur)
       );
-      const rows = result.current ?? [];
+      const rows = result.current?.rows ?? [];
 
       const screen = render(<Datalist rows={rows} />);
       expect(screen.getByText('EMANDATE123')).toBeInTheDocument();
@@ -107,13 +129,13 @@ describe('AfisEmandateFactuurReference', () => {
       const { result } = renderHook(() =>
         useAfisEmandateFactuurReferenceContent('EMANDATE122', factuur)
       );
-      const rows = result.current ?? [];
+      const rows = result.current?.rows ?? [];
 
       const screen = render(<Datalist rows={rows} />);
       expect(screen.getByText('EMANDATE122')).toBeInTheDocument();
       expect(
-        screen.getByText('Niet actief - gestopt op 31 december 2022.')
-      ).toBeInTheDocument();
+        screen.queryByText('Niet actief - gestopt op 31 december 2022.')
+      ).not.toBeInTheDocument();
       expect(
         screen.getByRole('heading', {
           name: 'Let op! Deze automatische incasso is gestopt. Betaal de factuur zelf via uw bank:',
