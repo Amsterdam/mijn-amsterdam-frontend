@@ -26,37 +26,38 @@ export function AfisRouteBoundary({ children }: { children: ReactNode }) {
     return <NotFound />;
   }
 
-  if (vestigingen.length && !vestigingParam) {
-    const pathWithinThema = getAfisPathWithinThema(location.pathname);
-    const isOverview = pathWithinThema === '' || pathWithinThema === '/';
-    if (!isOverview) {
-      const next = `${pathWithinThema ?? ''}${location.search}`;
-      return (
-        <Navigate
-          replace
-          to={`${themaConfig.route.path}?${new URLSearchParams({ [AFIS_VESTIGING_NEXT_PARAM]: next })}`}
-        />
-      );
-    }
-
-    if (AFIS.status === 'OK') {
-      const next = sanitizeAfisNextPath(
-        searchParams.get(AFIS_VESTIGING_NEXT_PARAM)
-      );
-      if (vestigingen.length === 1) {
-        return (
-          <Navigate
-            replace
-            to={getAfisVestigingPath(
-              `${themaConfig.route.path}${next ?? ''}`,
-              vestigingen[0].id
-            )}
-          />
-        );
-      }
-      return <AfisVestigingSelection next={next} />;
-    }
+  if (!vestigingen.length || vestigingParam) {
+    return children;
   }
 
-  return children;
+  const pathWithinThema = getAfisPathWithinThema(location.pathname);
+  const isOverview = pathWithinThema === '' || pathWithinThema === '/';
+
+  if (!isOverview) {
+    const destination = `${pathWithinThema ?? ''}${location.search}`;
+    const selectionParams = new URLSearchParams({
+      [AFIS_VESTIGING_NEXT_PARAM]: destination,
+    });
+    return (
+      <Navigate replace to={`${themaConfig.route.path}?${selectionParams}`} />
+    );
+  }
+
+  if (AFIS.status !== 'OK') {
+    return children;
+  }
+
+  const next = sanitizeAfisNextPath(
+    searchParams.get(AFIS_VESTIGING_NEXT_PARAM)
+  );
+
+  if (vestigingen.length === 1) {
+    const destination = getAfisVestigingPath(
+      `${themaConfig.route.path}${next ?? ''}`,
+      vestigingen[0].id
+    );
+    return <Navigate replace to={destination} />;
+  }
+
+  return <AfisVestigingSelection next={next} />;
 }
