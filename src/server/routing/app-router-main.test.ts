@@ -80,6 +80,13 @@ vi.mock('./route-handlers.ts', () => {
     nocache(_req: Request, _res: Response, next: NextFunction) {
       next();
     },
+    integrationsClientCertificateVerificationHandler(
+      _req: Request,
+      _res: Response,
+      next: NextFunction
+    ) {
+      next();
+    },
     handleIsAuthenticated(_req: Request, _res: Response, next: NextFunction) {
       next();
     },
@@ -146,6 +153,13 @@ describe('app-router-main', () => {
       (layer: ILayer) =>
         'BFF_ID' in layer.handle && layer.handle.BFF_ID === 'router-integration'
     );
+    const integrationCertificateIndex = router.stack.findIndex(
+      (layer: ILayer) =>
+        'name' in layer &&
+        layer.name === 'integrationsClientCertificateVerificationHandler'
+    );
+    expect(integrationCertificateIndex).toBeGreaterThan(externalConsumerIndex);
+    expect(integrationCertificateIndex).toBeLessThan(integrationIndex);
     expect(integrationIndex).toBeLessThan(authenticatedRoutesIndex);
   });
 });

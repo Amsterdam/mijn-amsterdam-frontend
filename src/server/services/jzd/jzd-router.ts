@@ -1,9 +1,6 @@
 import { IS_TAP } from '../../../universal/config/env.ts';
 import { conditional } from '../../helpers/middleware.ts';
-import {
-  enableUToMamsApiKeyVerificationHandler,
-  OAuthVerificationHandler,
-} from '../../routing/route-handlers.ts';
+import { OAuthVerificationHandler } from '../../routing/route-handlers.ts';
 import { createBFFRouter } from '../../routing/route-helpers.ts';
 import { attachDocumentDownloadRoute } from '../shared/document-download-route-handler.ts';
 import { fetchZorgnedDocumentLLV } from './jeugd/route-handlers.ts';
@@ -45,13 +42,11 @@ const jzdRouterIntegrations = createBFFRouter({
 
 jzdRouterIntegrations.post(
   routes.integrations.JZD_VOORZIENINGEN,
-  enableUToMamsApiKeyVerificationHandler,
   conditional(IS_TAP, OAuthVerificationHandler(OAUTH_ROLE_JZD_VOORZIENINGEN)),
   handleVoorzieningenRequest
 );
 jzdRouterIntegrations.post(
   routes.integrations.JZD_VOORZIENING_DETAIL,
-  enableUToMamsApiKeyVerificationHandler,
   conditional(IS_TAP, OAuthVerificationHandler(OAUTH_ROLE_JZD_VOORZIENINGEN)),
   handleVoorzieningDetailRequest
 );
