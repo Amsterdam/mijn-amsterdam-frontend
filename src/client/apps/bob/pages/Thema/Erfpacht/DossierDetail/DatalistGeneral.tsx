@@ -29,7 +29,7 @@ export function DatalistGeneral({
     },
     {
       label: dossier.titelVoorkeursadres,
-      content: <AddressDisplayAndModal address={address} label={address} />,
+      content: address,
     },
     {
       label: dossier.titelKadastraleAanduiding,
