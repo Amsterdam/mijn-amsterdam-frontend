@@ -125,25 +125,6 @@ export function integrationsClientCertificateVerificationHandler(
   return next();
 }
 
-export function enableUToMamsApiKeyVerificationHandler(
-  req: Request,
-  res: Response,
-  next: NextFunction
-) {
-  const apiKey = req.headers['x-api-key'];
-  const expectedApiKey = getFromEnv('BFF_ENABLEU_INCOMING_API_KEY');
-
-  if (!expectedApiKey) {
-    return sendServiceUnavailable(res, 'API key is not configured');
-  }
-
-  if (typeof apiKey !== 'string' || apiKey !== expectedApiKey) {
-    return sendUnauthorized(res, 'Api key is invalid');
-  }
-
-  return next();
-}
-
 export function OAuthVerificationHandler(role?: string) {
   return async function OAuthVerificationHandler(
     req: Request,
