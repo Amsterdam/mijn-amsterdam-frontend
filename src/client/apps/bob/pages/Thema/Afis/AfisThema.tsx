@@ -7,22 +7,14 @@ import {
   Paragraph,
   UnorderedList,
 } from '@amsterdam/design-system-react';
-import { Navigate, useSearchParams } from 'react-router';
 
 import { entries } from '../../../../../../universal/helpers/utils.ts';
 import { MaButtonRouterLink } from '../../../../../components/MaLink/MaLink.tsx';
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
-import { NotFound } from '../../NotFound/NotFound.tsx';
-import {
-  AFIS_VESTIGING_NEXT_PARAM,
-  getAfisVestigingPath,
-  sanitizeAfisNextPath,
-  themaConfig,
-} from './Afis-thema-config.ts';
+import { getAfisVestigingPath } from './Afis-thema-config.ts';
 import { AfisFacturenTables } from './AfisFacturenTables.tsx';
-import { AfisVestigingSelection } from './AfisVestigingSelection.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
 import {
@@ -131,43 +123,6 @@ export function AfisDisclaimerOvergedragenFacturen() {
   );
 }
 
-export function AfisThema() {
-  const {
-    AFIS,
-    isVestigingNotFound,
-    vestigingParam,
-    vestigingen,
-    hasMultipleVestigingen,
-  } = useAfisVestigingContext();
-  const [searchParams] = useSearchParams();
-
-  if (isVestigingNotFound) {
-    return <NotFound />;
-  }
-
-  if (vestigingen.length && !vestigingParam && AFIS.status === 'OK') {
-    const next = sanitizeAfisNextPath(
-      searchParams.get(AFIS_VESTIGING_NEXT_PARAM)
-    );
-    if (vestigingen.length === 1) {
-      return (
-        <Navigate
-          replace
-          to={getAfisVestigingPath(
-            `${themaConfig.route.path}${next ?? ''}`,
-            vestigingen[0].id
-          )}
-        />
-      );
-    }
-    if (hasMultipleVestigingen) {
-      return <AfisVestigingSelection next={next} />;
-    }
-  }
-
-  return <AfisThemaOverview />;
-}
-
 function AfisVestigingHeader() {
   const { vestiging } = useAfisVestigingContext();
   if (!vestiging) {
@@ -187,7 +142,7 @@ function AfisVestigingHeader() {
   );
 }
 
-function AfisThemaOverview() {
+export function AfisThema() {
   const {
     dependencyErrors,
     isThemaPaginaError,

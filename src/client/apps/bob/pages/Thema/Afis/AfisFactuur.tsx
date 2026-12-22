@@ -12,7 +12,6 @@ import { TableV2 } from '../../../../../components/Table/TableV2.tsx';
 import { ThemaDetailPagina } from '../../../../../components/Thema/ThemaDetailPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
 import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
-import { NotFound } from '../../NotFound/NotFound.tsx';
 import type { AfisFactuurFrontend } from './Afis-thema-config.ts';
 import {
   displayPropsTermijnenTable,
@@ -186,16 +185,6 @@ type AfisListProps = {
 };
 
 export function AfisFactuur({ themaContextParams }: AfisListProps) {
-  const { isVestigingNotFound } = useAfisVestigingContext();
-
-  if (isVestigingNotFound && !themaContextParams) {
-    return <NotFound />;
-  }
-
-  return <AfisFactuurContent themaContextParams={themaContextParams} />;
-}
-
-function AfisFactuurContent({ themaContextParams }: AfisListProps) {
   const {
     routeConfigDetailPage,
     themaId,

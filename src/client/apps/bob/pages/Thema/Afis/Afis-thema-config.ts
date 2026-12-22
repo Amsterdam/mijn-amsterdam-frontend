@@ -111,7 +111,7 @@ export const AFIS_FACTUUR_STATES_FRONTEND: AfisFactuurStateFrontend[] = [
 
 const AFIS_VESTIGING_ROUTE_SEGMENT = '/vestiging/:vestiging';
 
-function toVestigingRoutePattern(path: string) {
+export function toVestigingRoutePattern(path: string) {
   return path.replace(
     themaConfig.route.path,
     `${themaConfig.route.path}${AFIS_VESTIGING_ROUTE_SEGMENT}`

@@ -5,14 +5,12 @@ import type { AfisFactuurStateFrontend } from '../../../../../../server/services
 import { ListPagePaginated } from '../../../../../components/ListPagePaginated/ListPagePaginated.tsx';
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
-import { NotFound } from '../../NotFound/NotFound.tsx';
 import {
   AfisDisclaimer,
   AfisDisclaimerOvergedragenFacturen,
 } from './AfisThema.tsx';
 import { useAfisListPageData } from './useAfisListPageData.tsx';
 import type { AfisFacturenThemaContextParams } from './useAfisThemaData.hook.tsx';
-import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
 
 function AfisListPageBody({ state }: { state: AfisFactuurStateFrontend }) {
   switch (state) {
@@ -30,16 +28,6 @@ type AfisListProps = {
 };
 
 export function AfisList({ themaContextParams }: AfisListProps) {
-  const { isVestigingNotFound } = useAfisVestigingContext();
-
-  if (isVestigingNotFound && !themaContextParams) {
-    return <NotFound />;
-  }
-
-  return <AfisListContent themaContextParams={themaContextParams} />;
-}
-
-function AfisListContent({ themaContextParams }: AfisListProps) {
   const { state = 'open' } = useParams<{ state: AfisFactuurStateFrontend }>();
   const {
     isListPageIncomplete,

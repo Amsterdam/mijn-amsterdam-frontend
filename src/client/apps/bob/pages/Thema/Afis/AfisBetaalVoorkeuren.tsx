@@ -18,14 +18,12 @@ import type { DisplayProps } from '../../../../../components/Table/TableV2.types
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { ThemaPaginaDataView } from '../../../../../components/Thema/ThemaPaginaDataView.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
-import { NotFound } from '../../NotFound/NotFound.tsx';
 import styles from './AfisBetaalVoorkeuren.module.scss';
 import { AfisEmandateRefetchInterval } from './AfisEmandateFetchInterval.tsx';
 import { useAfisBetaalVoorkeurenData } from './useAfisBetaalVoorkeurenData.tsx';
 import { useSignRequestPayloadStorage } from './useAfisEMandatesSignRequest.tsx';
 import { useAfisEMandatesApi } from './useAfisEmandatesApi.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
-import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
 
 type AfisBusinessPartnerProps = {
   businesspartner: Omit<
@@ -89,14 +87,6 @@ function AfisBusinessPartnerDetails({
   );
 }
 
-export function AfisBetaalVoorkeuren() {
-  const { isVestigingNotFound } = useAfisVestigingContext();
-  if (isVestigingNotFound) {
-    return <NotFound />;
-  }
-  return <AfisBetaalVoorkeurenContent />;
-}
-
 function AfisMultipleVestigingenDisclaimer() {
   return (
     <Alert
@@ -132,7 +122,7 @@ function AfisMultipleDebiteurnummersInfo() {
   );
 }
 
-function AfisBetaalVoorkeurenContent() {
+export function AfisBetaalVoorkeuren() {
   const {
     businessPartnerIdEncrypted,
     isThemaPaginaError,
