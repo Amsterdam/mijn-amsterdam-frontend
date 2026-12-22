@@ -3,7 +3,7 @@ import { X509Certificate } from 'node:crypto';
 import { getFromEnv } from '../helpers/env.ts';
 
 const allowedIntegrationCertificates =
-  getFromEnv('BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED')
+  getFromEnv('BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED', false)
     ?.split(',')
     .map((certificate) => certificate.trim())
     .filter(Boolean)
