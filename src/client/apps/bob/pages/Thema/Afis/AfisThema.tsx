@@ -17,6 +17,7 @@ import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.
 import { NotFound } from '../../NotFound/NotFound.tsx';
 import {
   AFIS_VESTIGING_NEXT_PARAM,
+  AFIS_VESTIGING_ONBEKEND_TITLE,
   getAfisVestigingPath,
   sanitizeAfisNextPath,
   themaConfig,
@@ -149,6 +150,7 @@ export function AfisThema() {
     const next = sanitizeAfisNextPath(
       searchParams.get(AFIS_VESTIGING_NEXT_PARAM)
     );
+
     if (vestigingen.length === 1) {
       return (
         <Navigate
@@ -160,6 +162,7 @@ export function AfisThema() {
         />
       );
     }
+
     if (hasMultipleVestigingen) {
       return <AfisVestigingSelection next={next} />;
     }
@@ -173,6 +176,11 @@ function AfisVestigingHeader() {
   if (!vestiging) {
     return null;
   }
+
+  if (vestiging.title === AFIS_VESTIGING_ONBEKEND_TITLE) {
+    return 'U bekijkt de overige facturen.';
+  }
+
   return (
     <Paragraph className="ams-mb-m">
       U bekijkt de facturen van{' '}

@@ -207,7 +207,7 @@ function createVestiging(
     id,
     vestigingsnummer: isOnbekend ? null : id,
     name: null,
-    title: isOnbekend ? 'Onbekende vestiging' : `Vestiging ${id}`,
+    title: isOnbekend ? 'Overige facturen' : `Vestiging ${id}`,
     accountCount: 1,
     businessPartnerIdEncrypted: `bp-${id}`,
     facturenScopeEncrypted: `scope-${id}`,
@@ -310,7 +310,7 @@ describe('<Afis /> for commercial users', () => {
     expect(screen.getByText(VESTIGING_A)).toBeInTheDocument();
     expect(screen.getByText('7')).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();
-    expect(screen.getByText('Onbekende vestiging')).toHaveAttribute(
+    expect(screen.getByText('Overige facturen')).toHaveAttribute(
       'href',
       '/facturen-en-betalen/vestiging/onbekend'
     );

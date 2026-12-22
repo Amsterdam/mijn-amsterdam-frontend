@@ -56,7 +56,7 @@ function compareBusinessPartnerIds(a: string, b: string) {
 
 /**
  * Groups authorized accounts by vestigingsnummer. Accounts without a vestigingsnummer are combined into one
- * "onbekend" group which is listed last.
+ * "overige" group which is listed last.
  */
 export function groupAfisAccounts(
   accounts: AfisAuthorizedAccount[]
