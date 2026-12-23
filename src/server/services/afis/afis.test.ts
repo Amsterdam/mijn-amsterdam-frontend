@@ -36,6 +36,30 @@ const RESPONSE_BODIES = {
       Gevonden: 'Ja',
     },
   },
+  KVKBlocked: {
+    Record: {
+      KVK: 22222222,
+      Zakenpartnernummer: '67899',
+      Blokkade: 'Ja',
+      Gevonden: 'Ja',
+    },
+  },
+  KVKFirstBlocked: {
+    Record: [
+      {
+        KVK: 11111111,
+        Zakenpartnernummer: '2222222222',
+        Blokkade: 'Ja',
+        Gevonden: 'Ja',
+      },
+      {
+        KVK: 11111111,
+        Zakenpartnernummer: '8888888888',
+        Blokkade: 'Nee',
+        Gevonden: 'Ja',
+      },
+    ],
+  },
   KVKNotFound: {
     Record: {
       KVK: 12345678,
@@ -201,6 +225,39 @@ describe('fetchIsKnownInAFIS ', () => {
       );
 
       expect(response).toStrictEqual(TRANSFORMED_RESPONSES.isNotKnown);
+    });
+
+    it("Transforms response to '{isKnown: false }' when the business partner for the KVK is blocked", async () => {
+      remoteApi
+        .post(ROUTES.businesspartnerKVK)
+        .reply(200, RESPONSE_BODIES.KVKBlocked);
+
+      const response = await fetchIsKnownInAFIS(
+        getAuthProfileAndToken('commercial')
+      );
+
+      expect(response).toStrictEqual(TRANSFORMED_RESPONSES.isNotKnown);
+    });
+
+    it('Skips a blocked business partner and uses the next one for the KVK', async () => {
+      remoteApi
+        .post(ROUTES.businesspartnerKVK)
+        .reply(200, RESPONSE_BODIES.KVKFirstBlocked);
+      remoteApi.get(/\/vestigingen/).reply(200, {
+        _embedded: {
+          vestigingen: [{}],
+        },
+      });
+      remoteApi.get(ROUTES.facturen).times(9).reply(200, {});
+
+      const response = await fetchIsKnownInAFIS(
+        getAuthProfileAndToken('commercial')
+      );
+
+      expect(response.content?.isKnown).toBe(true);
+      expect(
+        decrypt(response.content?.businessPartnerIdEncrypted ?? '')
+      ).toContain('8888888888');
     });
 
     it('Handles a bad request by returning an AxiosError', async () => {

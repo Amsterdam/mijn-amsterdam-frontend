@@ -67,7 +67,9 @@ function transformBusinessPartnerisKnownResponse(
       ? [response.Record]
       : response.Record;
 
-    const record = records.find((record) => record.Gevonden === 'Ja');
+    const record = records.find(
+      (record) => record.Gevonden === 'Ja' && record.Blokkade !== 'Ja'
+    );
 
     if (record) {
       isKnown = true;
