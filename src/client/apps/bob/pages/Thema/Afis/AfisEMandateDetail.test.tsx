@@ -22,6 +22,7 @@ import {
   eMandateTableConfig,
 } from './Afis-thema-config.ts';
 import { AfisEMandateDetail } from './AfisEMandateDetail.tsx';
+import { AfisRouteBoundary } from './AfisRouteBoundary.tsx';
 import {
   useSignRequestPayloadStorage,
   useSignRequestStatusCheck,
@@ -92,7 +93,11 @@ describe('AfisEMandateDetail', () => {
         <MockApp
           routeEntry={`/facturen-en-betalen/vestiging/${vestigingId}/betaalvoorkeuren/emandate/test`}
           routePath={afisVestigingRoutePatterns.eMandate}
-          component={AfisEMandateDetail}
+          component={() => (
+            <AfisRouteBoundary>
+              <AfisEMandateDetail />
+            </AfisRouteBoundary>
+          )}
           state={{
             AFIS: {
               status: 'OK',

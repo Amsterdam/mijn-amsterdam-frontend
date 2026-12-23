@@ -111,7 +111,7 @@ export const AFIS_FACTUUR_STATES_FRONTEND: AfisFactuurStateFrontend[] = [
 
 const AFIS_VESTIGING_ROUTE_SEGMENT = '/vestiging/:vestiging';
 
-function toVestigingRoutePattern(path: string) {
+export function toVestigingRoutePattern(path: string) {
   return path.replace(
     themaConfig.route.path,
     `${themaConfig.route.path}${AFIS_VESTIGING_ROUTE_SEGMENT}`
@@ -135,16 +135,21 @@ export function getAfisVestigingPath(path: string, vestigingId: string) {
   return `${themaConfig.route.path}/vestiging/${encodeURIComponent(vestigingId)}${path.slice(themaConfig.route.path.length)}`;
 }
 
+function isPathWithin(path: string, base: string) {
+  const pathLower = path.toLowerCase();
+  return pathLower === base || pathLower.startsWith(`${base}/`);
+}
+
 /**
  * Returns the part of a Facturen en betalen path below the thema root, e.g. `/factuur/open/123`.
  */
 export function getAfisPathWithinThema(path: string): string | null {
   const root = themaConfig.route.path;
-  if (path !== root && !path.startsWith(`${root}/`)) {
+  if (!isPathWithin(path, root)) {
     return null;
   }
   const rest = path.slice(root.length);
-  if (rest.startsWith('/vestiging/') || rest === '/vestiging') {
+  if (isPathWithin(rest, '/vestiging')) {
     return null;
   }
   return rest;

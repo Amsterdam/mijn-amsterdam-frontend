@@ -278,50 +278,53 @@ describe('<Afis /> for commercial users', () => {
     useProfileTypeStore.setState({ profileType: 'private' });
   });
 
-  it('lists every vestiging with its invoice counts on the selection page', async () => {
-    const screen = renderRoute(
-      commercialState([
-        createVestiging(VESTIGING_A, {
-          name: 'Bedrijf A BV',
-          title: 'Bedrijf A BV',
-          facturenCount: { total: 7, open: 4 },
-        }),
-        createVestiging('onbekend', {
-          facturen: null,
-          facturenCount: { total: null, open: null },
-          failedStates: ['open', 'afgehandeld', 'overgedragen'],
-        }),
-      ]),
-      themaConfig.route.path
-    );
+  it.each(['/facturen-en-betalen', '/facturen-en-betalen/'])(
+    'lists every vestiging with its invoice counts on the selection page at %s',
+    async (entry) => {
+      const screen = renderRoute(
+        commercialState([
+          createVestiging(VESTIGING_A, {
+            name: 'Bedrijf A BV',
+            title: 'Bedrijf A BV',
+            facturenCount: { total: 7, open: 4 },
+          }),
+          createVestiging('onbekend', {
+            facturen: null,
+            facturenCount: { total: null, open: null },
+            failedStates: ['open', 'afgehandeld', 'overgedragen'],
+          }),
+        ]),
+        entry
+      );
 
-    // The selection page has its own title, distinct from the overview of a vestiging.
-    expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: 'Kies een vestiging',
-      })
-    ).toBeInTheDocument();
-    expect(document.title).toBe('Kies een vestiging | Facturen en betalen');
-    expect(screen.getByText('Bedrijf A BV')).toHaveAttribute(
-      'href',
-      `/facturen-en-betalen/vestiging/${VESTIGING_A}`
-    );
-    expect(screen.getByText(VESTIGING_A)).toBeInTheDocument();
-    expect(screen.getByText('7')).toBeInTheDocument();
-    expect(screen.getByText('4')).toBeInTheDocument();
-    expect(screen.getByText('Overige facturen')).toHaveAttribute(
-      'href',
-      '/facturen-en-betalen/vestiging/onbekend'
-    );
-    // Unavailable counts are never shown as zero, and the page says why.
-    expect(screen.getAllByText('Niet beschikbaar')).toHaveLength(2);
-    expect(
-      screen.getByText('Niet alle gegevens beschikbaar')
-    ).toBeInTheDocument();
-    // No invoices are shown before a vestiging is chosen.
-    expect(screen.queryByText('Company A')).not.toBeInTheDocument();
-  });
+      // The selection page has its own title, distinct from the overview of a vestiging.
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: 'Kies een vestiging',
+        })
+      ).toBeInTheDocument();
+      expect(document.title).toBe('Kies een vestiging | Facturen en betalen');
+      expect(screen.getByText('Bedrijf A BV')).toHaveAttribute(
+        'href',
+        `/facturen-en-betalen/vestiging/${VESTIGING_A}`
+      );
+      expect(screen.getByText(VESTIGING_A)).toBeInTheDocument();
+      expect(screen.getByText('7')).toBeInTheDocument();
+      expect(screen.getByText('4')).toBeInTheDocument();
+      expect(screen.getByText('Overige facturen')).toHaveAttribute(
+        'href',
+        '/facturen-en-betalen/vestiging/onbekend'
+      );
+      // Unavailable counts are never shown as zero, and the page says why.
+      expect(screen.getAllByText('Niet beschikbaar')).toHaveLength(2);
+      expect(
+        screen.getByText('Niet alle gegevens beschikbaar')
+      ).toBeInTheDocument();
+      // No invoices are shown before a vestiging is chosen.
+      expect(screen.queryByText('Company A')).not.toBeInTheDocument();
+    }
+  );
 
   it('opens the overview of the chosen vestiging with a breadcrumb to the selection page', async () => {
     const screen = renderRoute(
@@ -460,6 +463,110 @@ describe('<Afis /> for commercial users', () => {
     ).toBeInTheDocument();
   });
 
+  it('preserves query parameters when continuing a legacy invoice link', async () => {
+    const screen = renderRoute(
+      commercialState([
+        createVestiging(VESTIGING_A),
+        createVestiging(VESTIGING_B),
+      ]),
+      '/facturen-en-betalen/factuur/open/F001?source=notification'
+    );
+
+    fireEvent.click(await screen.findByText(`Vestiging ${VESTIGING_A}`));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Factuurgegevens F001' })
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('current-path')).toHaveTextContent(
+      `/facturen-en-betalen/vestiging/${VESTIGING_A}/factuur/open/F001?source=notification`
+    );
+  });
+
+  it.each([
+    '/facturen/lijst/open',
+    '/factuur/open/F001',
+    '/betaalvoorkeuren',
+    '/betaalvoorkeuren/emandate/test',
+  ])('rejects an invalid vestiging before rendering %s', async (path) => {
+    const screen = renderRoute(
+      commercialState([createVestiging(VESTIGING_A)]),
+      `/facturen-en-betalen/vestiging/${VESTIGING_B}${path}`
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Pagina niet gevonden' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Company A')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    '/facturen/lijst/open/2',
+    '/factuur/open/F001',
+    '/betaalvoorkeuren',
+    '/betaalvoorkeuren/emandate/test',
+  ])(
+    'keeps the legacy %s destination when selecting a vestiging',
+    async (path) => {
+      const screen = renderRoute(
+        commercialState([
+          createVestiging(VESTIGING_A),
+          createVestiging(VESTIGING_B),
+        ]),
+        `/facturen-en-betalen${path}`
+      );
+
+      expect(
+        await screen.findByRole('heading', { name: 'Kies een vestiging' })
+      ).toBeInTheDocument();
+      expect(screen.getByText(`Vestiging ${VESTIGING_A}`)).toHaveAttribute(
+        'href',
+        `/facturen-en-betalen/vestiging/${VESTIGING_A}${path}`
+      );
+    }
+  );
+
+  it.each([
+    '/Facturen-en-betalen?next=/factuur/open/F001',
+    '/Facturen-en-betalen/factuur/open/F001',
+  ])(
+    'keeps the destination of %s when selecting a vestiging',
+    async (entry) => {
+      const screen = renderRoute(
+        commercialState([
+          createVestiging(VESTIGING_A),
+          createVestiging(VESTIGING_B),
+        ]),
+        entry
+      );
+
+      expect(
+        await screen.findByRole('heading', { name: 'Kies een vestiging' })
+      ).toBeInTheDocument();
+      expect(screen.getByText(`Vestiging ${VESTIGING_A}`)).toHaveAttribute(
+        'href',
+        `/facturen-en-betalen/vestiging/${VESTIGING_A}/factuur/open/F001`
+      );
+    }
+  );
+
+  it('ignores a next destination inside another vestiging', async () => {
+    const screen = renderRoute(
+      commercialState([
+        createVestiging(VESTIGING_A),
+        createVestiging(VESTIGING_B),
+      ]),
+      `/facturen-en-betalen?next=/Vestiging/${VESTIGING_B}`
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Kies een vestiging' })
+    ).toBeInTheDocument();
+    expect(screen.getByText(`Vestiging ${VESTIGING_A}`)).toHaveAttribute(
+      'href',
+      `/facturen-en-betalen/vestiging/${VESTIGING_A}`
+    );
+  });
+
   it('says the invoice is not found in the chosen vestiging instead of showing another one', async () => {
     const screen = renderRoute(
       commercialState([
@@ -575,10 +682,37 @@ describe('<Afis /> for private users', () => {
     );
   });
 
-  it('shows the not found page for vestiging urls', async () => {
+  it.each([
+    '/facturen-en-betalen',
+    '/facturen-en-betalen/',
+    '/facturen-en-betalen?next=/factuur/open/F001',
+    '/Facturen-en-betalen',
+    '/facturen-en-betalen/facturen/lijst/open',
+    '/Facturen-en-betalen/factuur/open/F001',
+  ])('stays on %s without asking for a vestiging', async (entry) => {
+    const screen = renderRoute(testState, entry);
+
+    expect(
+      await screen.findByRole('heading', { level: 1 })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Kies een vestiging' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Pagina niet gevonden' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('current-path')).toHaveTextContent(entry);
+  });
+
+  it.each([
+    '',
+    '/facturen/lijst/open',
+    '/factuur/open/F001',
+    '/betaalvoorkeuren',
+  ])('shows the not found page for the vestiging url %s', async (path) => {
     const screen = renderRoute(
       testState,
-      `/facturen-en-betalen/vestiging/${VESTIGING_A}`
+      `/facturen-en-betalen/vestiging/${VESTIGING_A}${path}`
     );
 
     expect(
