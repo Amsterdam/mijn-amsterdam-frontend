@@ -2,10 +2,7 @@ import express from 'express';
 
 import { IS_TAP } from '../../../universal/config/env.ts';
 import { conditional } from '../../helpers/middleware.ts';
-import {
-  enableUToMamsApiKeyVerificationHandler,
-  OAuthVerificationHandler,
-} from '../../routing/route-handlers.ts';
+import { OAuthVerificationHandler } from '../../routing/route-handlers.ts';
 import { createBFFRouter } from '../../routing/route-helpers.ts';
 import { attachDocumentDownloadRoute } from '../shared/document-download-route-handler.ts';
 import { fetchAfisBusinessPartnerDetails } from './afis-business-partner.ts';
@@ -185,7 +182,6 @@ const routerIntegrations = createBFFRouter({
 
 routerIntegrations.post(
   routes.integrations.AFIS_EMANDATE_SIGN_REQUEST_STATUS_NOTIFY,
-  enableUToMamsApiKeyVerificationHandler,
   conditional(
     IS_TAP,
     OAuthVerificationHandler(

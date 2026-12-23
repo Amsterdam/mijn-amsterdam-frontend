@@ -1,4 +1,4 @@
-import { createPublicKey } from 'node:crypto';
+import { createPublicKey, X509Certificate } from 'node:crypto';
 
 import type { NextFunction, Request, Response } from 'express';
 import { decodeProtectedHeader, jwtVerify } from 'jose';
@@ -18,6 +18,7 @@ import { RELEASE_VERSION } from '../config/app.ts';
 import { getFromEnv } from '../helpers/env.ts';
 import { IS_DB_ENABLED } from '../services/db/config.ts';
 import { captureException } from '../services/monitoring.ts';
+import { getAllowedIntegrationCertificates } from './route-handlers-config.ts';
 import {
   type ResponseAuthenticated,
   sendServiceUnavailable,
@@ -101,20 +102,24 @@ export function apiKeyVerificationHandler(
   return next();
 }
 
-export function enableUToMamsApiKeyVerificationHandler(
+export function integrationsClientCertificateVerificationHandler(
   req: Request,
   res: Response,
   next: NextFunction
 ) {
-  const apiKey = req.headers['x-api-key'];
-  const expectedApiKey = getFromEnv('BFF_ENABLEU_INCOMING_API_KEY');
-
-  if (!expectedApiKey) {
-    return sendServiceUnavailable(res, 'API key is not configured');
+  const reqCertificate_ = req.headers['x-client-certificate'];
+  if (!reqCertificate_ || typeof reqCertificate_ !== 'string') {
+    return sendUnauthorized(res, 'Client certificate is missing');
   }
 
-  if (typeof apiKey !== 'string' || apiKey !== expectedApiKey) {
-    return sendUnauthorized(res, 'Api key is invalid');
+  const reqCertificate = new X509Certificate(
+    decodeURIComponent(reqCertificate_)
+  ).raw;
+  const reqCertificateMatchesAllowed = getAllowedIntegrationCertificates().some(
+    (certificate) => certificate.equals(reqCertificate)
+  );
+  if (!reqCertificateMatchesAllowed) {
+    return sendUnauthorized(res, 'Client certificate is invalid');
   }
 
   return next();

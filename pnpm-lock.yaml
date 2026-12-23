@@ -42,8 +42,8 @@ importers:
         specifier: ^17.3.6
         version: 17.3.6(history@5.3.0)(react@18.3.1)(tslib@2.8.1)
       '@microsoft/applicationinsights-web':
-        specifier: ^3.4.6
-        version: 3.4.6(tslib@2.8.1)
+        specifier: ^3.4.7
+        version: 3.4.7(tslib@2.8.1)
       '@react-spring/web':
         specifier: ^9.7.5
         version: 9.7.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -114,8 +114,8 @@ importers:
         specifier: ^6.1.23
         version: 6.1.23
       form-data:
-        specifier: ^4.0.6
-        version: 4.0.6
+        specifier: ^4.0.7
+        version: 4.0.7
       fuse.js:
         specifier: ^7.5.0
         version: 7.5.0
@@ -186,8 +186,8 @@ importers:
         specifier: ^3.0.4
         version: 3.0.4
       qs:
-        specifier: ^6.17.1
-        version: 6.17.1
+        specifier: ^6.17.2
+        version: 6.17.2
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -222,8 +222,8 @@ importers:
         specifier: ^2.18.2
         version: 2.18.2
       sass:
-        specifier: ^1.108.2
-        version: 1.108.2
+        specifier: ^1.109.0
+        version: 1.109.0
       slugme:
         specifier: ^1.1.1
         version: 1.1.1
@@ -359,7 +359,7 @@ importers:
         version: 2.1.5
       '@vitejs/plugin-react':
         specifier: ^4.7.0
-        version: 4.7.0(supports-color@5.5.0)(vite@6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 4.7.0(supports-color@5.5.0)(vite@6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1))
       concurrently:
         specifier: ^10.1.0
         version: 10.1.0
@@ -392,17 +392,17 @@ importers:
         version: 6.0.3
       vite:
         specifier: ^6.4.6
-        version: 6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1)
+        version: 6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1)
       vite-plugin-svgr:
         specifier: ^4.5.0
-        version: 4.5.0(rollup@4.64.1)(supports-color@5.5.0)(typescript@6.0.3)(vite@6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 4.5.0(rollup@4.64.1)(supports-color@5.5.0)(typescript@6.0.3)(vite@6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1))
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(happy-dom@21.0.4)(vite@6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(happy-dom@21.0.4)(vite@6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1))
     optionalDependencies:
       '@rollup/rollup-linux-x64-gnu':
-        specifier: 4.70.0
-        version: 4.70.0
+        specifier: 4.71.0
+        version: 4.71.0
 
 packages:
 
@@ -1192,18 +1192,18 @@ packages:
   '@kwsites/file-exists@1.1.1':
     resolution: {integrity: sha512-m9/5YGR18lIwxSFDwfE3oA7bWuq9kdau6ugN4H2rJeyhFQZcG9AgSHkQtSD15a8WvTgfz9aikZMrKPHvbpqFiw==}
 
-  '@microsoft/applicationinsights-analytics-js@3.4.6':
-    resolution: {integrity: sha512-KOvJg5cDIP5EC27qrgiF5+cx/Ah5TJ1B1ImPbvzkxzQ+HI7FMNfKf5hHsQljJmI1Z6jjLckZtMmo//s5uxyg0g==}
+  '@microsoft/applicationinsights-analytics-js@3.4.7':
+    resolution: {integrity: sha512-yx/LI04Axr6OI1ILVVX62QlZsf7D2mn6OzzZfTo7wm7swb74mRPmNr0WCt/luwTVLXe+lMWB8ys2O8YBeGPD/Q==}
     peerDependencies:
       tslib: '>= 1.0.0'
 
-  '@microsoft/applicationinsights-cfgsync-js@3.4.6':
-    resolution: {integrity: sha512-UstnIciZfBA8xzmOfmr7iXkkuTllo8RxsaAJP7B66rnIS96AyTUV9jxQfH5xi2amrIRcE+6eiHANlKSGQM1jcw==}
+  '@microsoft/applicationinsights-cfgsync-js@3.4.7':
+    resolution: {integrity: sha512-eSEV1kughVRqNFym6Js99uFmO+mbkh1CfCofFfwWXLc7kGOCuRCIgsGFiIaD0C95EYyetzNPLDZhtAvdWac0uA==}
     peerDependencies:
       tslib: '>= 1.0.0'
 
-  '@microsoft/applicationinsights-channel-js@3.4.6':
-    resolution: {integrity: sha512-cDCDsQqvd6/4bp5X4f/IRDmiBRaHEcLxFefVkqb9nUPslXeA62NXloGBXK4CtRfN43ULg3R7NM/atY4TkzC3iw==}
+  '@microsoft/applicationinsights-channel-js@3.4.7':
+    resolution: {integrity: sha512-UrzEOFEcJVI9SODUlyWB8G9MkUwyKVQekHRNw/gTdd9oCMmSoVg9l6qbE7kII0FCztDCfoLdE4vLt2/jqi4PQA==}
     peerDependencies:
       tslib: '>= 1.0.0'
 
@@ -1217,18 +1217,21 @@ packages:
     peerDependencies:
       tslib: '>= 1.0.0'
 
-  '@microsoft/applicationinsights-core-js@3.4.6':
-    resolution: {integrity: sha512-YPvGUCgcpQa0MkUnJAcWi/SPDBabAohXSoa85c/GDkFiXWPsjihN8RcVj43r5I6nY4Y3+gHRvGVT6hBPTumKJg==}
+  '@microsoft/applicationinsights-core-js@3.4.7':
+    resolution: {integrity: sha512-RKFZa1MU8uNygE8n3EtqFbpZVC2zXUR6Nlo0rMkFH8uOdPOTm4EPgkA0/yz+tE7QcSzsZwnd1KbKgL9i87b6fA==}
     peerDependencies:
       tslib: '>= 1.0.0'
 
-  '@microsoft/applicationinsights-dependencies-js@3.4.6':
-    resolution: {integrity: sha512-8VUgZmGrin8DSlBxbpxSooPgY1tHfWLeuaBTymJj+E9Tz6jZZNGBl84/dsRD5janLrw4z2/wxLREvhsBS8StfQ==}
+  '@microsoft/applicationinsights-dependencies-js@3.4.7':
+    resolution: {integrity: sha512-CALB81MMVjMjGIyZY9IK7RC20R3dz5qh36LeLhZDO6pHy052aacempzRgcyaR+xPWwUEmxMoOpjUwpvIvM6fKg==}
     peerDependencies:
       tslib: '>= 1.0.0'
 
-  '@microsoft/applicationinsights-properties-js@3.4.6':
-    resolution: {integrity: sha512-AqT4Z4DBQzjYFpCqcREXLuOBmFEeuG/tpY+ECDTRdmcsxbw99oLeqvvrBMi5sOBzNpvXFZFtS+b+lBUD2FzaqQ==}
+  '@microsoft/applicationinsights-osplugin-js@3.4.7':
+    resolution: {integrity: sha512-PDWhsJs7khK/YkBEEcQiduXNMwsDhCs1I7WJoqRUMrubFEa7aMdovWUtD425YbPoSFZp3p5+O0zHPqggTn85Kw==}
+
+  '@microsoft/applicationinsights-properties-js@3.4.7':
+    resolution: {integrity: sha512-yjNikCR2nUPpDFwKGTWoT1R6IlYugzREtNl69E4BjRqajT/mhhdtqsmgfG23noSzOUtkNb2eArpaHcfW46aeRg==}
     peerDependencies:
       tslib: '>= 1.0.0'
 
@@ -1245,8 +1248,8 @@ packages:
   '@microsoft/applicationinsights-web-snippet@1.0.1':
     resolution: {integrity: sha512-2IHAOaLauc8qaAitvWS+U931T+ze+7MNWrDHY47IENP5y2UA0vqJDu67kWZDdpCN1fFC77sfgfB+HV7SrKshnQ==}
 
-  '@microsoft/applicationinsights-web@3.4.6':
-    resolution: {integrity: sha512-qcdl7D7a/PnkoQNo1ZZIrb+U72fRHnvV1X0APufPuCJ27GO/4HHJ+gc5LpTCwk/Ar3GL9jxeZmZlZGUz5FU6YQ==}
+  '@microsoft/applicationinsights-web@3.4.7':
+    resolution: {integrity: sha512-hh12XW/+ocDGEioRJKLk1hfYEbUbuPFieilpyjdTwIcqOsZI00fwSebifBee0KEJyKzFwm18otS3aj7TNqHKAQ==}
     peerDependencies:
       tslib: '>= 1.0.0'
 
@@ -1607,8 +1610,8 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@rollup/rollup-linux-x64-gnu@4.70.0':
-    resolution: {integrity: sha512-HtW1O4zOk0cxfRk4U2WLz1D3K7xYkSFj5uNo3ggK1yCS8qt08q5lQxSwkJifS8QF1TmbkikaY3ScoMt4vITWeg==}
+  '@rollup/rollup-linux-x64-gnu@4.71.0':
+    resolution: {integrity: sha512-Y3yEqIAo53y1Qgg/r94kBSVxIfbBwS/sGbnJ+sOS0yk75td9nLxASu0b78zUnhCrB3QlnjWOci+DqtMj/MbGYQ==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
@@ -2937,8 +2940,8 @@ packages:
     resolution: {integrity: sha512-gIXjKqtFuWEgzFRJA9WCQeSJLZDjgJUOMCMzxtvFq/37KojM1BFGufqsCy0r4qSQmYLsZYMeyRqzIWOMup03sw==}
     engines: {node: '>=14'}
 
-  form-data@4.0.6:
-    resolution: {integrity: sha512-vKatAh4SlVfgbv+YtmhiRjhEMJsYpsG1Y2rMQtR+SVSbytsSD1YGzDIcrAJmdFec88u/+VoGmxnl+80gL1tRCQ==}
+  form-data@4.0.7:
+    resolution: {integrity: sha512-ih1mhUKO67ZUiadFzRnVmvt++G5h/Cvz2+NBUrxB9ll8z89J3sTnvxRWFXPNttCUE0+XYUnWm8zrBx2xJ89J5g==}
     engines: {node: '>= 6'}
 
   formidable@3.5.4:
@@ -3801,8 +3804,8 @@ packages:
   qrcode-generator@2.0.4:
     resolution: {integrity: sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==}
 
-  qs@6.17.1:
-    resolution: {integrity: sha512-jd3COkaKVgGUW+ZHyEHCG9bH7RoaaiWuMgzsIBjUMVjLAaWGWpoUAVwljVvBHxRu/2qEHnadLGZrkutYUBPQJA==}
+  qs@6.17.2:
+    resolution: {integrity: sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==}
     engines: {node: '>=0.6'}
 
   quick-format-unescaped@4.0.4:
@@ -4003,8 +4006,8 @@ packages:
     resolution: {integrity: sha512-LTQVNHBeKB5qIae9x2J2Fw68ORnES++8vzYaG7DFT8P4GVCJFeHffHnRUzf5Mrxfx+4GweIvMRqkBPHHodaVNg==}
     engines: {node: '>=22.12.0'}
 
-  sass@1.108.2:
-    resolution: {integrity: sha512-kugK8djotnG9HQRPTOf36asKYlxg8rWWsNLYHOgWDIVOiZQqlRfKBgF4XXM6kfw146kIDMvm57B4GIkvDSyTzA==}
+  sass@1.109.0:
+    resolution: {integrity: sha512-tjCm9Z8mutJQqosjpjrupwdUNo47XyH7l4oqvURS/Gyz1WlBeEV+Jo0ZOyhlIZrmFi+2Zz196Sa/bkX8l1lPRw==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
@@ -5225,26 +5228,26 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@microsoft/applicationinsights-analytics-js@3.4.6(tslib@2.8.1)':
+  '@microsoft/applicationinsights-analytics-js@3.4.7(tslib@2.8.1)':
     dependencies:
-      '@microsoft/applicationinsights-core-js': 3.4.6(tslib@2.8.1)
+      '@microsoft/applicationinsights-core-js': 3.4.7(tslib@2.8.1)
       '@microsoft/applicationinsights-shims': 3.0.1
       '@microsoft/dynamicproto-js': 2.0.5
       '@nevware21/ts-utils': 0.16.0
       tslib: 2.8.1
 
-  '@microsoft/applicationinsights-cfgsync-js@3.4.6(tslib@2.8.1)':
+  '@microsoft/applicationinsights-cfgsync-js@3.4.7(tslib@2.8.1)':
     dependencies:
-      '@microsoft/applicationinsights-core-js': 3.4.6(tslib@2.8.1)
+      '@microsoft/applicationinsights-core-js': 3.4.7(tslib@2.8.1)
       '@microsoft/applicationinsights-shims': 3.0.1
       '@microsoft/dynamicproto-js': 2.0.5
       '@nevware21/ts-async': 0.5.5
       '@nevware21/ts-utils': 0.16.0
       tslib: 2.8.1
 
-  '@microsoft/applicationinsights-channel-js@3.4.6(tslib@2.8.1)':
+  '@microsoft/applicationinsights-channel-js@3.4.7(tslib@2.8.1)':
     dependencies:
-      '@microsoft/applicationinsights-core-js': 3.4.6(tslib@2.8.1)
+      '@microsoft/applicationinsights-core-js': 3.4.7(tslib@2.8.1)
       '@microsoft/applicationinsights-shims': 3.0.1
       '@microsoft/dynamicproto-js': 2.0.5
       '@nevware21/ts-async': 0.5.5
@@ -5267,7 +5270,7 @@ snapshots:
       '@nevware21/ts-utils': 0.16.0
       tslib: 2.8.1
 
-  '@microsoft/applicationinsights-core-js@3.4.6(tslib@2.8.1)':
+  '@microsoft/applicationinsights-core-js@3.4.7(tslib@2.8.1)':
     dependencies:
       '@microsoft/applicationinsights-shims': 3.0.1
       '@microsoft/dynamicproto-js': 2.0.5
@@ -5275,18 +5278,28 @@ snapshots:
       '@nevware21/ts-utils': 0.16.0
       tslib: 2.8.1
 
-  '@microsoft/applicationinsights-dependencies-js@3.4.6(tslib@2.8.1)':
+  '@microsoft/applicationinsights-dependencies-js@3.4.7(tslib@2.8.1)':
     dependencies:
-      '@microsoft/applicationinsights-core-js': 3.4.6(tslib@2.8.1)
+      '@microsoft/applicationinsights-core-js': 3.4.7(tslib@2.8.1)
       '@microsoft/applicationinsights-shims': 3.0.1
       '@microsoft/dynamicproto-js': 2.0.5
       '@nevware21/ts-async': 0.5.5
       '@nevware21/ts-utils': 0.16.0
       tslib: 2.8.1
 
-  '@microsoft/applicationinsights-properties-js@3.4.6(tslib@2.8.1)':
+  '@microsoft/applicationinsights-osplugin-js@3.4.7(tslib@2.8.1)':
     dependencies:
-      '@microsoft/applicationinsights-core-js': 3.4.6(tslib@2.8.1)
+      '@microsoft/applicationinsights-core-js': 3.4.7(tslib@2.8.1)
+      '@microsoft/applicationinsights-shims': 3.0.1
+      '@microsoft/dynamicproto-js': 2.0.5
+      '@nevware21/ts-async': 0.5.5
+      '@nevware21/ts-utils': 0.16.0
+    transitivePeerDependencies:
+      - tslib
+
+  '@microsoft/applicationinsights-properties-js@3.4.7(tslib@2.8.1)':
+    dependencies:
+      '@microsoft/applicationinsights-core-js': 3.4.7(tslib@2.8.1)
       '@microsoft/applicationinsights-shims': 3.0.1
       '@microsoft/dynamicproto-js': 2.0.5
       '@nevware21/ts-utils': 0.16.0
@@ -5309,14 +5322,15 @@ snapshots:
 
   '@microsoft/applicationinsights-web-snippet@1.0.1': {}
 
-  '@microsoft/applicationinsights-web@3.4.6(tslib@2.8.1)':
+  '@microsoft/applicationinsights-web@3.4.7(tslib@2.8.1)':
     dependencies:
-      '@microsoft/applicationinsights-analytics-js': 3.4.6(tslib@2.8.1)
-      '@microsoft/applicationinsights-cfgsync-js': 3.4.6(tslib@2.8.1)
-      '@microsoft/applicationinsights-channel-js': 3.4.6(tslib@2.8.1)
-      '@microsoft/applicationinsights-core-js': 3.4.6(tslib@2.8.1)
-      '@microsoft/applicationinsights-dependencies-js': 3.4.6(tslib@2.8.1)
-      '@microsoft/applicationinsights-properties-js': 3.4.6(tslib@2.8.1)
+      '@microsoft/applicationinsights-analytics-js': 3.4.7(tslib@2.8.1)
+      '@microsoft/applicationinsights-cfgsync-js': 3.4.7(tslib@2.8.1)
+      '@microsoft/applicationinsights-channel-js': 3.4.7(tslib@2.8.1)
+      '@microsoft/applicationinsights-core-js': 3.4.7(tslib@2.8.1)
+      '@microsoft/applicationinsights-dependencies-js': 3.4.7(tslib@2.8.1)
+      '@microsoft/applicationinsights-osplugin-js': 3.4.7(tslib@2.8.1)
+      '@microsoft/applicationinsights-properties-js': 3.4.7(tslib@2.8.1)
       '@microsoft/applicationinsights-shims': 3.0.1
       '@microsoft/dynamicproto-js': 2.0.5
       '@nevware21/ts-async': 0.5.5
@@ -5591,7 +5605,7 @@ snapshots:
   '@rollup/rollup-linux-x64-gnu@4.64.1':
     optional: true
 
-  '@rollup/rollup-linux-x64-gnu@4.70.0':
+  '@rollup/rollup-linux-x64-gnu@4.71.0':
     optional: true
 
   '@rollup/rollup-linux-x64-musl@4.64.1':
@@ -5978,7 +5992,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitejs/plugin-react@4.7.0(supports-color@5.5.0)(vite@6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitejs/plugin-react@4.7.0(supports-color@5.5.0)(vite@6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.7(supports-color@5.5.0)
       '@babel/plugin-transform-react-jsx-self': 7.29.7(@babel/core@7.29.7(supports-color@5.5.0))
@@ -5986,7 +6000,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-beta.27
       '@types/babel__core': 7.20.5
       react-refresh: 0.17.0
-      vite: 6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -5999,13 +6013,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.12(vite@6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitest/mocker@4.1.12(vite@6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -6163,7 +6177,7 @@ snapshots:
   axios@1.22.0(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0):
     dependencies:
       follow-redirects: 1.16.2(debug@4.4.3(supports-color@5.5.0))
-      form-data: 4.0.6
+      form-data: 4.0.7
       https-proxy-agent: 5.0.1(supports-color@5.5.0)
     transitivePeerDependencies:
       - debug
@@ -6238,7 +6252,7 @@ snapshots:
       http-errors: 2.0.1
       iconv-lite: 0.7.3
       on-finished: 2.4.1
-      qs: 6.17.1
+      qs: 6.17.2
       raw-body: 3.0.2
       type-is: 2.1.0
     transitivePeerDependencies:
@@ -6955,7 +6969,7 @@ snapshots:
       once: 1.4.0
       parseurl: 1.3.3
       proxy-addr: 2.0.8
-      qs: 6.17.1
+      qs: 6.17.2
       range-parser: 1.3.0
       router: 2.2.0(supports-color@5.5.0)
       send: 1.2.1(supports-color@5.5.0)
@@ -7012,7 +7026,7 @@ snapshots:
       cross-spawn: 7.1.2
       signal-exit: 4.1.0
 
-  form-data@4.0.6:
+  form-data@4.0.7:
     dependencies:
       asynckit: 0.4.0
       combined-stream: 1.0.8
@@ -7917,7 +7931,7 @@ snapshots:
 
   qrcode-generator@2.0.4: {}
 
-  qs@6.17.1:
+  qs@6.17.2:
     dependencies:
       es-define-property: 1.0.1
       side-channel: 1.1.1
@@ -8149,7 +8163,7 @@ snapshots:
       parse-srcset: 1.0.2
       postcss: 8.5.29
 
-  sass@1.108.2:
+  sass@1.109.0:
     dependencies:
       chokidar: 5.0.0
       immutable: 5.1.9
@@ -8554,18 +8568,18 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite-plugin-svgr@4.5.0(rollup@4.64.1)(supports-color@5.5.0)(typescript@6.0.3)(vite@6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1)):
+  vite-plugin-svgr@4.5.0(rollup@4.64.1)(supports-color@5.5.0)(typescript@6.0.3)(vite@6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@rollup/pluginutils': 5.4.0(rollup@4.64.1)
       '@svgr/core': 8.1.0(supports-color@5.5.0)(typescript@6.0.3)
       '@svgr/plugin-jsx': 8.1.0(@svgr/core@8.1.0(supports-color@5.5.0)(typescript@6.0.3))(supports-color@5.5.0)
-      vite: 6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1)
     transitivePeerDependencies:
       - rollup
       - supports-color
       - typescript
 
-  vite@6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1):
+  vite@6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.7)
@@ -8576,14 +8590,14 @@ snapshots:
     optionalDependencies:
       '@types/node': 22.20.7
       fsevents: 2.3.3
-      sass: 1.108.2
+      sass: 1.109.0
       tsx: 4.23.15
       yaml: 2.9.1
 
-  vitest@4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(happy-dom@21.0.4)(vite@6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1)):
+  vitest@4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(happy-dom@21.0.4)(vite@6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.12(vite@6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -8600,7 +8614,7 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 6.4.6(@types/node@22.20.7)(sass@1.108.2)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@22.20.7)(sass@1.109.0)(tsx@4.23.15)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
