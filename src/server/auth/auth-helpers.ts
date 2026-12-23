@@ -63,15 +63,24 @@ export function getAuthProfile(
   tokenData: TokenData
 ): AuthProfile {
   const idAttr = OIDC_TOKEN_ID_ATTRIBUTE[maSession.authMethod](tokenData);
-  const id = String(tokenData[idAttr]);
-  return {
-    id,
+  const profile = {
+    id: String(tokenData[idAttr]),
     sid: maSession.sid,
+  };
+
+  if (maSession.authMethod === 'eherkenning') {
+    return {
+      ...profile,
+      authMethod: maSession.authMethod,
+      profileType: maSession.profileType,
+      ...getEHerkenningVestigingRestriction(tokenData),
+    };
+  }
+
+  return {
+    ...profile,
     authMethod: maSession.authMethod,
     profileType: maSession.profileType,
-    ...(maSession.authMethod === 'eherkenning'
-      ? getEHerkenningVestigingRestriction(tokenData)
-      : {}),
   };
 }
 

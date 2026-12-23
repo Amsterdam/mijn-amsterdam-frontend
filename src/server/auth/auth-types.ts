@@ -1,20 +1,33 @@
 import type { Request } from 'express';
 import type { Session } from 'express-openid-connect';
 
-export interface AuthProfile {
-  authMethod: 'eherkenning' | 'digid';
-  profileType: ProfileType;
+interface AuthProfileBase {
   id: string; // User id (bsn/kvknr)
   sid: SessionID;
+}
+
+interface AuthProfileEHerkenning extends AuthProfileBase {
+  authMethod: 'eherkenning';
+  profileType: 'commercial';
   vestigingsnummer?: string;
 }
 
-export interface MaSession extends Session {
-  sid: SessionID;
-  TMASessionID: string; // TMA Session ID
-  profileType: ProfileType;
-  authMethod: AuthMethod;
+interface AuthProfileDigiD extends AuthProfileBase {
+  authMethod: 'digid';
+  profileType: 'private' | 'private-attributes';
+  vestigingsnummer?: never;
 }
+
+export type AuthProfile = AuthProfileEHerkenning | AuthProfileDigiD;
+
+type SessionProfileKey = 'sid' | 'authMethod' | 'profileType';
+
+export type MaSession = Session & {
+  TMASessionID: string;
+} & (
+    | Pick<AuthProfileEHerkenning, SessionProfileKey>
+    | Pick<AuthProfileDigiD, SessionProfileKey>
+  );
 
 export interface AuthProfileAndToken {
   token: string;
