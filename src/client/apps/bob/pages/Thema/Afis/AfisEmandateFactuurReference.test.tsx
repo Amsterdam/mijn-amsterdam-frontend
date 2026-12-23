@@ -114,7 +114,7 @@ describe('AfisEmandateFactuurReference', () => {
       const { result } = renderHook(() =>
         useAfisEmandateFactuurReferenceContent(factuur)
       );
-      const rows = result.current ?? [];
+      const rows = result.current?.rows ?? [];
 
       const screen = render(<Datalist rows={rows} />);
       expect(screen.getByText('EMANDATE123')).toBeInTheDocument();
@@ -128,13 +128,13 @@ describe('AfisEmandateFactuurReference', () => {
       const { result } = renderHook(() =>
         useAfisEmandateFactuurReferenceContent(factuur)
       );
-      const rows = result.current ?? [];
+      const rows = result.current?.rows ?? [];
 
       const screen = render(<Datalist rows={rows} />);
       expect(screen.getByText('EMANDATE122')).toBeInTheDocument();
       expect(
-        screen.getByText('Niet actief - gestopt op 31 december 2022.')
-      ).toBeInTheDocument();
+        screen.queryByText('Niet actief - gestopt op 31 december 2022.')
+      ).not.toBeInTheDocument();
       expect(
         screen.getByRole('heading', {
           name: 'Let op! Deze automatische incasso is gestopt. Betaal de factuur zelf via uw bank:',
@@ -149,11 +149,12 @@ describe('AfisEmandateFactuurReference', () => {
         useAfisEmandateFactuurReferenceContent(factuur)
       );
 
-      const screen = render(<Datalist rows={result.current ?? []} />);
+      const screen = render(<Datalist rows={result.current?.rows ?? []} />);
       expect(screen.getByText('EMANDATE123')).toBeInTheDocument();
       expect(screen.getByText(/Niet beschikbaar/)).toBeInTheDocument();
       expect(screen.queryByText(/Niet actief/)).not.toBeInTheDocument();
       expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+      expect(result.current?.isActive).toBeNull();
     });
 
     it('Shows a loading state while the mandates are being retrieved', () => {
@@ -163,7 +164,7 @@ describe('AfisEmandateFactuurReference', () => {
         useAfisEmandateFactuurReferenceContent(factuur)
       );
 
-      const screen = render(<Datalist rows={result.current ?? []} />);
+      const screen = render(<Datalist rows={result.current?.rows ?? []} />);
       expect(screen.getByText('Laden...')).toBeInTheDocument();
       expect(screen.queryByRole('heading')).not.toBeInTheDocument();
     });
@@ -183,7 +184,7 @@ describe('AfisEmandateFactuurReference', () => {
       expect((useBffApi as Mock).mock.lastCall?.[0]).toContain(
         encodeURIComponent('owner-encrypted')
       );
-      const screen = render(<Datalist rows={result.current ?? []} />);
+      const screen = render(<Datalist rows={result.current?.rows ?? []} />);
       // The mandate detail page shows another account's mandates, so it is not linked.
       expect(screen.getByText('EMANDATE123').closest('a')).toBeNull();
       expect(

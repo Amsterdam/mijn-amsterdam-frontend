@@ -98,8 +98,8 @@ export const themaConfig = {
   },
 } as const satisfies AfisThemaConfig;
 
-export const AFIS_VESTIGING_ONBEKEND = 'onbekend';
-export const AFIS_VESTIGING_ONBEKEND_TITLE = 'Onbekende vestiging';
+export const AFIS_VESTIGING_ONBEKEND = 'overige';
+export const AFIS_VESTIGING_ONBEKEND_TITLE = 'Overige facturen';
 export const AFIS_VESTIGING_SELECTION_TITLE = 'Kies een vestiging';
 export const AFIS_VESTIGING_NEXT_PARAM = 'next';
 

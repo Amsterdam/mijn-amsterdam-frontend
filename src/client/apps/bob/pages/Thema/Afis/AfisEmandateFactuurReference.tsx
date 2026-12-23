@@ -78,7 +78,7 @@ function useFactuurEMandates(factuur?: AfisFactuurFrontend) {
 
 export function useAfisEmandateFactuurReferenceContent(
   factuur?: AfisFactuurFrontend
-): null | Array<RowSet | Row> {
+): null | { rows: Array<RowSet | Row>; isActive: boolean | null } {
   const { eMandates, isLoading, isError, canLinkToEMandate } =
     useFactuurEMandates(factuur);
   const eMandateId = factuur?.eMandateId;
@@ -88,22 +88,26 @@ export function useAfisEmandateFactuurReferenceContent(
   }
 
   if (isLoading || isError) {
-    return [
-      {
-        rows: [
-          {
-            label: 'Incassomachtiging kenmerk',
-            content: eMandateId,
-          },
-          {
-            label: 'Incassomachtiging status',
-            content: isLoading
-              ? 'Laden...'
-              : 'Niet beschikbaar. Wij kunnen de status van deze incassomachtiging nu niet tonen.',
-          },
-        ],
-      },
-    ];
+    return {
+      // Status unknown: neither show the mandate as active nor as stopped.
+      isActive: null,
+      rows: [
+        {
+          rows: [
+            {
+              label: 'Incassomachtiging kenmerk',
+              content: eMandateId,
+            },
+            {
+              label: 'Incassomachtiging status',
+              content: isLoading
+                ? 'Laden...'
+                : 'Niet beschikbaar. Wij kunnen de status van deze incassomachtiging nu niet tonen.',
+            },
+          ],
+        },
+      ],
+    };
   }
 
   const hasDeelBetalingen = isFactuurInTermijnen(factuur);
@@ -126,7 +130,9 @@ export function useAfisEmandateFactuurReferenceContent(
       ...eMandateHistoric,
     };
   }
-  return [
+  const isActive = eMandate?.status === EMANDATE_STATUS_ACTIVE;
+
+  const rows: Array<RowSet | Row> = [
     {
       rows: [
         {
@@ -145,12 +151,13 @@ export function useAfisEmandateFactuurReferenceContent(
           ) : (
             'Niet meer actief'
           ),
+          isVisible: isActive === true,
         },
       ],
       isVisible: !!eMandateId,
     },
     {
-      isVisible: !eMandate || eMandate?.status !== EMANDATE_STATUS_ACTIVE,
+      isVisible: isActive === false,
       label: <span className="ams-visually-hidden">Betalingswijze</span>,
       content: (
         <Alert
@@ -182,4 +189,6 @@ export function useAfisEmandateFactuurReferenceContent(
       ),
     },
   ];
+
+  return { rows, isActive };
 }

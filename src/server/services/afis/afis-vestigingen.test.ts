@@ -82,7 +82,7 @@ beforeEach(() => {
 });
 
 describe('groupAfisAccounts', () => {
-  it('groups by vestigingsnummer, combines accounts without one into onbekend and lists onbekend last', () => {
+  it('groups by vestigingsnummer, combines accounts without one into overige and lists overige last', () => {
     const groups = groupAfisAccounts([
       { businessPartnerId: '0000000010', vestigingsnummer: null },
       { businessPartnerId: '0000000003', vestigingsnummer: '000000000002' },
@@ -104,19 +104,19 @@ describe('groupAfisAccounts', () => {
         businessPartnerIds: ['0000000001', '0000000003'],
       },
       {
-        id: 'onbekend',
+        id: 'overige',
         vestigingsnummer: null,
         businessPartnerIds: ['0000000002', '0000000010'],
       },
     ]);
   });
 
-  it('returns a single onbekend group when no account has a vestigingsnummer', () => {
+  it('returns a single overige group when no account has a vestigingsnummer', () => {
     expect(
       groupAfisAccounts([
         { businessPartnerId: '0000000001', vestigingsnummer: null },
       ]).map(({ id }) => id)
-    ).toEqual(['onbekend']);
+    ).toEqual(['overige']);
   });
 
   it('returns no groups for no accounts', () => {
@@ -241,8 +241,8 @@ describe('fetchAfisFacturenOverviewForScope', () => {
 describe('fetchAfisFacturenByStateForScope', () => {
   const scope = {
     businessPartnerIds: ['0000000001', '0000000002'],
-    vestigingId: 'onbekend',
-    vestigingTitle: 'Onbekende vestiging',
+    vestigingId: 'overige',
+    vestigingTitle: 'Overige facturen',
   };
 
   it('combines and sorts the invoices of all accounts', async () => {
@@ -374,13 +374,13 @@ describe('fetchAfisVestiging', () => {
     );
 
     const vestiging = await fetchAfisVestiging(TEST_SESSION_ID, {
-      id: 'onbekend',
+      id: 'overige',
       vestigingsnummer: null,
       businessPartnerIds: ['0000000001'],
     });
 
     expect(vestiging).toMatchObject({
-      title: 'Onbekende vestiging',
+      title: 'Overige facturen',
       facturen: null,
       facturenCount: { total: null, open: null },
       failedStates: ['open', 'afgehandeld', 'overgedragen'],

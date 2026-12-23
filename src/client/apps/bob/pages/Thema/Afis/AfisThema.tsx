@@ -13,7 +13,10 @@ import { MaButtonRouterLink } from '../../../../../components/MaLink/MaLink.tsx'
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
-import { getAfisVestigingPath } from './Afis-thema-config.ts';
+import {
+  AFIS_VESTIGING_ONBEKEND_TITLE,
+  getAfisVestigingPath,
+} from './Afis-thema-config.ts';
 import { AfisFacturenTables } from './AfisFacturenTables.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
@@ -128,6 +131,11 @@ function AfisVestigingHeader() {
   if (!vestiging) {
     return null;
   }
+
+  if (vestiging.title === AFIS_VESTIGING_ONBEKEND_TITLE) {
+    return 'U bekijkt de overige facturen.';
+  }
+
   return (
     <Paragraph className="ams-mb-m">
       U bekijkt de facturen van{' '}

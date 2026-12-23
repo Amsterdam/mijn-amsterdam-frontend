@@ -119,7 +119,9 @@ export async function fetchAfisAccounts(
   const additionalConfig: DataRequestConfig = {
     method: 'post',
     data: {
-      [profileIdentifierType]: authProfileAndToken.profile.id,
+      ...(!authProfileAndToken.profile.vestigingsnummer
+        ? { [profileIdentifierType]: authProfileAndToken.profile.id }
+        : {}),
       ...(profileIdentifierType === 'KVK' &&
       authProfileAndToken.profile.vestigingsnummer
         ? { Vestigingsnummer: authProfileAndToken.profile.vestigingsnummer }

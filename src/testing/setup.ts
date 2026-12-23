@@ -95,6 +95,7 @@ process.env.BFF_API_BASE_URL_ADMIN = `${process.env.BFF_API_BASE_URL}/admin`;
 process.env.BFF_ADMIN_FRONTEND_URL = `${frontentHost}/admin`;
 process.env.BFF_DATA_AMSTERDAM_API_KEY = '';
 process.env.BFF_ENABLEU_INCOMING_API_KEY = 'test-enableu-incoming-api-key';
+process.env.BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED = '';
 
 process.env.BFF_DISABLE_MOCK_ADAPTER = 'true';
 process.env.BFF_REQUEST_CACHE_ENABLED = 'false';
@@ -191,5 +192,6 @@ process.env.REACT_APP_COBROWSE_LICENSE_KEY = 'test';
 
 process.env.BFF_AMSAPP_SURVEY_API_BASE_URL = `${remoteApiHost}/survey/api/v1/surveys`;
 process.env.BFF_ZWD_API_BASE_URL = remoteApiHost;
+process.env.BFF_ENERGIE_LABEL_API_URL = remoteApiHost;
 
 process.env.BFF_TESTDATA_EXPORT_SCRIPT_API_BASE_URL = `${bffApiHost}/api/v1`;

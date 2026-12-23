@@ -173,9 +173,9 @@ describe('fetchIsKnownInAFIS ', () => {
         selectionKey: expect.any(String),
         vestigingen: [
           {
-            id: 'onbekend',
+            id: 'overige',
             vestigingsnummer: null,
-            title: 'Onbekende vestiging',
+            title: 'Overige facturen',
             accountCount: 1,
             businessPartnerIdEncrypted: expect.any(String),
             facturenScopeEncrypted: expect.any(String),
@@ -337,8 +337,8 @@ describe('fetchIsKnownInAFIS ', () => {
           accountCount: 1,
         },
         {
-          id: 'onbekend',
-          title: 'Onbekende vestiging',
+          id: 'overige',
+          title: 'Overige facturen',
           name: null,
           accountCount: 2,
         },
@@ -376,11 +376,11 @@ describe('fetchIsKnownInAFIS ', () => {
       const [vestiging] = response.content?.vestigingen ?? [];
       expect(decryptPayload(vestiging.businessPartnerIdEncrypted)).toEqual({
         businessPartnerId: '0000000095',
-        vestigingId: 'onbekend',
+        vestigingId: 'overige',
       });
       expect(decryptPayload(vestiging.facturenScopeEncrypted)).toMatchObject({
         businessPartnerIds: ['0000000095', '0000000096'],
-        vestigingId: 'onbekend',
+        vestigingId: 'overige',
       });
     });
 
@@ -399,7 +399,6 @@ describe('fetchIsKnownInAFIS ', () => {
       auth.profile.vestigingsnummer = '000038509490';
       remoteApi
         .post(ROUTES.businesspartnerKVK, {
-          KVK: auth.profile.id,
           Vestigingsnummer: '000038509490',
         })
         .reply(200, {

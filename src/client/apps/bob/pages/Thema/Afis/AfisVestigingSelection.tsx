@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Alert, Paragraph } from '@amsterdam/design-system-react';
+import classNames from 'classnames';
 
 import type { AfisVestiging } from '../../../../../../server/services/afis/afis-types.ts';
 import { isError } from '../../../../../../universal/helpers/api.ts';
@@ -16,7 +17,6 @@ import {
   getAfisVestigingPath,
   themaConfig,
 } from './Afis-thema-config.ts';
-import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
 
 const AFIS_COUNT_NOT_AVAILABLE = 'Niet beschikbaar';
@@ -101,21 +101,16 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
       pageLinks={themaConfig.pageLinks}
       pageContentTop={
         <PageContentCell spanWide={8}>
-          <Paragraph className="ams-mb-m">
+          <Paragraph className={classNames(next && 'ams-mb-m')}>
             Uw bedrijf heeft facturen voor meerdere vestigingen. Kies de
             vestiging waarvan u de facturen en betaalvoorkeuren wilt bekijken.
           </Paragraph>
           {next && (
-            <Paragraph className="ams-mb-m">
+            <Paragraph>
               Kies een vestiging om verder te gaan naar de pagina die u wilde
               openen.
             </Paragraph>
           )}
-          <Paragraph>
-            {getVragenOverFactuurText(
-              'Vraag over facturen en betaalvoorkeuren'
-            )}
-          </Paragraph>
         </PageContentCell>
       }
       pageContentMain={
