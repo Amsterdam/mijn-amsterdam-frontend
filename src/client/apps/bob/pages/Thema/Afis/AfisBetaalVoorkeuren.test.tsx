@@ -1,14 +1,20 @@
 import { render, waitFor } from '@testing-library/react';
 import { generatePath } from 'react-router';
 
-import type { AfisBusinessPartnerDetailsTransformed } from '../../../../../../server/services/afis/afis-types.ts';
+import type {
+  AfisBusinessPartnerDetailsTransformed,
+  AfisVestiging,
+} from '../../../../../../server/services/afis/afis-types.ts';
 import { bffApi } from '../../../../../../testing/utils.ts';
 import type { AppState } from '../../../../../../universal/types/App.types.ts';
 import { MockApp } from '../../MockApp.tsx';
-import { themaConfig } from './Afis-thema-config.ts';
+import {
+  afisVestigingRoutePatterns,
+  themaConfig,
+} from './Afis-thema-config.ts';
 import { AfisBetaalVoorkeuren } from './AfisBetaalVoorkeuren.tsx';
 
-const businessPartnerIdEncrypted = 'xxx-123-xxx';
+const businessPartnerIdEncrypted = 'q7Zk2VxP9mLr4TnB8sWd1A';
 
 const testState = {
   AFIS: {
@@ -29,10 +35,10 @@ const testState = {
 
 describe('<AfisBetaalVoorkeuren />', () => {
   const businessPartnerDetails: AfisBusinessPartnerDetailsTransformed = {
-    businessPartnerId: '515177',
-    fullName: 'Taxon Expeditions BV',
+    businessPartnerId: '0000515177',
+    fullName: 'Bakkerij De Gouden Korenaar B.V.',
     phone: null,
-    email: 'someone@example.org',
+    email: 'administratie@example.org',
   };
 
   beforeEach(() => {
@@ -71,48 +77,61 @@ describe('<AfisBetaalVoorkeuren />', () => {
     const screen = render(<Component />);
 
     await waitFor(() => {
-      expect(screen.getByText('someone@example.org')).toBeInTheDocument();
-      expect(screen.getByText('Taxon Expeditions BV')).toBeInTheDocument();
+      expect(screen.getByText('administratie@example.org')).toBeInTheDocument();
+      expect(
+        screen.getByText('Bakkerij De Gouden Korenaar B.V.')
+      ).toBeInTheDocument();
     });
   });
 
-  it('shows account data without an account selector for restricted users', async () => {
-    const stateWithMultipleVestigingen = {
+  it('shows the account data of the vestiging in the url', async () => {
+    const vestiging: AfisVestiging = {
+      id: '000038509490',
+      vestigingsnummer: '000038509490',
+      name: 'Bakkerij De Gouden Korenaar B.V.',
+      title: 'Bakkerij De Gouden Korenaar B.V.',
+      accountCount: 1,
+      businessPartnerIdEncrypted,
+      facturenScopeEncrypted: 'h3Yc6RfJ0uGe5KvN2xQa7M',
+      facturen: {
+        open: { state: 'open', count: 0, facturen: [] },
+        afgehandeld: { state: 'afgehandeld', count: 0, facturen: [] },
+        overgedragen: { state: 'overgedragen', count: 0, facturen: [] },
+      },
+      facturenCount: { total: 0, open: 0 },
+      failedStates: [],
+    };
+    const stateWithVestiging = {
       ...testState,
       AFIS: {
-        ...testState.AFIS,
+        status: 'OK',
         content: {
-          ...testState.AFIS.content,
-          isRestricted: true,
-          accounts: [
-            {
-              id: 'restricted-account',
-              name: 'Vestiging Oost',
-              vestigingsnummer: '000038509490',
-              businessPartnerIdEncrypted,
-            },
-          ],
+          isKnown: true,
+          businessPartnerIdEncrypted: null,
+          facturen: null,
+          vestigingen: [vestiging],
+          facturenScopeEncrypted: 'b9Dw4HsX1oCi8PzE6tUj3F',
+          selectionKey: 'e4a1c07f9b52d836',
         },
       },
     } as AppState;
 
     const screen = render(
       <MockApp
-        routeEntry="/facturen-en-betalen/vestiging/restricted-account/betaalvoorkeuren"
-        routePath="/facturen-en-betalen/vestiging/:zakenpartnernummer/betaalvoorkeuren"
+        routeEntry={generatePath(afisVestigingRoutePatterns.betaalVoorkeuren, {
+          vestiging: vestiging.id,
+        })}
+        routePath={afisVestigingRoutePatterns.betaalVoorkeuren}
         component={AfisBetaalVoorkeuren}
-        state={stateWithMultipleVestigingen}
+        state={stateWithVestiging}
       />
     );
 
     await waitFor(() => {
-      expect(screen.getByText('someone@example.org')).toBeInTheDocument();
+      expect(screen.getByText('administratie@example.org')).toBeInTheDocument();
+      expect(
+        screen.getByText('Bakkerij De Gouden Korenaar B.V.')
+      ).toBeInTheDocument();
     });
-    expect(
-      screen.queryByRole('combobox', { name: 'Vestiging' })
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('combobox', { name: 'Vestiging' })
-    ).not.toBeInTheDocument();
   });
 });
