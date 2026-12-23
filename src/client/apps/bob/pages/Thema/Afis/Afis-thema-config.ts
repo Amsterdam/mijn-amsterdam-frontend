@@ -140,27 +140,20 @@ function isPathWithin(path: string, base: string) {
   return pathLower === base || pathLower.startsWith(`${base}/`);
 }
 
-/**
- * Returns the part of a Facturen en betalen path below the thema root, e.g. `/factuur/open/123`.
- */
 export function getAfisPathWithinThema(path: string): string | null {
   const root = themaConfig.route.path;
   if (!isPathWithin(path, root)) {
     return null;
   }
-  const rest = path.slice(root.length);
-  if (isPathWithin(rest, '/vestiging')) {
-    return null;
-  }
-  return rest;
+  return path.slice(root.length);
 }
 
-/** `..` and `\` could lead outside the thema once the browser resolves the url. */
 export function sanitizeAfisNextPath(next: string | null | undefined) {
   if (!next?.startsWith('/') || next.includes('..') || next.includes('\\')) {
     return null;
   }
-  return getAfisPathWithinThema(`${themaConfig.route.path}${next}`);
+  const hasVestiging = isPathWithin(next, '/vestiging');
+  return hasVestiging ? null : next;
 }
 
 // E-Mandates are always recurring and have a default date far in the future!
