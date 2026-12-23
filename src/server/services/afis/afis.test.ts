@@ -159,6 +159,27 @@ describe('fetchIsKnownInAFIS ', () => {
       expect(response).toStrictEqual(TRANSFORMED_RESPONSES.isNotKnown);
     });
 
+    it('Returns isBlocked without businessPartnerId and facturen when the business partner for the BSN is blocked', async () => {
+      remoteApi.post(ROUTES.businesspartnerBSN).reply(200, {
+        ...RESPONSE_BODIES.BSNFound,
+        Blokkade: 'Ja',
+      });
+
+      const response = await fetchIsKnownInAFIS(
+        getAuthProfileAndToken('private')
+      );
+
+      expect(response).toStrictEqual({
+        content: {
+          businessPartnerId: null,
+          businessPartnerIdEncrypted: null,
+          isBlocked: true,
+          isKnown: true,
+        },
+        status: 'OK',
+      });
+    });
+
     it('Does a request with KVK and transforms the output', async () => {
       remoteApi
         .post(ROUTES.businesspartnerKVK)
