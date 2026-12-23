@@ -25,7 +25,7 @@ import { useTransformFacturen } from './useAfisFacturenApi.tsx';
 import {
   useAfisBreadcrumbs,
   useAfisFacturenAllVestigingen,
-  useAfisVestigingContext,
+  useAfisVestigingenData,
 } from './useAfisVestiging.hook.tsx';
 
 export type AfisFacturenThemaContextParams = {
@@ -71,7 +71,7 @@ export function useAfisFacturenData(
   } = themaContextParams || {};
 
   const { AFIS, hasVestigingen, vestigingen, vestiging } =
-    useAfisVestigingContext();
+    useAfisVestigingenData();
   const isAfisThema = themaId === themaAfis.id;
   const isThemaPaginaLoading = useIsLoading(AFIS);
   const allVestigingen = useAfisFacturenAllVestigingen(vestigingen);
@@ -143,7 +143,7 @@ export function useAfisThemaData() {
   };
 
   const breadcrumbs = useAfisBreadcrumbs('subpage') ?? [];
-  const vestigingContext = useAfisVestigingContext();
+  const vestigingenData = useAfisVestigingenData();
 
   const {
     facturenByState,
@@ -160,9 +160,9 @@ export function useAfisThemaData() {
     title: themaConfig.title,
     belastingenLinkListItem,
     businessPartnerIdEncrypted,
-    businessPartnerId: vestigingContext.AFIS.content?.businessPartnerId ?? null,
+    businessPartnerId: vestigingenData.AFIS.content?.businessPartnerId ?? null,
     showMultipleVestigingenDisclaimer:
-      vestigingContext.AFIS.content?.showMultipleVestigingenDisclaimer ?? false,
+      vestigingenData.AFIS.content?.showMultipleVestigingenDisclaimer ?? false,
     facturenByState,
     facturenTableConfig: tableConfig,
     isThemaPaginaError,
@@ -172,6 +172,6 @@ export function useAfisThemaData() {
     breadcrumbs,
     dependencyErrors,
     themaConfig,
-    ...vestigingContext,
+    ...vestigingenData,
   };
 }

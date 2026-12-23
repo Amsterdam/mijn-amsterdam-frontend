@@ -17,7 +17,7 @@ import {
   getAfisVestigingPath,
   themaConfig,
 } from './Afis-thema-config.ts';
-import { useAfisVestigingContext } from './useAfisVestiging.hook.tsx';
+import { useAfisVestigingenData } from './useAfisVestiging.hook.tsx';
 
 const AFIS_COUNT_NOT_AVAILABLE = 'Niet beschikbaar';
 
@@ -80,7 +80,7 @@ type AfisVestigingSelectionProps = {
 };
 
 export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
-  const { AFIS, vestigingen } = useAfisVestigingContext();
+  const { AFIS, vestigingen } = useAfisVestigingenData();
   const isLoading = useIsLoading(AFIS);
 
   useHTMLDocumentTitle({

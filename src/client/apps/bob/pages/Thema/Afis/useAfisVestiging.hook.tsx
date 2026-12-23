@@ -18,7 +18,7 @@ import {
   themaConfig,
 } from './Afis-thema-config.ts';
 
-export function useAfisVestigingContext() {
+export function useAfisVestigingenData() {
   const AFIS = useAppStateStore((state) => state.AFIS);
   const { vestiging: vestigingParam } = useParams<{ vestiging?: string }>();
 
@@ -49,7 +49,7 @@ export function useAfisBreadcrumbs(
 ): LinkProps[] | undefined {
   const themaBreadcrumbs = useThemaBreadcrumbs(themaConfig.id);
   const { vestiging, hasMultipleVestigingen, overviewPath, selectionPath } =
-    useAfisVestigingContext();
+    useAfisVestigingenData();
 
   if (!vestiging) {
     return pageType === 'overview' ? undefined : themaBreadcrumbs;

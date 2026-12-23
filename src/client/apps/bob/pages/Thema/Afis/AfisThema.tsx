@@ -22,7 +22,7 @@ import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
 import {
   useAfisBreadcrumbs,
-  useAfisVestigingContext,
+  useAfisVestigingenData,
 } from './useAfisVestiging.hook.tsx';
 
 function AfisMultipleVestigingenDisclaimer() {
@@ -127,7 +127,7 @@ export function AfisDisclaimerOvergedragenFacturen() {
 }
 
 function AfisVestigingHeader() {
-  const { vestiging } = useAfisVestigingContext();
+  const { vestiging } = useAfisVestigingenData();
   if (!vestiging) {
     return null;
   }

@@ -31,7 +31,7 @@ import {
 } from './useAfisThemaData.hook.tsx';
 import {
   useAfisBreadcrumbs,
-  useAfisVestigingContext,
+  useAfisVestigingenData,
 } from './useAfisVestiging.hook.tsx';
 
 function hideOpenTermijnStatus(
@@ -223,7 +223,7 @@ export function AfisFactuur({ themaContextParams }: AfisListProps) {
   } = useAfisFacturenData(themaContextParams);
   const isAfisThema = !themaContextParams;
   const { overviewPath, selectionPath, hasMultipleVestigingen } =
-    useAfisVestigingContext();
+    useAfisVestigingenData();
   const afisBreadcrumbs = useAfisBreadcrumbs('subpage') ?? [];
   const themaBreadcrumbs = useThemaBreadcrumbs(themaId);
   const breadcrumbs = isAfisThema ? afisBreadcrumbs : themaBreadcrumbs;
