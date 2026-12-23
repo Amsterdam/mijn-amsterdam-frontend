@@ -58,7 +58,6 @@ function transformBusinessPartnerisKnownResponse(
   }
 
   let isKnown: boolean = false;
-  let isBlocked: boolean = false;
   let businessPartnerId: string | null = null;
   let businessPartnerIdEncrypted: string | null = null;
 
@@ -75,11 +74,10 @@ function transformBusinessPartnerisKnownResponse(
       businessPartnerId = record.Zakenpartnernummer ?? null;
     }
   } else if ('BSN' in response) {
-    isKnown = response.Gevonden === 'Ja';
-    isBlocked = response.Blokkade === 'Ja';
-    businessPartnerId = isBlocked
-      ? null
-      : (response.Zakenpartnernummer ?? null);
+    const isBlocked = response.Blokkade === 'Ja';
+    const isGevonden = response.Gevonden === 'Ja';
+    isKnown = isGevonden && !isBlocked;
+    businessPartnerId = isKnown ? (response.Zakenpartnernummer ?? null) : null;
   }
 
   businessPartnerId = businessPartnerId
@@ -99,10 +97,6 @@ function transformBusinessPartnerisKnownResponse(
 
   if (isKnown) {
     themaResponseContent.businessPartnerId = businessPartnerId;
-  }
-
-  if (isBlocked) {
-    themaResponseContent.isBlocked = true;
   }
 
   return themaResponseContent;

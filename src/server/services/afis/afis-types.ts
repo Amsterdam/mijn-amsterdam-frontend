@@ -55,7 +55,6 @@ export type AfisFacturenOverviewResponse = {
 
 export type AfisThemaResponse = {
   isKnown: boolean;
-  isBlocked?: boolean;
   businessPartnerIdEncrypted: string | null;
   businessPartnerId?: string | null;
   showMultipleVestigingenDisclaimer?: boolean;
