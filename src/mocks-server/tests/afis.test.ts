@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from 'express';
+import type { Request } from 'express';
 import { describe, expect, it, vi } from 'vitest';
 
 import BUSINESSPARTNERS_KVK from '../fixtures/afis/businesspartners-kvk.json' with {
@@ -9,6 +9,7 @@ import BENK_VESTIGINGEN from '../fixtures/hr-kvk/vestigingen.json' with {
   type: 'json',
 };
 import { routes } from '../routes/afis.ts';
+import { dispatch } from './dispatch.ts';
 
 vi.mock('../settings.ts', () => ({ MOCK_BASE_PATH: '/mocks-api' }));
 
@@ -16,35 +17,21 @@ function withoutLeadingZeros(value: unknown) {
   return String(value).replace(/^0+(?=\d)/, '');
 }
 
-type RouteCallback = (req: Request, res: Response, next: () => void) => void;
-
-/** Registers the route on a fake app to get the Express callback it attaches. */
-function getMockRouteCallback(id: string): RouteCallback {
+function requestMockRoute(
+  id: string,
+  request: Partial<Pick<Request, 'body' | 'query'>>
+) {
   const route = routes.find((route) => route.id === id);
   if (!route) {
     throw new Error(`Unknown mock route ${id}`);
   }
-  let callback: RouteCallback | undefined;
-  const app = new Proxy(
-    {},
-    {
-      get: () => (_url: string, routeCallback: RouteCallback) => {
-        callback = routeCallback;
-      },
-    }
-  ) as Express;
-  route.register(app);
-  if (!callback) {
-    throw new Error(`Mock route ${id} registered no handler`);
-  }
-  return callback;
-}
-
-function requestMockRoute(id: string, request: Partial<Request>) {
-  const send = vi.fn();
-  const res = { send, status: () => res } as unknown as Response;
-  getMockRouteCallback(id)(request as Request, res, vi.fn());
-  return send.mock.calls[0][0];
+  const { res, next } = dispatch([route], route.url, {
+    ...request,
+    method: route.method,
+  });
+  expect(next).not.toHaveBeenCalled();
+  expect(res.send).toHaveBeenCalledTimes(1);
+  return res.send.mock.calls[0][0];
 }
 
 describe('AFIS local account mocks', () => {
