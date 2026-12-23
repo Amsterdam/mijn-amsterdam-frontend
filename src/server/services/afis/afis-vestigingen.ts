@@ -390,8 +390,3 @@ export async function fetchAfisVestiging(
     failedStates,
   };
 }
-
-export const forTesting = {
-  mergeFacturenResponses,
-  fetchUnambiguousDebiteurnaam,
-};
