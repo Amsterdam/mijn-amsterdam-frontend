@@ -11,9 +11,18 @@ export function GPPContent({
 }: {
   vergunning: DecosZaakFrontend<GPP>;
 }) {
+  const location = () => {
+    return vergunning.location
+      ? {
+          label: 'Locatie',
+          content: vergunning.location,
+        }
+      : null;
+  };
+
   const rows = getRows(vergunning, [
     commonTransformers.identifier,
-    commonTransformers.location,
+    location,
     commonTransformers.kentekens,
     (vergunning) =>
       vergunning.kentekenNieuw
