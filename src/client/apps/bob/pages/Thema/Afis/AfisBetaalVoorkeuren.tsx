@@ -87,14 +87,10 @@ function AfisBusinessPartnerDetails({
   );
 }
 
-function AfisMultipleVestigingenDisclaimer({
-  className,
-}: {
-  className?: string;
-}) {
+function AfisMultipleVestigingenDisclaimer() {
   return (
     <Alert
-      className={className}
+      className="ams-mb-m"
       severity="warning"
       heading="Inzage in uw betaalvoorkeuren van de gemeente Amsterdam"
       headingLevel={2}
@@ -104,6 +100,25 @@ function AfisMultipleVestigingenDisclaimer({
         inzage in uw betaalvoorkeuren voor de gemeente Amsterdam.
       </Paragraph>
     </Alert>
+  );
+}
+
+function AfisMultipleDebiteurnummersInfo() {
+  return (
+    <PageContentCell>
+      <Alert
+        heading="Meerdere debiteurnummers"
+        headingLevel={3}
+        className="ams-mb-m"
+      >
+        <Paragraph>
+          Deze vestiging heeft meerdere debiteurnummers. Hieronder ziet u de
+          facturatiegegevens en automatische incasso&apos;s van één
+          debiteurnummer. De facturen van alle debiteurnummers ziet u in het
+          overzicht van deze vestiging.
+        </Paragraph>
+      </Alert>
+    </PageContentCell>
   );
 }
 
@@ -117,6 +132,7 @@ export function AfisBetaalVoorkeuren() {
     themaConfig,
     themaId,
     belastingenLinkListItem,
+    vestiging,
     showMultipleVestigingenDisclaimer,
   } = useAfisThemaData();
 
@@ -141,7 +157,6 @@ export function AfisBetaalVoorkeuren() {
   } = useAfisEMandatesApi();
 
   const payloadStorage = useSignRequestPayloadStorage();
-
   const isLoadingAllAPis =
     isThemaPaginaLoading ||
     isLoadingBusinessPartnerDetails ||
@@ -185,7 +200,7 @@ export function AfisBetaalVoorkeuren() {
   const pageContentTop = (
     <PageContentCell spanWide={8}>
       {showMultipleVestigingenDisclaimer && (
-        <AfisMultipleVestigingenDisclaimer className="ams-mb-m" />
+        <AfisMultipleVestigingenDisclaimer />
       )}
       <Paragraph className="ams-mb-m">
         Hieronder kunt u uw gegevens bekijken en een automatische incasso
@@ -230,6 +245,9 @@ export function AfisBetaalVoorkeuren() {
 
   const pageContentMain = (
     <>
+      {!!vestiging && vestiging.accountCount > 1 && (
+        <AfisMultipleDebiteurnummersInfo />
+      )}
       <AfisBusinessPartnerDetails
         businesspartner={businesspartnerDetails}
         labels={businessPartnerDetailsLabels}

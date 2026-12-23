@@ -7,10 +7,10 @@ import type { AfisEMandateFrontend } from '../../../../../../server/services/afi
 import { MaRouterLink } from '../../../../../components/MaLink/MaLink.tsx';
 import { useBffApi } from '../../../../../hooks/api/useBffApi.ts';
 import { useSmallScreen } from '../../../../../hooks/media.hook.ts';
-import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
 import { generateApiUrl } from './Afis-helpers.ts';
 import {
   eMandateTableConfig,
+  getAfisVestigingPath,
   themaConfig,
   titleBetaalvoorkeurenPage,
   titleEMandaatPage,
@@ -43,8 +43,14 @@ function mergePayloadIntoEmandateById(
 export function useAfisEMandatesApi() {
   const isSmallScreen = useSmallScreen();
 
-  const { businessPartnerIdEncrypted, themaId, isThemaPaginaLoading } =
-    useAfisThemaData();
+  const {
+    businessPartnerIdEncrypted,
+    themaId,
+    isThemaPaginaLoading,
+    isThemaPaginaError,
+    breadcrumbs: afisBreadcrumbs,
+    vestiging,
+  } = useAfisThemaData();
 
   const {
     isError,
@@ -85,9 +91,14 @@ export function useAfisEMandatesApi() {
   });
 
   const breadcrumbs = [
-    ...useThemaBreadcrumbs(themaId),
+    ...afisBreadcrumbs,
     {
-      to: themaConfig.detailPageBetaalvoorkeuren.route.path,
+      to: vestiging
+        ? getAfisVestigingPath(
+            themaConfig.detailPageBetaalvoorkeuren.route.path,
+            vestiging.id
+          )
+        : themaConfig.detailPageBetaalvoorkeuren.route.path,
       title: titleBetaalvoorkeurenPage,
     },
   ];
@@ -104,6 +115,7 @@ export function useAfisEMandatesApi() {
     isEMandatesLoaded: eMandatesApiResponse?.status === 'OK',
     eMandateTableConfig,
     hasEMandatesError: isError,
+    isThemaPaginaError,
     isLoadingEMandates: isThemaPaginaLoading || (!isDirty && isLoading), // Show loading only on first load.
     optimisticUpdateContent: (
       eMandateId: string,

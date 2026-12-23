@@ -1,5 +1,8 @@
+import type { ReactNode } from 'react';
+
 import { act, renderHook } from '@testing-library/react';
 import mockdate from 'mockdate';
+import { MemoryRouter, Route, Routes } from 'react-router';
 
 import type {
   AfisEMandateFrontend,
@@ -7,6 +10,7 @@ import type {
 } from '../../../../../../server/services/afis/afis-types.ts';
 import { bffApiHost } from '../../../../../../testing/setup.ts';
 import { ONE_MINUTE_MS } from '../../../../../../universal/config/app.ts';
+import { useAppStateStore } from '../../../../../hooks/useAppStateStore.ts';
 import { AFIS_EMANDATE_LONG_DURATION_THRESHOLD_MS } from './Afis-thema-config.ts';
 import {
   useSignRequestPayloadStorage,
@@ -15,11 +19,77 @@ import {
 } from './useAfisEMandatesSignRequest.tsx';
 
 function clearLocalStorage() {
-  window.localStorage.removeItem('afis-emandate-status-check-payload');
+  const keys = Array.from({ length: window.localStorage.length }, (_, index) =>
+    window.localStorage.key(index)
+  );
+  for (const key of keys) {
+    if (key?.startsWith('afis-emandate-status-check-payload')) {
+      window.localStorage.removeItem(key);
+    }
+  }
 }
 
 describe('useAfisEMandatesSignRequest', () => {
   describe('useSignRequestPayloadStorage', () => {
+    it('keeps signing payloads for the same creditor separate between vestigingen', () => {
+      useAppStateStore.setState({
+        AFIS: {
+          status: 'OK',
+          content: {
+            isKnown: true,
+            businessPartnerIdEncrypted: null,
+            selectionKey: 'signing-test-session',
+            facturen: null,
+          },
+        },
+      });
+
+      function renderInVestiging(vestigingId: string) {
+        return renderHook(() => useSignRequestPayloadStorage(), {
+          wrapper: ({ children }: { children: ReactNode }) => (
+            <MemoryRouter
+              initialEntries={[`/facturen-en-betalen/vestiging/${vestigingId}`]}
+            >
+              <Routes>
+                <Route
+                  path="/facturen-en-betalen/vestiging/:vestiging"
+                  element={children}
+                />
+              </Routes>
+            </MemoryRouter>
+          ),
+        });
+      }
+
+      const vestigingA = renderInVestiging('000000000001');
+      act(() =>
+        vestigingA.result.current.add('same-creditor', '1', 'payload-a')
+      );
+
+      const vestigingB = renderInVestiging('onbekend');
+      expect(vestigingB.result.current.get('same-creditor')).toBeNull();
+      act(() =>
+        vestigingB.result.current.add('same-creditor', '2', 'payload-b')
+      );
+
+      expect(
+        renderInVestiging('000000000001')
+          .result.current.get('same-creditor')
+          ?.getPayload()
+      ).toBe('payload-a');
+
+      useAppStateStore.setState({
+        AFIS: {
+          status: 'OK',
+          content: {
+            isKnown: true,
+            businessPartnerIdEncrypted: 'x',
+            facturen: null,
+          },
+        },
+      });
+    });
+
     beforeAll(() => {
       clearLocalStorage();
       mockdate.set(new Date('2024-06-15'));

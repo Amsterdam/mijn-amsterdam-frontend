@@ -6,7 +6,6 @@ import type {
   AfisFactuur,
   AfisFactuurState,
   AfisFactuurStateFrontend,
-  AfisThemaResponse,
 } from '../../../../../../server/services/afis/afis-types.ts';
 import { capitalizeFirstLetter } from '../../../../../../universal/helpers/text.ts';
 import { entries, omit } from '../../../../../../universal/helpers/utils.ts';
@@ -113,9 +112,7 @@ export function useTransformFacturen(
               {
                 ...omit(facturenResponse, ['facturen']),
                 facturen:
-                  facturenResponse?.facturen?.map((factuur) =>
-                    transformFactuur(factuur)
-                  ) ?? [],
+                  facturenResponse?.facturen?.map(transformFactuur) ?? [],
               },
             ])
         );
@@ -132,16 +129,14 @@ export function useTransformFacturen(
  */
 
 export function useAfisFacturenApi(
-  businessPartnerIdEncrypted:
-    | AfisThemaResponse['businessPartnerIdEncrypted']
-    | undefined,
+  facturenScopeEncrypted: string | null | undefined,
   state: AfisFactuurState
 ) {
   const url =
-    businessPartnerIdEncrypted && state && state !== 'open'
+    facturenScopeEncrypted && state && state !== 'open'
       ? generateBffApiUrlWithEncryptedPayloadQuery(
           'AFIS_FACTUREN',
-          businessPartnerIdEncrypted,
+          facturenScopeEncrypted,
           {
             state,
           },
@@ -163,6 +158,7 @@ export function useAfisFacturenApi(
     facturenByState: facturenByStateApiUpdated,
     isLoading,
     isError,
+    isIncomplete: data?.status === 'OK' && !!data.failedDependencies,
   } as const;
 }
 

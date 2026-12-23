@@ -1,14 +1,20 @@
 import { render, waitFor } from '@testing-library/react';
 import { generatePath } from 'react-router';
 
-import type { AfisBusinessPartnerDetailsTransformed } from '../../../../../../server/services/afis/afis-types.ts';
+import type {
+  AfisBusinessPartnerDetailsTransformed,
+  AfisVestiging,
+} from '../../../../../../server/services/afis/afis-types.ts';
 import { bffApi } from '../../../../../../testing/utils.ts';
 import type { AppState } from '../../../../../../universal/types/App.types.ts';
 import { MockApp } from '../../MockApp.tsx';
-import { themaConfig } from './Afis-thema-config.ts';
+import {
+  afisVestigingRoutePatterns,
+  themaConfig,
+} from './Afis-thema-config.ts';
 import { AfisBetaalVoorkeuren } from './AfisBetaalVoorkeuren.tsx';
 
-const businessPartnerIdEncrypted = 'xxx-123-xxx';
+const businessPartnerIdEncrypted = 'q7Zk2VxP9mLr4TnB8sWd1A';
 
 const testState = {
   AFIS: {
@@ -29,10 +35,10 @@ const testState = {
 
 describe('<AfisBetaalVoorkeuren />', () => {
   const businessPartnerDetails: AfisBusinessPartnerDetailsTransformed = {
-    businessPartnerId: '515177',
-    fullName: 'Taxon Expeditions BV',
+    businessPartnerId: '0000515177',
+    fullName: 'Bakkerij De Gouden Korenaar B.V.',
     phone: null,
-    email: 'someone@example.org',
+    email: 'administratie@example.org',
   };
 
   beforeEach(() => {
@@ -49,17 +55,6 @@ describe('<AfisBetaalVoorkeuren />', () => {
       .times(2)
       .reply(200, {
         content: [],
-        status: 'OK',
-      });
-
-    bffApi
-      .get(`/services/afis/facturen/overzicht?id=${businessPartnerIdEncrypted}`)
-      .reply(200, {
-        content: {
-          open: { facturen: [], count: 0 },
-          afgehandeld: { facturen: [], count: 0 },
-          overgedragen: { facturen: [], count: 0 },
-        },
         status: 'OK',
       });
   });
@@ -82,45 +77,61 @@ describe('<AfisBetaalVoorkeuren />', () => {
     const screen = render(<Component />);
 
     await waitFor(() => {
-      expect(screen.getByText('someone@example.org')).toBeInTheDocument();
-      expect(screen.getByText('Taxon Expeditions BV')).toBeInTheDocument();
-    });
-  });
-
-  test('Shows multiple vestigingen disclaimer when enabled', async () => {
-    const stateWithMultipleVestigingen = {
-      ...testState,
-      AFIS: {
-        ...testState.AFIS,
-        content: {
-          ...testState.AFIS.content,
-          showMultipleVestigingenDisclaimer: true,
-        },
-      },
-    } as AppState;
-
-    const screen = render(<Component state={stateWithMultipleVestigingen} />);
-
-    await waitFor(() => {
+      expect(screen.getByText('administratie@example.org')).toBeInTheDocument();
       expect(
-        screen.getByText(
-          'Inzage in uw betaalvoorkeuren van de gemeente Amsterdam'
-        )
+        screen.getByText('Bakkerij De Gouden Korenaar B.V.')
       ).toBeInTheDocument();
     });
   });
 
-  test('Does not show multiple vestigingen disclaimer by default', async () => {
-    const screen = render(<Component />);
+  it('shows the account data of the vestiging in the url', async () => {
+    const vestiging: AfisVestiging = {
+      id: '000038509490',
+      vestigingsnummer: '000038509490',
+      name: 'Bakkerij De Gouden Korenaar B.V.',
+      title: 'Bakkerij De Gouden Korenaar B.V.',
+      accountCount: 1,
+      businessPartnerIdEncrypted,
+      facturenScopeEncrypted: 'h3Yc6RfJ0uGe5KvN2xQa7M',
+      facturen: {
+        open: { state: 'open', count: 0, facturen: [] },
+        afgehandeld: { state: 'afgehandeld', count: 0, facturen: [] },
+        overgedragen: { state: 'overgedragen', count: 0, facturen: [] },
+      },
+      facturenCount: { total: 0, open: 0 },
+      failedStates: [],
+    };
+    const stateWithVestiging = {
+      ...testState,
+      AFIS: {
+        status: 'OK',
+        content: {
+          isKnown: true,
+          businessPartnerIdEncrypted: null,
+          facturen: null,
+          vestigingen: [vestiging],
+          facturenScopeEncrypted: 'b9Dw4HsX1oCi8PzE6tUj3F',
+          selectionKey: 'e4a1c07f9b52d836',
+        },
+      },
+    } as AppState;
+
+    const screen = render(
+      <MockApp
+        routeEntry={generatePath(afisVestigingRoutePatterns.betaalVoorkeuren, {
+          vestiging: vestiging.id,
+        })}
+        routePath={afisVestigingRoutePatterns.betaalVoorkeuren}
+        component={AfisBetaalVoorkeuren}
+        state={stateWithVestiging}
+      />
+    );
 
     await waitFor(() => {
-      expect(screen.getByText('Taxon Expeditions BV')).toBeInTheDocument();
+      expect(screen.getByText('administratie@example.org')).toBeInTheDocument();
+      expect(
+        screen.getByText('Bakkerij De Gouden Korenaar B.V.')
+      ).toBeInTheDocument();
     });
-
-    expect(
-      screen.queryByText(
-        'Inzage in uw betaalvoorkeuren van de gemeente Amsterdam'
-      )
-    ).not.toBeInTheDocument();
   });
 });

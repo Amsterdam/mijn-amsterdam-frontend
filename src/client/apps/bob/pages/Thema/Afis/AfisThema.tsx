@@ -13,9 +13,35 @@ import { MaButtonRouterLink } from '../../../../../components/MaLink/MaLink.tsx'
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
+import {
+  AFIS_VESTIGING_ONBEKEND_TITLE,
+  getAfisVestigingPath,
+} from './Afis-thema-config.ts';
 import { AfisFacturenTables } from './AfisFacturenTables.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
+import {
+  useAfisBreadcrumbs,
+  useAfisVestigingenData,
+} from './useAfisVestiging.hook.tsx';
+
+function AfisMultipleVestigingenDisclaimer() {
+  return (
+    <Alert
+      className="ams-mb-m"
+      severity="warning"
+      heading="Inzage in uw facturen van de gemeente Amsterdam"
+      headingLevel={2}
+    >
+      <Paragraph>
+        Als bedrijf met meerdere vestigingen krijgt u binnenkort via deze pagina
+        inzage in de facturen die u van de gemeente Amsterdam ontvangt.
+        <br />U kunt dan bijvoorbeeld een kopie van een factuur opvragen. Of
+        controleren of een factuur al is betaald.
+      </Paragraph>
+    </Alert>
+  );
+}
 
 function PageContentTop({
   urlNaarBelastingen,
@@ -26,8 +52,9 @@ function PageContentTop({
 }) {
   return (
     <PageContentCell spanWide={8}>
+      <AfisVestigingHeader />
       {showMultipleVestigingenDisclaimer && (
-        <AfisMultipleVestigingenDisclaimer className="ams-mb-m" />
+        <AfisMultipleVestigingenDisclaimer />
       )}
       <Paragraph className="ams-mb-m">
         {!showMultipleVestigingenDisclaimer && (
@@ -72,28 +99,6 @@ export function AfisDisclaimer() {
   );
 }
 
-function AfisMultipleVestigingenDisclaimer({
-  className,
-}: {
-  className?: string;
-}) {
-  return (
-    <Alert
-      className={className}
-      severity="warning"
-      heading="Inzage in uw facturen van de gemeente Amsterdam"
-      headingLevel={2}
-    >
-      <Paragraph>
-        Als bedrijf met meerdere vestigingen krijgt u binnenkort via deze pagina
-        inzage in de facturen die u van de gemeente Amsterdam ontvangt.
-        <br />U kunt dan bijvoorbeeld een kopie van een factuur opvragen. Of
-        controleren of een factuur al is betaald.
-      </Paragraph>
-    </Alert>
-  );
-}
-
 export function AfisDisclaimerOvergedragenFacturen() {
   return (
     <Alert heading="Belangrijk om te weten" severity="warning" headingLevel={4}>
@@ -121,6 +126,30 @@ export function AfisDisclaimerOvergedragenFacturen() {
   );
 }
 
+function AfisVestigingHeader() {
+  const { vestiging } = useAfisVestigingenData();
+  if (!vestiging) {
+    return null;
+  }
+
+  if (vestiging.title === AFIS_VESTIGING_ONBEKEND_TITLE) {
+    return 'U bekijkt de overige facturen.';
+  }
+
+  return (
+    <Paragraph className="ams-mb-m">
+      U bekijkt de facturen van{' '}
+      <strong>
+        {vestiging.title}
+        {vestiging.vestigingsnummer && vestiging.name
+          ? ` (vestigingsnummer ${vestiging.vestigingsnummer})`
+          : ''}
+      </strong>
+      .
+    </Paragraph>
+  );
+}
+
 export function AfisThema() {
   const {
     dependencyErrors,
@@ -129,11 +158,13 @@ export function AfisThema() {
     listPageTitle,
     pageLinks,
     belastingenLinkListItem,
-    showMultipleVestigingenDisclaimer,
+    vestiging,
     title,
     themaId,
     themaConfig,
+    showMultipleVestigingenDisclaimer,
   } = useAfisThemaData();
+  const breadcrumbs = useAfisBreadcrumbs('overview');
 
   useHTMLDocumentTitle(themaConfig.route);
 
@@ -142,23 +173,28 @@ export function AfisThema() {
   );
 
   const pageContentSecondary = (
-    <>
-      <PageContentCell>
-        <Heading level={2}>Automatische incasso</Heading>
-        <Paragraph className="ams-mb-s">
-          Facturatiegegevens bekijken en een automatische incasso instellen.
-        </Paragraph>
-        <MaButtonRouterLink
-          className="ams-mb-m"
-          variant="secondary"
-          href={themaConfig.detailPageBetaalvoorkeuren.route.path}
-        >
-          Ga naar betaalvoorkeuren
-        </MaButtonRouterLink>
+    <PageContentCell>
+      <Heading level={2}>Automatische incasso</Heading>
+      <Paragraph className="ams-mb-s">
+        Facturatiegegevens bekijken en een automatische incasso instellen.
+      </Paragraph>
+      <MaButtonRouterLink
+        className="ams-mb-m"
+        variant="secondary"
+        href={
+          vestiging
+            ? getAfisVestigingPath(
+                themaConfig.detailPageBetaalvoorkeuren.route.path,
+                vestiging.id
+              )
+            : themaConfig.detailPageBetaalvoorkeuren.route.path
+        }
+      >
+        Ga naar betaalvoorkeuren
+      </MaButtonRouterLink>
 
-        <AfisDisclaimer />
-      </PageContentCell>
-    </>
+      <AfisDisclaimer />
+    </PageContentCell>
   );
 
   const pageContentErrorAlert = (
@@ -183,6 +219,7 @@ export function AfisThema() {
       errorAlertContent={pageContentErrorAlert}
       isLoading={!isThemaPaginaError && isThemaPaginaLoading}
       pageLinks={pageLinks}
+      breadcrumbs={breadcrumbs}
       pageContentTop={
         <PageContentTop
           urlNaarBelastingen={belastingenLinkListItem.to}

@@ -1,3 +1,4 @@
+import { Alert } from '@amsterdam/design-system-react';
 import { useParams } from 'react-router';
 
 import type { AfisFactuurStateFrontend } from '../../../../../../server/services/afis/afis-types.ts';
@@ -29,6 +30,7 @@ type AfisListProps = {
 export function AfisList({ themaContextParams }: AfisListProps) {
   const { state = 'open' } = useParams<{ state: AfisFactuurStateFrontend }>();
   const {
+    isListPageIncomplete,
     facturen,
     isListPageError,
     isListPageLoading,
@@ -54,6 +56,12 @@ export function AfisList({ themaContextParams }: AfisListProps) {
       items={facturenFiltered}
       pageContentTop={
         <PageContentCell>
+          {isListPageIncomplete && !isListPageLoading && (
+            <Alert heading="Niet alle gegevens beschikbaar" headingLevel={2}>
+              Wij kunnen nu niet alle facturen tonen. Deze lijst is daardoor
+              niet compleet.
+            </Alert>
+          )}
           <AfisListPageBody state={state} />
         </PageContentCell>
       }

@@ -40,6 +40,7 @@ import {
 } from './afis-helpers.ts';
 import type {
   AfisEMandateUpdatePayload,
+  AfisFacturenScopePayload,
   AfisFactuurState,
   BusinessPartnerIdPayload,
   EMandateSignRequestNotificationPayload,
@@ -48,6 +49,7 @@ import type {
   EMandateUpdatePayload,
   POMEMandateSignRequestPayload,
 } from './afis-types.ts';
+import { fetchAfisFacturenByStateForScope } from './afis-vestigingen.ts';
 
 function isPostiveInt(str: string) {
   return /^\d+$/.test(str);
@@ -76,7 +78,7 @@ export interface AfisFacturenRouteParams extends ParamsDictionary {
  *    for example `$top=4` will get you four invoices out of potentially 200.
  */
 export async function handleFetchAfisFacturen(
-  payload: BusinessPartnerIdPayload,
+  payload: BusinessPartnerIdPayload | AfisFacturenScopePayload,
   sessionID: SessionID,
   req: RequestWithEncryptedPayloadQueryParam<
     AfisFacturenRouteParams,
@@ -89,11 +91,38 @@ export async function handleFetchAfisFacturen(
     top = undefined;
   }
 
+  if (!isAfisFacturenStateParam(req.params.state)) {
+    return apiErrorResult('Unknown state', null, HttpStatusCode.BadRequest);
+  }
+
+  if ('businessPartnerIds' in payload) {
+    return fetchAfisFacturenByStateForScope(
+      sessionID,
+      payload,
+      req.params.state,
+      top
+    );
+  }
+
   return fetchAfisFacturenByState(sessionID, {
     state: req.params.state,
     businessPartnerID: payload.businessPartnerId,
     top,
   });
+}
+
+function isAfisFacturenStateParam(
+  state: unknown
+): state is Exclude<AfisFactuurState, 'open'> {
+  return (
+    typeof state === 'string' &&
+    [
+      'afgehandeld',
+      'overgedragen',
+      'deelbetalingen',
+      'afgehandeldeIncassoTermijnen',
+    ].includes(state)
+  );
 }
 
 export function handleAfisRequestWithEncryptedPayloadQueryParam<

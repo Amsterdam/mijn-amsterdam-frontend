@@ -3,9 +3,11 @@ import { parseISO } from 'date-fns/parseISO';
 import { Decimal } from 'decimal.js';
 import { generatePath } from 'react-router';
 import slug from 'slugme';
-import thenby from 'thenby';
 
-import { themaConfig } from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
+import {
+  sortAfisFacturen,
+  themaConfig,
+} from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
 import {
   type ApiResponse,
   apiErrorResult,
@@ -744,22 +746,7 @@ export async function fetchAfisFacturenOverview(
 
   if (openstaandeFacturenResult.status === 'OK') {
     const facturenOpen = openFacturenContent?.facturen ?? [];
-    const facturen = facturenOpen.sort(
-      thenby
-        .firstBy((factuur: AfisFactuur) =>
-          factuur.status === 'herinnering' ? -1 : 1
-        )
-        .thenBy((factuur: AfisFactuur) =>
-          [
-            'gedeeltelijke-betaling',
-            'handmatig-betalen',
-            'openstaand',
-          ].includes(factuur.status)
-            ? -1
-            : 1
-        )
-        .thenBy(dateSort('paymentDueDate', 'asc'))
-    );
+    const facturen = sortAfisFacturen('open', facturenOpen);
 
     const openFacturenContentSorted: AfisFacturenResponse = {
       count: openFacturenContent?.count ?? 0,
@@ -885,14 +872,9 @@ export async function fetchAfisFacturenByState(
     const facturen = combineTermijnFacturen(
       facturenResponse.content?.facturen ?? []
     );
-    if (params.state === 'afgehandeld') {
-      facturen.sort(dateSort('debtClearingDate', 'desc'));
-    } else {
-      facturen.sort(dateSort('paymentDueDate', 'asc'));
-    }
     return apiSuccessResult({
       ...facturenResponse.content,
-      facturen,
+      facturen: sortAfisFacturen(params.state, facturen),
     });
   }
 
