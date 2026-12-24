@@ -100,7 +100,6 @@ export const themaConfig = {
 
 export const AFIS_VESTIGING_ONBEKEND = 'overige';
 export const AFIS_VESTIGING_ONBEKEND_TITLE = 'Overige facturen';
-export const AFIS_VESTIGING_SELECTION_TITLE = 'Kies een vestiging';
 export const AFIS_VESTIGING_NEXT_PARAM = 'next';
 
 export const AFIS_FACTUUR_STATES_FRONTEND: AfisFactuurStateFrontend[] = [

@@ -14,7 +14,6 @@ import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { TableV2 } from '../../../../../components/Table/TableV2.tsx';
 import { ThemaDetailPagina } from '../../../../../components/Thema/ThemaDetailPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
-import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
 import type { AfisFactuurFrontend } from './Afis-thema-config.ts';
 import {
   displayPropsTermijnenTable,
@@ -224,9 +223,7 @@ export function AfisFactuur({ themaContextParams }: AfisListProps) {
   const isAfisThema = !themaContextParams;
   const { overviewPath, selectionPath, hasMultipleVestigingen } =
     useAfisVestigingenData();
-  const afisBreadcrumbs = useAfisBreadcrumbs('subpage') ?? [];
-  const themaBreadcrumbs = useThemaBreadcrumbs(themaId);
-  const breadcrumbs = isAfisThema ? afisBreadcrumbs : themaBreadcrumbs;
+  const breadcrumbs = useAfisBreadcrumbs(themaId);
 
   const { factuurNummer, state } = useParams<{
     factuurNummer: AfisFactuurFrontend['factuurNummer'];

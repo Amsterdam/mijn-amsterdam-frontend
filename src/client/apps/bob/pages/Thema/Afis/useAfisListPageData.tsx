@@ -1,6 +1,5 @@
 import type { AfisFactuurStateFrontend } from '../../../../../../server/services/afis/afis-types.ts';
-import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
-import { listPageTitle, themaConfig } from './Afis-thema-config.ts';
+import { listPageTitle } from './Afis-thema-config.ts';
 import { useAfisFacturenApi } from './useAfisFacturenApi.tsx';
 import {
   type AfisFacturenThemaContextParams,
@@ -22,6 +21,7 @@ export function useAfisListPageData(
     isThemaPaginaLoading,
     dependencyErrors,
   } = useAfisFacturenData(themaContextParams);
+  const breadcrumbs = useAfisBreadcrumbs(themaId);
 
   const api = useAfisFacturenApi(facturenScopeEncrypted, state);
 
@@ -31,9 +31,6 @@ export function useAfisListPageData(
         facturenByState?.open
       : (api.facturenByState?.[state] ?? null)
     )?.facturen ?? [];
-
-  const afisBreadcrumbs = useAfisBreadcrumbs('subpage') ?? [];
-  const themaBreadcrumbs = useThemaBreadcrumbs(themaId);
 
   return {
     themaId,
@@ -46,8 +43,7 @@ export function useAfisListPageData(
     isListPageIncomplete:
       state === 'open' ? dependencyErrors.open : api.isIncomplete,
     listPageTitle,
+    breadcrumbs,
     routeConfig: routeConfigListPage,
-    breadcrumbs:
-      themaId === themaConfig.id ? afisBreadcrumbs : themaBreadcrumbs,
   };
 }

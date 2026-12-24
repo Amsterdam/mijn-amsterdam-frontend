@@ -297,11 +297,10 @@ describe('<Afis /> for commercial users', () => {
         entry
       );
 
-      // The selection page has its own title, distinct from the overview of a vestiging.
       expect(
         await screen.findByRole('heading', {
           level: 1,
-          name: 'Kies een vestiging',
+          name: themaConfig.title,
         })
       ).toBeInTheDocument();
       expect(document.title).toBe('Kies een vestiging | Facturen en betalen');
@@ -344,10 +343,15 @@ describe('<Afis /> for commercial users', () => {
     });
     expect(await screen.findByText('Company A')).toBeInTheDocument();
     expect(
-      screen.getByText(`Vestiging ${VESTIGING_B}`, { selector: 'strong' })
+      screen.getByText(`Vestigingsnummer ${VESTIGING_B}`, {
+        selector: 'strong',
+      })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Facturen en betalen' })
+      screen.getByRole('heading', {
+        level: 1,
+        name: `Vestiging ${VESTIGING_B}`,
+      })
     ).toBeInTheDocument();
     expect(breadcrumbHrefs()).toEqual(['/', '/facturen-en-betalen']);
     expect(screen.getByText('F001')).toHaveAttribute(
@@ -377,7 +381,7 @@ describe('<Afis /> for commercial users', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Kies een vestiging',
+        name: themaConfig.title,
       })
     ).toBeInTheDocument();
     expect(screen.getByTestId('current-path')).toHaveTextContent(
@@ -398,12 +402,11 @@ describe('<Afis /> for commercial users', () => {
     });
     expect(await screen.findByText('Company A')).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { name: 'Kies een vestiging' })
+      screen.queryByRole('heading', { name: themaConfig.title })
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Facturen en betalen' })
+      screen.getByRole('heading', { level: 1, name: 'Overige facturen' })
     ).toBeInTheDocument();
-    // No redundant breadcrumb to a selection page.
     expect(breadcrumbHrefs()).toEqual(['/']);
   });
 
@@ -440,7 +443,7 @@ describe('<Afis /> for commercial users', () => {
     ).toBeInTheDocument();
     // Breadcrumbs keep the selection page and the vestiging.
     expect(
-      breadcrumbs().getByRole('link', { name: 'Kies een vestiging' })
+      breadcrumbs().getByRole('link', { name: themaConfig.title })
     ).toHaveAttribute('href', '/facturen-en-betalen');
     expect(
       breadcrumbs().getByRole('link', { name: `Vestiging ${VESTIGING_A}` })
@@ -461,6 +464,7 @@ describe('<Afis /> for commercial users', () => {
     expect(
       await screen.findByRole('heading', { name: 'Factuurgegevens F003' })
     ).toBeInTheDocument();
+    expect(breadcrumbHrefs()).toEqual(['/', '/facturen-en-betalen']);
   });
 
   it('preserves query parameters when continuing a legacy invoice link', async () => {
@@ -516,7 +520,7 @@ describe('<Afis /> for commercial users', () => {
       );
 
       expect(
-        await screen.findByRole('heading', { name: 'Kies een vestiging' })
+        await screen.findByRole('heading', { name: themaConfig.title })
       ).toBeInTheDocument();
       expect(screen.getByText(`Vestiging ${VESTIGING_A}`)).toHaveAttribute(
         'href',
@@ -540,7 +544,7 @@ describe('<Afis /> for commercial users', () => {
       );
 
       expect(
-        await screen.findByRole('heading', { name: 'Kies een vestiging' })
+        await screen.findByRole('heading', { name: themaConfig.title })
       ).toBeInTheDocument();
       expect(screen.getByText(`Vestiging ${VESTIGING_A}`)).toHaveAttribute(
         'href',
@@ -559,7 +563,7 @@ describe('<Afis /> for commercial users', () => {
     );
 
     expect(
-      await screen.findByRole('heading', { name: 'Kies een vestiging' })
+      await screen.findByRole('heading', { name: themaConfig.title })
     ).toBeInTheDocument();
     expect(screen.getByText(`Vestiging ${VESTIGING_A}`)).toHaveAttribute(
       'href',

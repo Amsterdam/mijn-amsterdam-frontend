@@ -13,6 +13,7 @@ import { MaButtonRouterLink } from '../../../../../components/MaLink/MaLink.tsx'
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
+import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
 import {
   AFIS_VESTIGING_ONBEKEND_TITLE,
   getAfisVestigingPath,
@@ -20,10 +21,7 @@ import {
 import { AfisFacturenTables } from './AfisFacturenTables.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
-import {
-  useAfisBreadcrumbs,
-  useAfisVestigingenData,
-} from './useAfisVestiging.hook.tsx';
+import { useAfisVestigingenData } from './useAfisVestiging.hook.tsx';
 
 function AfisMultipleVestigingenDisclaimer() {
   return (
@@ -138,14 +136,7 @@ function AfisVestigingHeader() {
 
   return (
     <Paragraph className="ams-mb-m">
-      U bekijkt de facturen van{' '}
-      <strong>
-        {vestiging.title}
-        {vestiging.vestigingsnummer && vestiging.name
-          ? ` (vestigingsnummer ${vestiging.vestigingsnummer})`
-          : ''}
-      </strong>
-      .
+      <strong>Vestigingsnummer {vestiging.vestigingsnummer}</strong>
     </Paragraph>
   );
 }
@@ -159,13 +150,14 @@ export function AfisThema() {
     pageLinks,
     belastingenLinkListItem,
     vestiging,
+    hasMultipleVestigingen,
     title,
     themaId,
     themaConfig,
     showMultipleVestigingenDisclaimer,
   } = useAfisThemaData();
-  const breadcrumbs = useAfisBreadcrumbs('overview');
 
+  const breadcrumbs = useThemaBreadcrumbs(themaConfig.id);
   useHTMLDocumentTitle(themaConfig.route);
 
   const isPartialError = entries(dependencyErrors).some(
@@ -213,13 +205,13 @@ export function AfisThema() {
   return (
     <ThemaPagina
       id={themaId}
-      title={title}
+      title={vestiging?.title ?? title}
       isError={isThemaPaginaError}
       isPartialError={isPartialError}
       errorAlertContent={pageContentErrorAlert}
       isLoading={!isThemaPaginaError && isThemaPaginaLoading}
       pageLinks={pageLinks}
-      breadcrumbs={breadcrumbs}
+      breadcrumbs={vestiging && hasMultipleVestigingen ? breadcrumbs : []}
       pageContentTop={
         <PageContentTop
           urlNaarBelastingen={belastingenLinkListItem.to}

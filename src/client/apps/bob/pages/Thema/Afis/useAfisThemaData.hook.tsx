@@ -142,7 +142,7 @@ export function useAfisThemaData() {
     to: urlNaarBelastingen || themaBelastingen.route.path,
   };
 
-  const breadcrumbs = useAfisBreadcrumbs('subpage') ?? [];
+  const breadcrumbs = useAfisBreadcrumbs(themaConfig.id);
   const vestigingenData = useAfisVestigingenData();
 
   const {

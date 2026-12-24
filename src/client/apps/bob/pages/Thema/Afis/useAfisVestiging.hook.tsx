@@ -12,7 +12,6 @@ import { useAppStateStore } from '../../../../../hooks/useAppStateStore.ts';
 import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
 import {
   AFIS_FACTUUR_STATES_FRONTEND,
-  AFIS_VESTIGING_SELECTION_TITLE,
   getAfisVestigingPath,
   sortAfisFacturen,
   themaConfig,
@@ -44,35 +43,19 @@ export function useAfisVestigingenData() {
   };
 }
 
-export function useAfisBreadcrumbs(
-  pageType: 'overview' | 'subpage'
-): LinkProps[] | undefined {
-  const themaBreadcrumbs = useThemaBreadcrumbs(themaConfig.id);
-  const { vestiging, hasMultipleVestigingen, overviewPath, selectionPath } =
+export function useAfisBreadcrumbs(themaId: string): LinkProps[] {
+  const themaBreadcrumbs = useThemaBreadcrumbs(themaId);
+  const { vestiging, hasMultipleVestigingen, overviewPath } =
     useAfisVestigingenData();
 
-  if (!vestiging) {
-    return pageType === 'overview' ? undefined : themaBreadcrumbs;
+  if (!vestiging || !hasMultipleVestigingen) {
+    return themaBreadcrumbs;
   }
 
-  const selectionBreadcrumb: LinkProps[] = hasMultipleVestigingen
-    ? [{ to: selectionPath, title: AFIS_VESTIGING_SELECTION_TITLE }]
-    : [];
+  const vestigingBreadcrumb = { to: overviewPath, title: vestiging.title };
+  const [themaBreadcrumb, ...listBreadcrumbs] = themaBreadcrumbs;
 
-  if (pageType === 'overview') {
-    return hasMultipleVestigingen ? selectionBreadcrumb : undefined;
-  }
-
-  const [, ...additionalBreadcrumbs] = themaBreadcrumbs;
-
-  return [
-    ...selectionBreadcrumb,
-    {
-      to: overviewPath,
-      title: hasMultipleVestigingen ? vestiging.title : themaConfig.title,
-    },
-    ...additionalBreadcrumbs,
-  ];
+  return [themaBreadcrumb, vestigingBreadcrumb, ...listBreadcrumbs];
 }
 
 export function useAfisFacturenAllVestigingen(vestigingen: AfisVestiging[]) {

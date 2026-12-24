@@ -129,9 +129,6 @@ describe('<AfisBetaalVoorkeuren />', () => {
 
     await waitFor(() => {
       expect(screen.getByText('administratie@example.org')).toBeInTheDocument();
-      expect(
-        screen.getByText('Bakkerij De Gouden Korenaar B.V.')
-      ).toBeInTheDocument();
     });
   });
 });

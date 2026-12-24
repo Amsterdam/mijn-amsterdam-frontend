@@ -12,11 +12,7 @@ import type { DisplayProps } from '../../../../../components/Table/TableV2.types
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
 import { useIsLoading } from '../../../../../hooks/useIsLoading.ts';
-import {
-  AFIS_VESTIGING_SELECTION_TITLE,
-  getAfisVestigingPath,
-  themaConfig,
-} from './Afis-thema-config.ts';
+import { getAfisVestigingPath, themaConfig } from './Afis-thema-config.ts';
 import { useAfisVestigingenData } from './useAfisVestiging.hook.tsx';
 
 const AFIS_COUNT_NOT_AVAILABLE = 'Niet beschikbaar';
@@ -85,7 +81,7 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
 
   useHTMLDocumentTitle({
     ...themaConfig.route,
-    documentTitle: `${AFIS_VESTIGING_SELECTION_TITLE} | ${themaConfig.title}`,
+    documentTitle: `Kies een vestiging | ${themaConfig.title}`,
   });
 
   const isIncomplete = vestigingen.some(
@@ -95,7 +91,7 @@ export function AfisVestigingSelection({ next }: AfisVestigingSelectionProps) {
   return (
     <ThemaPagina
       id={themaConfig.id}
-      title={AFIS_VESTIGING_SELECTION_TITLE}
+      title={themaConfig.title}
       isError={isError(AFIS, false)}
       isLoading={isLoading}
       pageLinks={themaConfig.pageLinks}

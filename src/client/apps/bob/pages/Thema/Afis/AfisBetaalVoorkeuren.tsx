@@ -135,7 +135,6 @@ export function AfisBetaalVoorkeuren() {
     vestiging,
     showMultipleVestigingenDisclaimer,
   } = useAfisThemaData();
-
   useHTMLDocumentTitle(themaConfig.detailPageBetaalvoorkeuren.route);
 
   const {
