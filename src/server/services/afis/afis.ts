@@ -67,15 +67,19 @@ function transformBusinessPartnerisKnownResponse(
       ? [response.Record]
       : response.Record;
 
-    const record = records.find((record) => record.Gevonden === 'Ja');
+    const record = records.find(
+      (record) => record.Gevonden === 'Ja' && record.Blokkade !== 'Ja'
+    );
 
     if (record) {
       isKnown = true;
       businessPartnerId = record.Zakenpartnernummer ?? null;
     }
   } else if ('BSN' in response) {
-    isKnown = response.Gevonden === 'Ja';
-    businessPartnerId = response.Zakenpartnernummer ?? null;
+    const isBlocked = response.Blokkade === 'Ja';
+    const isGevonden = response.Gevonden === 'Ja';
+    isKnown = isGevonden && !isBlocked;
+    businessPartnerId = isKnown ? (response.Zakenpartnernummer ?? null) : null;
   }
 
   businessPartnerId = businessPartnerId
