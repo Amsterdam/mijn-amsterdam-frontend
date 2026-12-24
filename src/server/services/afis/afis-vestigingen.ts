@@ -99,7 +99,7 @@ function getAfisVestigingTitle(
   return name || `Vestiging ${vestigingsnummer}`;
 }
 
-async function fetchUnambiguousDebiteurnaam(
+async function fetchAfisDebiteurnaam(
   businessPartnerIds: BusinessPartnerId[]
 ): Promise<string | null> {
   const responses = await Promise.all(
@@ -329,7 +329,7 @@ export async function fetchAfisVestiging(
 ): Promise<AfisVestiging> {
   const [paymentPreferencesBusinessPartnerId] = group.businessPartnerIds;
   const name = group.vestigingsnummer
-    ? await fetchUnambiguousDebiteurnaam(group.businessPartnerIds)
+    ? await fetchAfisDebiteurnaam(group.businessPartnerIds)
     : null;
   const title = getAfisVestigingTitle(group.vestigingsnummer, name);
   const scope: AfisFacturenScopePayload = {
