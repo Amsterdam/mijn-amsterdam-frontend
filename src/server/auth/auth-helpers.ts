@@ -40,7 +40,6 @@ export function getReturnToUrlZaakStatus(queryParams?: ParsedQs) {
   return redirectUrl;
 }
 
-// https://www.kvk.nl/over-het-handelsregister/vestigingsnummer/
 const VESTIGINGSNUMMER_PATTERN = /^\d{12}$/;
 
 function getEHerkenningVestigingRestriction(tokenData: TokenData) {

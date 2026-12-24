@@ -615,7 +615,6 @@ function createEMandateSignRequestPayload(
   creditor: AfisEMandateCreditor,
   signRequestPayload: EMandateSignRequestPayload
 ): POMSignRequestUrlPayload {
-  // Commercial users return to the vestiging they started from. Private users keep the existing route.
   const returnUrl = generateFullApiUrlBFF(
     signRequestPayload.vestigingId
       ? afisVestigingRoutePatterns.eMandate.replace(

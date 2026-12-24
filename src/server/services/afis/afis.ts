@@ -106,10 +106,6 @@ function transformBusinessPartnerAccounts(
     }));
 }
 
-/**
- * Returns the AFIS accounts the current login is authorized for.
- * An error result means discovery failed and must never be interpreted as "no accounts".
- */
 export async function fetchAfisAccounts(
   authProfileAndToken: AuthProfileAndToken
 ): Promise<ApiResponse<AfisAuthorizedAccount[]>> {
@@ -233,7 +229,6 @@ async function fetchAfisThemaCommercialWithoutVestigingen(
   return fetchAfisThemaPrivate(authProfileAndToken, accounts[0]);
 }
 
-/** Returns if the person logging in is known in the AFIS source API, and the invoices of their account(s). */
 export async function fetchIsKnownInAFIS(
   authProfileAndToken: AuthProfileAndToken
 ): Promise<ApiResponse<AfisThemaResponse>> {

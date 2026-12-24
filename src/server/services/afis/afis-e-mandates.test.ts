@@ -635,7 +635,6 @@ describe('afis-e-mandates service (with nock)', () => {
         { ...validPayload, vestigingId: '000038509490' }
       );
 
-      // The return url contains the vestigingsnummer, never the debiteurnummer.
       expect(payload.return_url).toBe(
         'http://frontend-host/facturen-en-betalen/vestiging/000038509490/betaalvoorkeuren/emandate/test?iban=NL35BOOG9343513650'
       );

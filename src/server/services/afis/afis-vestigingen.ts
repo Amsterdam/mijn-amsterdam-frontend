@@ -41,12 +41,10 @@ export type AfisAuthorizedAccount = {
 type AfisAccountGroup = {
   id: AfisVestigingId;
   vestigingsnummer: string | null;
-  /** Sorted ascending: the first id is the payment preferences account. */
   businessPartnerIds: BusinessPartnerId[];
 };
 
 function compareBusinessPartnerIds(a: string, b: string) {
-  // Ids are zero padded to the same length, compare numerically to be safe.
   const diff = BigInt(a) - BigInt(b);
   if (diff === 0n) {
     return 0;
@@ -54,10 +52,6 @@ function compareBusinessPartnerIds(a: string, b: string) {
   return diff < 0n ? -1 : 1;
 }
 
-/**
- * Groups authorized accounts by vestigingsnummer. Accounts without a vestigingsnummer are combined into one
- * "overige" group which is listed last.
- */
 export function groupAfisAccounts(
   accounts: AfisAuthorizedAccount[]
 ): AfisAccountGroup[] {
@@ -105,10 +99,6 @@ function getAfisVestigingTitle(
   return name || `Vestiging ${vestigingsnummer}`;
 }
 
-/**
- * Returns the AFIS debiteurnaam only when every account in the group could be looked up and they share one name.
- * This is not an official (KvK) establishment name.
- */
 async function fetchUnambiguousDebiteurnaam(
   businessPartnerIds: BusinessPartnerId[]
 ): Promise<string | null> {
@@ -143,10 +133,6 @@ function mergeFacturenResponses(
   };
 }
 
-/**
- * Adds the vestiging and owning account to invoices. Links point into the vestiging so a search result or deep link
- * always opens the invoice in the right context.
- */
 function addFactuurContext(
   factuur: AfisFactuur,
   scope: AfisFacturenScopePayload,
@@ -181,7 +167,6 @@ function getAccountContexts(
         sessionID,
         payload
       ),
-      // Only within a vestiging one account's payment preferences are shown.
       isPaymentPreferencesAccount: !!scope.vestigingId && index === 0,
     } satisfies AfisFactuurAccountContext;
   });
@@ -203,11 +188,6 @@ function withFactuurContext(
   };
 }
 
-/**
- * Fetches the invoice overview of every account in the scope and combines it per invoice category.
- * A category that failed for any account is reported as a failed dependency, so its (partial) content
- * is never presented as complete.
- */
 export async function fetchAfisFacturenOverviewForScope(
   sessionID: SessionID,
   scope: AfisFacturenScopePayload
@@ -249,7 +229,6 @@ export async function fetchAfisFacturenOverviewForScope(
     );
   }
 
-  // Only when nothing could be retrieved; otherwise the retrieved invoices stay usable, marked as incomplete.
   const isNothingRetrieved = responses.every(
     (response) =>
       response.status !== 'OK' ||
@@ -267,10 +246,6 @@ export async function fetchAfisFacturenOverviewForScope(
   );
 }
 
-/**
- * Fetches the invoices in one category for every account in the scope. When some accounts fail, the
- * retrieved invoices are returned with failed dependencies so the client can mark the list as incomplete.
- */
 export async function fetchAfisFacturenByStateForScope(
   sessionID: SessionID,
   scope: AfisFacturenScopePayload,
