@@ -22,7 +22,8 @@ const DEFAULT_PAGE_SIZE = 1000;
 export function dsoApiListUrl(
   dataset: string,
   pageSize: number = DEFAULT_PAGE_SIZE,
-  datasetId?: DatasetId
+  datasetId?: DatasetId,
+  queryParams?: Record<string, string>
 ) {
   return (datasetConfig: DatasetConfig) => {
     const [datasetCategoryId, datasetVersionId, embeddedDatasetId] =
@@ -50,7 +51,10 @@ export function dsoApiListUrl(
       ? ',' + fieldNames.join(',')
       : '';
 
-    const dsoApiUrl = `${apiUrl}${additionalFieldNames}${pageSizeParam}&_format=json`;
+    const additionalQueryParams = queryParams
+      ? `&${new URLSearchParams(queryParams)}`
+      : '';
+    const dsoApiUrl = `${apiUrl}${additionalFieldNames}${pageSizeParam}&_format=json${additionalQueryParams}`;
 
     return dsoApiUrl;
   };
