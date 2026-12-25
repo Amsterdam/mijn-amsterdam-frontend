@@ -13,8 +13,8 @@ Maak een Jira ticket direct aan wanneer de gebruiker dat expliciet wil.
 
 ## Wanneer gebruiken
 
-1. Alleen gebruiken na een afgeronde output uit de skill `jira-ticket-grill`.
-2. Alleen starten als de gebruiker expliciet "ja" zegt op directe Jira-aanmaak.
+1. Alleen gebruiken na een afgeronde output uit de skill `jira-ticket-grill` of `refine`.
+2. Alleen starten als de gebruiker expliciet instemt met directe Jira-aanmaak van het getoonde concept.
 
 ## Hand-off contract
 
@@ -38,7 +38,7 @@ Verwacht exact dit JSON formaat (single source of truth voor alle velden):
 4. `description` en `acceptanceCriteria` zijn markdown velden.
 5. `acceptanceCriteria` gaat naar een apart Jira-veld, niet in `description`.
 6. `parentIssueKey` is informatief; het script forceert parent naar `MIJN-124`.
-7. `comment` bevat altijd de originele initiële prompt van de aanvrager als markdown comment.
+7. `comment` bevat mogelijk de originele initiële prompt van de aanvrager als markdown comment.
 8. Als `JIRA_ACCEPTANCE_CRITERIA_FIELD_ID` ontbreekt, probeert het script auto-detectie op veldnaam (`Acceptance criteria` / `Acceptatiecriteria`).
 
 ## Werkwijze
@@ -58,7 +58,7 @@ Verwacht exact dit JSON formaat (single source of truth voor alle velden):
 1. Schrijf altijd in het Nederlands.
 2. Gebruik alleen genummerde lijsten.
 3. Lever eerst het JSON object op volgens `Hand-off contract`.
-4. `comment` is verplicht en bevat de originele initiële prompt van de aanvrager.
+4. Pas de regel voor `comment` uit `Hand-off contract` toe.
 5. Maak geen tmp-bestanden aan voor payload of output.
 6. Na aanmaak: toon `issueKey` en `issueUrl` en open direct de Jira extensie op het nieuwe ticket.
 
