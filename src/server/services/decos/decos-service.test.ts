@@ -1,6 +1,7 @@
 import { getAuthProfileAndToken, remoteApi } from '../../../testing/utils.ts';
 import { jsonCopy, range } from '../../../universal/helpers/utils.ts';
 import * as sourceApiRequest from '../../helpers/source-api-request.ts';
+import { decosCaseToZaakTransformers as parkerenDecosCaseToZaakTransformers } from '../parkeren/decos-zaken.ts';
 import {
   VarenVergunningExploitatie,
   ZaakVergunningExploitatieWijzigingVervanging,
@@ -30,6 +31,14 @@ import type {
 } from './decos-types.ts';
 
 describe('decos-service (non-mutation regressions)', () => {
+  test('selects the GPP location field', () => {
+    const selectFields = forTesting.getSelectFields([
+      parkerenDecosCaseToZaakTransformers.GPP,
+    ]);
+
+    expect(selectFields.split(',')).toEqual(expect.arrayContaining(['text8']));
+  });
+
   test('transformIsPdfDocumentResponse should not mutate content array', () => {
     const responseDataSource = {
       content: [

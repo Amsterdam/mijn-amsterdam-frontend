@@ -1,6 +1,5 @@
 import type { ErfpachtDossiersDetail } from '../../../../../../../server/services/erfpacht/erfpacht-types.ts';
 import { Datalist } from '../../../../../../components/Datalist/Datalist.tsx';
-import { AddressDisplayAndModal } from '../../../../../../components/LocationModal/LocationModal.tsx';
 import { ErfpachtersList } from './ErfpachtersList.tsx';
 import { KadastraleAanduidingList } from './KadastraleAanduidingList.tsx';
 
@@ -15,6 +14,13 @@ export function DatalistGeneral({
   relatieCode,
   debiteurNummer,
 }: ErfpachtDatalistProps) {
+  const plaatselijkeAanduiding = dossier.plaatselijkeaanduidingen?.find(
+    ({ samengesteld }) => samengesteld?.trim()
+  );
+  const address = plaatselijkeAanduiding
+    ? plaatselijkeAanduiding.samengesteld
+    : dossier.voorkeursadres;
+
   const rows = [
     {
       label: dossier.titelDossierNummer,
@@ -22,7 +28,7 @@ export function DatalistGeneral({
     },
     {
       label: dossier.titelVoorkeursadres,
-      content: <AddressDisplayAndModal address={dossier.voorkeursadres} />,
+      content: address,
     },
     {
       label: dossier.titelKadastraleAanduiding,

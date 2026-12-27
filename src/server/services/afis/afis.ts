@@ -85,18 +85,20 @@ function transformBusinessPartnerAccounts(
 
   return records
     .filter((record) => {
-      if (record.Gevonden !== 'Ja' || !record.Zakenpartnernummer) {
+      if (
+        record.Gevonden !== 'Ja' ||
+        record.Blokkade === 'Ja' ||
+        !record.Zakenpartnernummer
+      ) {
         return false;
       }
       if (!isCommercial) {
         return true;
       }
-      // A login restricted to a vestiging (eHerkenning service restriction) may only see that vestiging.
       return (
-        record.Blokkade !== 'Ja' &&
-        (!restrictedVestigingsnummer ||
-          ('Vestigingsnummer' in record &&
-            record.Vestigingsnummer === restrictedVestigingsnummer))
+        !restrictedVestigingsnummer ||
+        ('Vestigingsnummer' in record &&
+          record.Vestigingsnummer === restrictedVestigingsnummer)
       );
     })
     .map((record) => ({

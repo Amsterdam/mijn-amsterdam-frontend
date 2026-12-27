@@ -55,6 +55,7 @@ export type LoodMetingen = LoodMetingFrontend[];
 export interface LoodMetingFrontend
   extends ZaakAanvraagDetail<LoodMetingStatus> {
   adres: string;
+  adresWithPostalAndCity: string;
   datumAanvraag: string; // RequestedOn
   datumAanvraagFormatted: string;
   datumInbehandeling: string | null; // Workordercreatedon
