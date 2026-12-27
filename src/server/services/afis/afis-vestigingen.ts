@@ -42,32 +42,29 @@ type AfisAccountGroup = {
   id: AfisVestigingId;
   vestigingsnummer: string | null;
   businessPartnerIds: BusinessPartnerId[];
+  paymentPreferencesBusinessPartnerId: BusinessPartnerId;
 };
 
 export function groupAfisAccounts(
   accounts: AfisAuthorizedAccount[]
 ): AfisAccountGroup[] {
-  const groups = new Map<AfisVestigingId, AfisAccountGroup>();
+  const accountsByVestigingId = Object.groupBy(
+    accounts,
+    ({ vestigingsnummer }) => vestigingsnummer ?? AFIS_VESTIGING_ONBEKEND
+  );
 
-  for (const account of accounts) {
-    const vestigingsnummer = account.vestigingsnummer || null;
-    const id = vestigingsnummer ?? AFIS_VESTIGING_ONBEKEND;
-    const group = groups.get(id) ?? {
-      id,
-      vestigingsnummer,
-      businessPartnerIds: [],
-    };
-    if (!group.businessPartnerIds.includes(account.businessPartnerId)) {
-      group.businessPartnerIds.push(account.businessPartnerId);
-    }
-    groups.set(id, group);
-  }
-
-  return Array.from(groups.values())
-    .map((group) => ({
-      ...group,
-      businessPartnerIds: group.businessPartnerIds.toSorted(),
-    }))
+  return Object.entries(accountsByVestigingId)
+    .map(([id, vestigingAccounts = []]) => {
+      const sortedBusinessPartnerIds = vestigingAccounts
+        .map(({ businessPartnerId }) => businessPartnerId)
+        .toSorted();
+      return {
+        id,
+        vestigingsnummer: id === AFIS_VESTIGING_ONBEKEND ? null : id,
+        businessPartnerIds: sortedBusinessPartnerIds,
+        paymentPreferencesBusinessPartnerId: sortedBusinessPartnerIds[0],
+      };
+    })
     .toSorted((a, b) => {
       if (!a.vestigingsnummer) {
         return 1;
@@ -147,7 +144,7 @@ function getAccountContexts(
   sessionID: SessionID,
   scope: AfisFacturenScopePayload
 ) {
-  return scope.businessPartnerIds.map((businessPartnerId, index) => {
+  return scope.businessPartnerIds.map((businessPartnerId) => {
     const payload: BusinessPartnerIdPayload = {
       businessPartnerId,
       ...(scope.vestigingId ? { vestigingId: scope.vestigingId } : null),
@@ -157,7 +154,8 @@ function getAccountContexts(
         sessionID,
         payload
       ),
-      isPaymentPreferencesAccount: !!scope.vestigingId && index === 0,
+      isPaymentPreferencesAccount:
+        businessPartnerId === scope.paymentPreferencesBusinessPartnerId,
     } satisfies AfisFactuurAccountContext;
   });
 }
@@ -317,13 +315,14 @@ export async function fetchAfisVestiging(
   sessionID: SessionID,
   group: AfisAccountGroup
 ): Promise<AfisVestiging> {
-  const [paymentPreferencesBusinessPartnerId] = group.businessPartnerIds;
   const name = group.vestigingsnummer
     ? await fetchAfisDebiteurnaam(group.businessPartnerIds)
     : null;
   const title = getAfisVestigingTitle(group.vestigingsnummer, name);
   const scope: AfisFacturenScopePayload = {
     businessPartnerIds: group.businessPartnerIds,
+    paymentPreferencesBusinessPartnerId:
+      group.paymentPreferencesBusinessPartnerId,
     vestigingId: group.id,
     vestigingTitle: title,
   };
@@ -335,7 +334,7 @@ export async function fetchAfisVestiging(
     facturenResponse.status === 'OK' ? facturenResponse.content : null;
   const failedStates = getFailedStates(facturenResponse);
   const paymentPreferencesPayload: BusinessPartnerIdPayload = {
-    businessPartnerId: paymentPreferencesBusinessPartnerId,
+    businessPartnerId: group.paymentPreferencesBusinessPartnerId,
     vestigingId: group.id,
   };
 

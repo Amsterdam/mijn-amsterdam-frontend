@@ -507,6 +507,7 @@ export type BusinessPartnerIdPayload = {
 
 export type AfisFacturenScopePayload = {
   businessPartnerIds: BusinessPartnerId[];
+  paymentPreferencesBusinessPartnerId?: BusinessPartnerId;
   vestigingId?: AfisVestigingId;
   vestigingTitle?: string;
 };
