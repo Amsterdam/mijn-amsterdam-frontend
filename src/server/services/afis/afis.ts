@@ -148,7 +148,7 @@ function getSelectionKey(authProfileAndToken: AuthProfileAndToken) {
     .digest('hex');
 }
 
-async function fetchAfisThemaPrivate(
+async function fetchAfisThemaForAccount(
   authProfileAndToken: AuthProfileAndToken,
   account: AfisAuthorizedAccount
 ): Promise<ApiResponse<AfisThemaResponse>> {
@@ -179,7 +179,7 @@ async function fetchAfisThemaPrivate(
   );
 }
 
-async function fetchAfisThemaCommercial(
+async function fetchAfisThemaPerVestiging(
   authProfileAndToken: AuthProfileAndToken,
   accounts: AfisAuthorizedAccount[]
 ): Promise<ApiResponse<AfisThemaResponse>> {
@@ -203,23 +203,18 @@ async function fetchAfisThemaCommercial(
   });
 }
 
-async function fetchAfisThemaCommercialWithoutVestigingen(
-  authProfileAndToken: AuthProfileAndToken,
-  accounts: AfisAuthorizedAccount[]
-): Promise<ApiResponse<AfisThemaResponse>> {
-  const kvkVestigingen = await fetchVestigingen(authProfileAndToken);
-  if (kvkVestigingen.status !== 'OK' || kvkVestigingen.content.length > 1) {
-    return apiSuccessResult(
-      {
-        isKnown: true,
-        businessPartnerIdEncrypted: null,
-        facturen: null,
-        showMultipleVestigingenDisclaimer: true,
-      },
-      getFailedDependencies(kvkVestigingen)
-    );
-  }
-  return fetchAfisThemaPrivate(authProfileAndToken, accounts[0]);
+function getAfisThemaWithDisclaimer(
+  kvkVestigingen: Awaited<ReturnType<typeof fetchVestigingen>>
+): ApiResponse<AfisThemaResponse> {
+  return apiSuccessResult(
+    {
+      isKnown: true,
+      businessPartnerIdEncrypted: null,
+      facturen: null,
+      showMultipleVestigingenDisclaimer: true,
+    },
+    getFailedDependencies(kvkVestigingen)
+  );
 }
 
 export async function fetchIsKnownInAFIS(
@@ -240,15 +235,20 @@ export async function fetchIsKnownInAFIS(
   }
 
   if (authProfileAndToken.profile.profileType !== 'commercial') {
-    return fetchAfisThemaPrivate(authProfileAndToken, accounts[0]);
+    return fetchAfisThemaForAccount(authProfileAndToken, accounts[0]);
   }
 
-  if (!isEnabled('AFIS.vestigingen')) {
-    return fetchAfisThemaCommercialWithoutVestigingen(
-      authProfileAndToken,
-      accounts
-    );
+  if (isEnabled('AFIS.vestigingen')) {
+    return fetchAfisThemaPerVestiging(authProfileAndToken, accounts);
   }
 
-  return fetchAfisThemaCommercial(authProfileAndToken, accounts);
+  const kvkVestigingen = await fetchVestigingen(authProfileAndToken);
+  const hasOneKvkVestiging =
+    kvkVestigingen.status === 'OK' && kvkVestigingen.content.length <= 1;
+
+  if (hasOneKvkVestiging) {
+    return fetchAfisThemaForAccount(authProfileAndToken, accounts[0]);
+  }
+
+  return getAfisThemaWithDisclaimer(kvkVestigingen);
 }
