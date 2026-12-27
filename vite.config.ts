@@ -64,6 +64,9 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'frontend',
+          deps: {
+            optimizer: { client: { enabled: true, include: ['date-fns'] } },
+          },
           setupFiles: ['./src/testing/setup-dom.ts'],
           include: ['src/client/**/*.test.ts', 'src/client/**/*.test.tsx'],
           exclude: [...testExclude],

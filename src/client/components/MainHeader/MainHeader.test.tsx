@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../hooks/media.hook');
 
@@ -29,6 +29,11 @@ async function renderMainHeader({
 }
 
 describe('<MainHeader />', () => {
+  beforeAll(async () => {
+    // Warm the module transform cache before the per-test imports.
+    await import('./MainHeader.tsx');
+  }, 30000);
+
   it('Renders unauthenticated header on Dashboard', async () => {
     await renderMainHeader({ isProduction: false });
 
