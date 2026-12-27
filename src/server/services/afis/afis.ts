@@ -79,7 +79,6 @@ function transformBusinessPartnerAccounts(
     return null;
   }
 
-  const isCommercial = auth.profile.profileType === 'commercial';
   const restrictedVestigingsnummer = auth.profile.vestigingsnummer;
   const records = getBusinessPartnerRecords(response);
 
@@ -91,9 +90,6 @@ function transformBusinessPartnerAccounts(
         !record.Zakenpartnernummer
       ) {
         return false;
-      }
-      if (!isCommercial) {
-        return true;
       }
       return (
         !restrictedVestigingsnummer ||
@@ -111,25 +107,20 @@ function transformBusinessPartnerAccounts(
 export async function fetchAfisAccounts(
   authProfileAndToken: AuthProfileAndToken
 ): Promise<ApiResponse<AfisAuthorizedAccount[]>> {
-  const profileIdentifierType =
-    authProfileAndToken.profile.profileType === 'commercial' ? 'KVK' : 'BSN';
+  const { id, sid, profileType, vestigingsnummer } =
+    authProfileAndToken.profile;
+  const profileIdentifierType = profileType === 'commercial' ? 'KVK' : 'BSN';
 
   const additionalConfig: DataRequestConfig = {
     method: 'post',
-    data: {
-      ...(!authProfileAndToken.profile.vestigingsnummer
-        ? { [profileIdentifierType]: authProfileAndToken.profile.id }
-        : {}),
-      ...(profileIdentifierType === 'KVK' &&
-      authProfileAndToken.profile.vestigingsnummer
-        ? { Vestigingsnummer: authProfileAndToken.profile.vestigingsnummer }
-        : {}),
-    },
+    data: vestigingsnummer
+      ? { Vestigingsnummer: vestigingsnummer }
+      : { [profileIdentifierType]: id },
     transformResponse: (response) =>
       transformBusinessPartnerAccounts(response, authProfileAndToken),
     cacheKey_UNSAFE: createSessionBasedCacheKey(
-      authProfileAndToken.profile.sid,
-      `afis-accounts:${authProfileAndToken.profile.id}:${authProfileAndToken.profile.vestigingsnummer ?? ''}`
+      sid,
+      `afis-accounts:${id}:${vestigingsnummer ?? ''}`
     ),
     formatUrl(config) {
       return `${config.url}/businesspartner/${profileIdentifierType}/`;
