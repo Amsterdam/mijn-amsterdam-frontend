@@ -44,14 +44,6 @@ type AfisAccountGroup = {
   businessPartnerIds: BusinessPartnerId[];
 };
 
-function compareBusinessPartnerIds(a: string, b: string) {
-  const diff = BigInt(a) - BigInt(b);
-  if (diff === 0n) {
-    return 0;
-  }
-  return diff < 0n ? -1 : 1;
-}
-
 export function groupAfisAccounts(
   accounts: AfisAuthorizedAccount[]
 ): AfisAccountGroup[] {
@@ -74,9 +66,7 @@ export function groupAfisAccounts(
   return Array.from(groups.values())
     .map((group) => ({
       ...group,
-      businessPartnerIds: group.businessPartnerIds.toSorted(
-        compareBusinessPartnerIds
-      ),
+      businessPartnerIds: group.businessPartnerIds.toSorted(),
     }))
     .toSorted((a, b) => {
       if (!a.vestigingsnummer) {
