@@ -187,7 +187,10 @@ export async function requestData<T>(
 
   const cacheTimeout = config.cacheTimeout ?? DEFAULT_REQUEST_CACHE_TTL_MS;
   const shouldRenewCache = cacheTimeout === FORCE_RENEW_CACHE_TTL_MS;
-  const shouldUseCache = config.enableCache !== false;
+
+  // A stream is consumed and cannot be reused
+  const isCacheableResponseType = config.responseType !== 'stream';
+  const shouldUseCache = isCacheableResponseType && config.enableCache !== false;
 
   if (cachedRequestPromise && shouldRenewCache) {
     cache.del(cacheKey);
