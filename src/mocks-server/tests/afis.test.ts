@@ -268,6 +268,10 @@ describe('AFIS local account mocks', () => {
         Zakenpartnernummer: '0000000002',
         Vestigingsnummer: '000006363601',
       }),
+      expect.objectContaining({
+        Zakenpartnernummer: '0000000005',
+        Vestigingsnummer: '000006363601',
+      }),
     ]);
   });
 

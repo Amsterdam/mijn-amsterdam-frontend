@@ -591,29 +591,53 @@ describe('<Afis /> for commercial users', () => {
     ).toHaveAttribute('href', '/facturen-en-betalen');
   });
 
-  it('shows which debiteurnummer the payment preferences belong to when a vestiging has several', async () => {
-    bffApi
-      .get(`/services/afis/businesspartner?id=bp-${VESTIGING_A}`)
-      .reply(200, { content: businessPartnerDetails, status: 'OK' });
-    bffApi
-      .get(`/services/afis/e-mandates?id=bp-${VESTIGING_A}`)
-      .reply(200, { content: [], status: 'OK' });
+  describe('multiple debiteurnummers', () => {
+    const MULTIPLE_DEBITEURNUMMERS = {
+      accountCount: 2,
+      businessPartnerIdEncrypted: null,
+    };
+    const state = commercialState([
+      createVestiging(VESTIGING_A, MULTIPLE_DEBITEURNUMMERS),
+      createVestiging('onbekend', MULTIPLE_DEBITEURNUMMERS),
+    ]);
 
-    const screen = renderRoute(
-      commercialState([
-        createVestiging(VESTIGING_A, { accountCount: 2 }),
-        createVestiging(VESTIGING_B),
-      ]),
-      `/facturen-en-betalen/vestiging/${VESTIGING_A}/betaalvoorkeuren`
+    const VESTIGING_TEXT = /Deze vestiging heeft meerdere debiteurnummers/;
+    const OVERIGE_TEXT =
+      /Uw overige facturen horen bij meerdere debiteurnummers/;
+
+    it.each([
+      { path: '', vestigingId: VESTIGING_A, text: VESTIGING_TEXT },
+      {
+        path: '/betaalvoorkeuren',
+        vestigingId: VESTIGING_A,
+        text: VESTIGING_TEXT,
+      },
+      {
+        path: '/betaalvoorkeuren/emandate/test',
+        vestigingId: VESTIGING_A,
+        text: VESTIGING_TEXT,
+      },
+      {
+        path: '/betaalvoorkeuren',
+        vestigingId: 'onbekend',
+        text: OVERIGE_TEXT,
+      },
+    ])(
+      'shows the invoices and explains the missing payment preferences for $vestigingId$path',
+      async ({ path, vestigingId, text }) => {
+        const overviewPath = `/facturen-en-betalen/vestiging/${vestigingId}`;
+        const screen = renderRoute(state, `${overviewPath}${path}`);
+
+        expect(await screen.findByText('Company A')).toBeInTheDocument();
+        expect(screen.getByTestId('current-path').textContent).toBe(
+          overviewPath
+        );
+        expect(
+          screen.queryByRole('link', { name: 'Ga naar betaalvoorkeuren' })
+        ).not.toBeInTheDocument();
+        expect(screen.getByText(text)).toBeInTheDocument();
+      }
     );
-
-    expect(
-      await screen.findByText('Meerdere debiteurnummers')
-    ).toBeInTheDocument();
-    expect(await screen.findByText('515177')).toBeInTheDocument();
-    expect(
-      breadcrumbs().getByRole('link', { name: `Vestiging ${VESTIGING_A}` })
-    ).toHaveAttribute('href', `/facturen-en-betalen/vestiging/${VESTIGING_A}`);
   });
 });
 

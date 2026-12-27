@@ -42,7 +42,6 @@ type AfisAccountGroup = {
   id: AfisVestigingId;
   vestigingsnummer: string | null;
   businessPartnerIds: BusinessPartnerId[];
-  paymentPreferencesBusinessPartnerId: BusinessPartnerId;
 };
 
 export function groupAfisAccounts(
@@ -54,17 +53,13 @@ export function groupAfisAccounts(
   );
 
   return Object.entries(accountsByVestigingId)
-    .map(([id, vestigingAccounts = []]) => {
-      const sortedBusinessPartnerIds = vestigingAccounts
+    .map(([id, vestigingAccounts = []]) => ({
+      id,
+      vestigingsnummer: id === AFIS_VESTIGING_ONBEKEND ? null : id,
+      businessPartnerIds: vestigingAccounts
         .map(({ businessPartnerId }) => businessPartnerId)
-        .toSorted();
-      return {
-        id,
-        vestigingsnummer: id === AFIS_VESTIGING_ONBEKEND ? null : id,
-        businessPartnerIds: sortedBusinessPartnerIds,
-        paymentPreferencesBusinessPartnerId: sortedBusinessPartnerIds[0],
-      };
-    })
+        .toSorted(),
+    }))
     .toSorted((a, b) => {
       if (!a.vestigingsnummer) {
         return 1;
@@ -144,6 +139,8 @@ function getAccountContexts(
   sessionID: SessionID,
   scope: AfisFacturenScopePayload
 ) {
+  const hasMultipleAccounts = scope.businessPartnerIds.length > 1;
+
   return scope.businessPartnerIds.map((businessPartnerId) => {
     const payload: BusinessPartnerIdPayload = {
       businessPartnerId,
@@ -154,8 +151,7 @@ function getAccountContexts(
         sessionID,
         payload
       ),
-      isPaymentPreferencesAccount:
-        businessPartnerId === scope.paymentPreferencesBusinessPartnerId,
+      isPaymentPreferencesAccount: !!scope.vestigingId && !hasMultipleAccounts,
     } satisfies AfisFactuurAccountContext;
   });
 }
@@ -321,8 +317,6 @@ export async function fetchAfisVestiging(
   const title = getAfisVestigingTitle(group.vestigingsnummer, name);
   const scope: AfisFacturenScopePayload = {
     businessPartnerIds: group.businessPartnerIds,
-    paymentPreferencesBusinessPartnerId:
-      group.paymentPreferencesBusinessPartnerId,
     vestigingId: group.id,
     vestigingTitle: title,
   };
@@ -333,10 +327,7 @@ export async function fetchAfisVestiging(
   const facturen =
     facturenResponse.status === 'OK' ? facturenResponse.content : null;
   const failedStates = getFailedStates(facturenResponse);
-  const paymentPreferencesPayload: BusinessPartnerIdPayload = {
-    businessPartnerId: group.paymentPreferencesBusinessPartnerId,
-    vestigingId: group.id,
-  };
+  const hasMultipleAccounts = group.businessPartnerIds.length > 1;
 
   return {
     id: group.id,
@@ -344,10 +335,12 @@ export async function fetchAfisVestiging(
     name,
     title,
     accountCount: group.businessPartnerIds.length,
-    businessPartnerIdEncrypted: encryptPayloadAndSessionID(
-      sessionID,
-      paymentPreferencesPayload
-    ),
+    businessPartnerIdEncrypted: hasMultipleAccounts
+      ? null
+      : encryptPayloadAndSessionID(sessionID, {
+          businessPartnerId: group.businessPartnerIds[0],
+          vestigingId: group.id,
+        } satisfies BusinessPartnerIdPayload),
     facturenScopeEncrypted: encryptFacturenScope(sessionID, scope),
     facturen,
     facturenCount: getFacturenCount(facturen, failedStates),

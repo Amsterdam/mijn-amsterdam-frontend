@@ -417,7 +417,7 @@ describe('fetchIsKnownInAFIS ', () => {
       }
     });
 
-    it('shows the payment preferences of the lowest debiteurnummer of a vestiging', async () => {
+    it('has no payment preferences for a vestiging with multiple accounts', async () => {
       remoteApi.post(ROUTES.businesspartnerKVK).reply(200, {
         Record: [
           {
@@ -441,10 +441,7 @@ describe('fetchIsKnownInAFIS ', () => {
       );
 
       const [vestiging] = response.content?.vestigingen ?? [];
-      expect(decryptPayload(vestiging.businessPartnerIdEncrypted)).toEqual({
-        businessPartnerId: '0000000095',
-        vestigingId: 'overige',
-      });
+      expect(vestiging.businessPartnerIdEncrypted).toBeNull();
       expect(decryptPayload(vestiging.facturenScopeEncrypted)).toMatchObject({
         businessPartnerIds: ['0000000095', '0000000096'],
         vestigingId: 'overige',

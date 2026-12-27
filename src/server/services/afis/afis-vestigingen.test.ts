@@ -96,19 +96,16 @@ describe('groupAfisAccounts', () => {
         id: '000000000001',
         vestigingsnummer: '000000000001',
         businessPartnerIds: ['0000000004'],
-        paymentPreferencesBusinessPartnerId: '0000000004',
       },
       {
         id: '000000000002',
         vestigingsnummer: '000000000002',
         businessPartnerIds: ['0000000001', '0000000003'],
-        paymentPreferencesBusinessPartnerId: '0000000001',
       },
       {
         id: 'overige',
         vestigingsnummer: null,
         businessPartnerIds: ['0000000002', '0000000010'],
-        paymentPreferencesBusinessPartnerId: '0000000002',
       },
     ]);
   });
@@ -156,7 +153,6 @@ describe('getFacturenCount', () => {
 describe('fetchAfisFacturenOverviewForScope', () => {
   const scope = {
     businessPartnerIds: ['0000000001', '0000000002'],
-    paymentPreferencesBusinessPartnerId: '0000000001',
     vestigingId: '000000000001',
     vestigingTitle: 'Vestiging 000000000001',
   };
@@ -188,7 +184,7 @@ describe('fetchAfisFacturenOverviewForScope', () => {
       businessPartnerId: '0000000001',
       vestigingId: scope.vestigingId,
     });
-    expect(first.accountContext?.isPaymentPreferencesAccount).toBe(true);
+    expect(first.accountContext?.isPaymentPreferencesAccount).toBe(false);
     expect(
       decryptPayload(second.accountContext!.businessPartnerIdEncrypted)
     ).toEqual({
@@ -196,6 +192,22 @@ describe('fetchAfisFacturenOverviewForScope', () => {
       vestigingId: scope.vestigingId,
     });
     expect(second.accountContext?.isPaymentPreferencesAccount).toBe(false);
+  });
+
+  it('marks the only account of a vestiging as the payment preferences account', async () => {
+    (fetchAfisFacturenOverview as Mock).mockResolvedValue(
+      apiSuccessResult(overview([factuur('1')]))
+    );
+
+    const response = await fetchAfisFacturenOverviewForScope(TEST_SESSION_ID, {
+      ...scope,
+      businessPartnerIds: ['0000000001'],
+    });
+
+    expect(
+      response.content?.open?.facturen[0].accountContext
+        ?.isPaymentPreferencesAccount
+    ).toBe(true);
   });
 
   it('marks a category as failed when it failed for one account', async () => {
@@ -244,7 +256,6 @@ describe('fetchAfisFacturenOverviewForScope', () => {
 describe('fetchAfisFacturenByStateForScope', () => {
   const scope = {
     businessPartnerIds: ['0000000001', '0000000002'],
-    paymentPreferencesBusinessPartnerId: '0000000001',
     vestigingId: 'overige',
     vestigingTitle: 'Overige facturen',
   };
@@ -348,7 +359,6 @@ describe('fetchAfisVestiging', () => {
         id: '000000000001',
         vestigingsnummer: '000000000001',
         businessPartnerIds: ['0000000001', '0000000002'],
-        paymentPreferencesBusinessPartnerId: '0000000001',
       });
 
       expect(vestiging.title).toBe(expectedTitle);
@@ -368,7 +378,6 @@ describe('fetchAfisVestiging', () => {
       id: '000000000001',
       vestigingsnummer: '000000000001',
       businessPartnerIds: ['0000000001'],
-      paymentPreferencesBusinessPartnerId: '0000000001',
     });
 
     expect(vestiging.title).toBe('Vestiging 000000000001');
@@ -383,7 +392,6 @@ describe('fetchAfisVestiging', () => {
       id: 'overige',
       vestigingsnummer: null,
       businessPartnerIds: ['0000000001'],
-      paymentPreferencesBusinessPartnerId: '0000000001',
     });
 
     expect(vestiging).toMatchObject({

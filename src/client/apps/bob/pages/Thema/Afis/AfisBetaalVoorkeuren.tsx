@@ -103,25 +103,6 @@ function AfisMultipleVestigingenDisclaimer() {
   );
 }
 
-function AfisMultipleDebiteurnummersInfo() {
-  return (
-    <PageContentCell>
-      <Alert
-        heading="Meerdere debiteurnummers"
-        headingLevel={3}
-        className="ams-mb-m"
-      >
-        <Paragraph>
-          Deze vestiging heeft meerdere debiteurnummers. Hieronder ziet u de
-          facturatiegegevens en automatische incasso&apos;s van één
-          debiteurnummer. De facturen van alle debiteurnummers ziet u in het
-          overzicht van deze vestiging.
-        </Paragraph>
-      </Alert>
-    </PageContentCell>
-  );
-}
-
 export function AfisBetaalVoorkeuren() {
   const {
     businessPartnerIdEncrypted,
@@ -132,7 +113,6 @@ export function AfisBetaalVoorkeuren() {
     themaConfig,
     themaId,
     belastingenLinkListItem,
-    vestiging,
     showMultipleVestigingenDisclaimer,
   } = useAfisThemaData();
   useHTMLDocumentTitle(themaConfig.detailPageBetaalvoorkeuren.route);
@@ -244,9 +224,6 @@ export function AfisBetaalVoorkeuren() {
 
   const pageContentMain = (
     <>
-      {!!vestiging && vestiging.accountCount > 1 && (
-        <AfisMultipleDebiteurnummersInfo />
-      )}
       <AfisBusinessPartnerDetails
         businesspartner={businesspartnerDetails}
         labels={businessPartnerDetailsLabels}

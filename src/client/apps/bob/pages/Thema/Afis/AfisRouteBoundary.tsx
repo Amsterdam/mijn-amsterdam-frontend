@@ -1,10 +1,16 @@
 import type { ReactNode } from 'react';
 
-import { Navigate, useLocation, useSearchParams } from 'react-router';
+import {
+  matchPath,
+  Navigate,
+  useLocation,
+  useSearchParams,
+} from 'react-router';
 
 import { NotFound } from '../../NotFound/NotFound.tsx';
 import {
   AFIS_VESTIGING_NEXT_PARAM,
+  afisVestigingRoutePatterns,
   getAfisPathWithinThema,
   getAfisVestigingPath,
   sanitizeAfisNextPath,
@@ -17,13 +23,28 @@ import { useAfisVestigingenData } from './useAfisVestiging.hook.tsx';
  * Resolves legacy deep links, selection and invalid vestigingen for both AFIS URL families.
  */
 export function AfisRouteBoundary({ children }: { children: ReactNode }) {
-  const { AFIS, vestigingen, vestigingParam, isVestigingNotFound } =
-    useAfisVestigingenData();
+  const {
+    AFIS,
+    vestigingen,
+    vestigingParam,
+    isVestigingNotFound,
+    hasMultipleDebiteurnummers,
+    overviewPath,
+  } = useAfisVestigingenData();
   const location = useLocation();
   const [searchParams] = useSearchParams();
 
   if (isVestigingNotFound) {
     return <NotFound />;
+  }
+
+  const isWithinBetaalVoorkeuren = !!matchPath(
+    { path: afisVestigingRoutePatterns.betaalVoorkeuren, end: false },
+    location.pathname
+  );
+
+  if (hasMultipleDebiteurnummers && isWithinBetaalVoorkeuren) {
+    return <Navigate replace to={overviewPath} />;
   }
 
   if (!vestigingen.length || vestigingParam) {

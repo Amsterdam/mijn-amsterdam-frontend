@@ -66,7 +66,7 @@ export type AfisVestiging = {
   name: string | null;
   title: string;
   accountCount: number;
-  businessPartnerIdEncrypted: string;
+  businessPartnerIdEncrypted: string | null;
   facturenScopeEncrypted: string;
   facturen: AfisFacturenOverviewResponse | null;
   facturenCount: AfisFacturenCount;
@@ -507,7 +507,6 @@ export type BusinessPartnerIdPayload = {
 
 export type AfisFacturenScopePayload = {
   businessPartnerIds: BusinessPartnerId[];
-  paymentPreferencesBusinessPartnerId?: BusinessPartnerId;
   vestigingId?: AfisVestigingId;
   vestigingTitle?: string;
 };

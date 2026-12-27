@@ -141,6 +141,33 @@ function AfisVestigingHeader() {
   );
 }
 
+function AfisMultipleDebiteurnummersInfo({
+  isOverigeFacturen,
+}: {
+  isOverigeFacturen: boolean;
+}) {
+  return (
+    <Alert
+      className="ams-mb-m"
+      heading="Meerdere debiteurnummers"
+      headingLevel={2}
+    >
+      <Paragraph>
+        {isOverigeFacturen
+          ? 'Uw overige facturen horen bij meerdere debiteurnummers.'
+          : 'Deze vestiging heeft meerdere debiteurnummers.'}{' '}
+        Daarom kunt u uw facturatiegegevens en automatische incasso&apos;s hier
+        niet bekijken of wijzigen. Stuur voor vragen of wijzigingen een e-mail
+        naar{' '}
+        <Link href="mailto:debiteurenadministratie@amsterdam.nl?subject=Facturatiegegevens wijzigen">
+          debiteurenadministratie@amsterdam.nl
+        </Link>
+        .
+      </Paragraph>
+    </Alert>
+  );
+}
+
 export function AfisThema() {
   const {
     dependencyErrors,
@@ -151,6 +178,7 @@ export function AfisThema() {
     belastingenLinkListItem,
     vestiging,
     hasMultipleVestigingen,
+    hasMultipleDebiteurnummers,
     title,
     themaId,
     themaConfig,
@@ -166,24 +194,32 @@ export function AfisThema() {
 
   const pageContentSecondary = (
     <PageContentCell>
-      <Heading level={2}>Automatische incasso</Heading>
-      <Paragraph className="ams-mb-s">
-        Facturatiegegevens bekijken en een automatische incasso instellen.
-      </Paragraph>
-      <MaButtonRouterLink
-        className="ams-mb-m"
-        variant="secondary"
-        href={
-          vestiging
-            ? getAfisVestigingPath(
-                themaConfig.detailPageBetaalvoorkeuren.route.path,
-                vestiging.id
-              )
-            : themaConfig.detailPageBetaalvoorkeuren.route.path
-        }
-      >
-        Ga naar betaalvoorkeuren
-      </MaButtonRouterLink>
+      {hasMultipleDebiteurnummers ? (
+        <AfisMultipleDebiteurnummersInfo
+          isOverigeFacturen={!vestiging?.vestigingsnummer}
+        />
+      ) : (
+        <>
+          <Heading level={2}>Automatische incasso</Heading>
+          <Paragraph className="ams-mb-s">
+            Facturatiegegevens bekijken en een automatische incasso instellen.
+          </Paragraph>
+          <MaButtonRouterLink
+            className="ams-mb-m"
+            variant="secondary"
+            href={
+              vestiging
+                ? getAfisVestigingPath(
+                    themaConfig.detailPageBetaalvoorkeuren.route.path,
+                    vestiging.id
+                  )
+                : themaConfig.detailPageBetaalvoorkeuren.route.path
+            }
+          >
+            Ga naar betaalvoorkeuren
+          </MaButtonRouterLink>
+        </>
+      )}
 
       <AfisDisclaimer />
     </PageContentCell>
