@@ -1,11 +1,9 @@
 import type { Readable } from 'node:stream';
-import { text } from 'node:stream/consumers';
 
 import type { Mock, MockInstance } from 'vitest';
 import {
   afterAll,
   afterEach,
-  assert,
   beforeAll,
   beforeEach,
   describe,
