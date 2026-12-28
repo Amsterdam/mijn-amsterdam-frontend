@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useLocation } from 'react-router';
 
+import { useComponentSize } from '../../hooks/useComponentSize.ts';
 import { useKeyUp } from '../../hooks/useKey.ts';
 import { useDisplayLiveSearch } from '../Search/useSearch.tsx';
 import { useHeaderPanelStore } from './useHeaderPanelStore.ts';
@@ -18,10 +19,9 @@ export function useMainHeaderControl() {
   const isSearchActive = panel === 'search';
   const location = useLocation();
 
-  const [headerHeight, setHeaderHeight] = useState(0);
+  const [headerElement, setHeaderElement] = useState<HTMLElement | null>(null);
+  const { height: headerHeight } = useComponentSize(headerElement);
   const isDisplayLiveSearch = useDisplayLiveSearch();
-
-  const ref = useRef<HTMLElement | null>(null);
 
   const onMenuOpenChange = useCallback(
     (isOpen: boolean) => {
@@ -60,18 +60,8 @@ export function useMainHeaderControl() {
     }
   });
 
-  // Set the header height when the main menu is open, use the timeout to ensure the height is correct (height will be determined at the end of the current event loop).
-  useEffect(() => {
-    if (isMainMenuOpen) {
-      setTimeout(() => {
-        const headerHeight = ref.current?.getBoundingClientRect().height;
-        setHeaderHeight(headerHeight || 0);
-      }, 0);
-    }
-  }, [isMainMenuOpen]);
-
   return {
-    ref,
+    ref: setHeaderElement,
     isMainMenuOpen,
     isSearchActive,
     headerHeight,

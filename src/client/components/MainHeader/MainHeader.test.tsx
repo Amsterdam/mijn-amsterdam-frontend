@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { categoryMenuItems } from '../MainMenu/MainMenu.constants.ts';
 import { MaRouterLink } from '../MaLink/MaLink.tsx';
+import styles from './MainHeader.module.scss';
 import { MainHeader } from './MainHeader.tsx';
 
 const mocks = vi.hoisted(() => ({
@@ -35,7 +36,7 @@ function renderMainHeader({
   initialPath?: string;
 }) {
   mocks.IS_PRODUCTION = isProduction;
-  render(
+  return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <MainHeader isAuthenticated={isAuthenticated} />
       {children}
@@ -44,6 +45,11 @@ function renderMainHeader({
 }
 
 describe('<MainHeader />', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
   it('Renders unauthenticated header on Dashboard', () => {
     renderMainHeader({ isProduction: false });
 
@@ -128,6 +134,39 @@ describe('<MainHeader />', () => {
     fireEvent.keyUp(window, { key: 'Escape' });
 
     expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('keeps the overlay below the header as its height changes', () => {
+    let headerHeight = 320;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      () => DOMRect.fromRect({ height: headerHeight })
+    );
+    const notifyResize = vi.fn<() => void>();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class extends ResizeObserver {
+        constructor(callback: ResizeObserverCallback) {
+          super(callback);
+          notifyResize.mockImplementation(() => callback([], this));
+        }
+      }
+    );
+
+    const { container } = renderMainHeader({
+      isProduction: true,
+      isAuthenticated: true,
+    });
+    fireEvent.click(
+      screen.getByRole('button', { hidden: true, expanded: false })
+    );
+
+    const overlay = container.querySelector(`.${styles.MainMenuOverlay}`);
+    expect(overlay).toHaveStyle({ top: '320px' });
+
+    headerHeight = 480;
+    act(() => notifyResize());
+
+    expect(overlay).toHaveStyle({ top: '480px' });
   });
 
   it('switches between menu and search without opening both', () => {
