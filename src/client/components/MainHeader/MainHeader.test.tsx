@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 
 import { categoryMenuItems } from '../MainMenu/MainMenu.constants.ts';
+import { MAIN_MENU_ID } from '../MainMenu/MainMenu.tsx';
 import { MaRouterLink } from '../MaLink/MaLink.tsx';
 import styles from './MainHeader.module.scss';
 import { MainHeader } from './MainHeader.tsx';
@@ -133,6 +134,39 @@ describe('<MainHeader />', () => {
 
     fireEvent.keyUp(window, { key: 'Escape' });
 
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('ignores non-link menu clicks but still closes from the overlay or menu button', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      DOMRect.fromRect({ height: 320 })
+    );
+    const { container } = renderMainHeader({
+      isProduction: true,
+      isAuthenticated: true,
+    });
+    const menuButton = screen.getByRole('button', {
+      hidden: true,
+      expanded: false,
+    });
+    fireEvent.click(menuButton);
+
+    const heading = screen.getByRole('heading', { name: 'Categorieën' });
+    fireEvent.click(heading);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+
+    const menu = heading.closest(`#${MAIN_MENU_ID}`);
+    assert(menu);
+    fireEvent.click(menu);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+
+    const overlay = container.querySelector(`.${styles.MainMenuOverlay}`);
+    assert(overlay);
+    fireEvent.click(overlay);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(menuButton);
+    fireEvent.click(menuButton);
     expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   });
 

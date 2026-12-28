@@ -214,7 +214,7 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
         open={isMainMenuOpen}
         onOpenChange={onMenuOpenChange}
       >
-        {isAuthenticated && <MainMenu onClick={closeMenuAndSearch} />}
+        {isAuthenticated && <MainMenu onNavigate={closeMenuAndSearch} />}
       </PageHeader>
       <MainHeaderMenuOverlay
         isMainMenuOpen={isMainMenuOpen}
