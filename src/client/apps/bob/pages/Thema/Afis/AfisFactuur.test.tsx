@@ -107,7 +107,6 @@ describe('<AfisFactuur />', () => {
       <Component entry={`/afis/factuur/${mockFactuur.factuurNummer}/open`} />
     );
 
-    // Wait until the mandates are loaded, the status row shows "Laden..." before that.
     expect(
       await screen.findByRole('heading', {
         name: 'Let op! Deze automatische incasso is gestopt. Betaal de factuur zelf via uw bank:',
