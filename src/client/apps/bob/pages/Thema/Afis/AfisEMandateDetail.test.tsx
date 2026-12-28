@@ -106,7 +106,6 @@ describe('AfisEMandateDetail', () => {
                 businessPartnerIdEncrypted: null,
                 facturen: null,
                 vestigingen: [vestiging],
-                facturenScopeEncrypted: 'scope-all',
                 selectionKey: 'test-selection',
               },
             },

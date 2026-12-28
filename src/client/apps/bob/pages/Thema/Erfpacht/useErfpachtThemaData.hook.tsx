@@ -5,7 +5,6 @@ import { useIsLoading } from '../../../../../hooks/useIsLoading.ts';
 import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
 import { addLinkToDossiernummers } from './Erfpacht-helpers.tsx';
 import {
-  erfpachtFacturenTableConfig,
   getTableConfig,
   listPageParamKind,
   themaConfig,
@@ -44,7 +43,6 @@ export function useErfpachtThemaData() {
     tableConfig,
     listPageParamKind,
     breadcrumbs,
-    erfpachtFacturenTableConfig,
     themaConfig,
   };
 }

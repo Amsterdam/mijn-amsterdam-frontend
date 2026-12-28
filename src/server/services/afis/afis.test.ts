@@ -206,7 +206,6 @@ describe('fetchIsKnownInAFIS ', () => {
         isKnown: true,
         businessPartnerIdEncrypted: null,
         facturen: null,
-        facturenScopeEncrypted: expect.any(String),
         selectionKey: expect.any(String),
         vestigingen: [
           {

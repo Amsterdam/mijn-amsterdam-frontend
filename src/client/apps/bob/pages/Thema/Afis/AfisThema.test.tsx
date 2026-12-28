@@ -228,7 +228,6 @@ function commercialState(vestigingen: AfisVestiging[]): AppState {
         businessPartnerIdEncrypted: null,
         facturen: null,
         vestigingen,
-        facturenScopeEncrypted: 'scope-all',
         selectionKey: 'test-selection',
       },
     },

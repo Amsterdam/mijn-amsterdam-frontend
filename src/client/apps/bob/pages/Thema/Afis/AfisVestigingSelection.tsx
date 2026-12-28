@@ -71,7 +71,6 @@ function getVestigingRow(
 }
 
 type AfisVestigingSelectionProps = {
-  /** The destination within the vestiging, from an existing deep link. */
   next: string | null;
 };
 

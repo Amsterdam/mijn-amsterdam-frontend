@@ -25,7 +25,7 @@ import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { getDocumentLink } from './useAfisFacturenApi.tsx';
 import { useAfisListPageData } from './useAfisListPageData.tsx';
 import {
-  type AfisFacturenThemaContextParams,
+  type AfisFacturenData,
   useAfisFacturenData,
 } from './useAfisThemaData.hook.tsx';
 import {
@@ -81,7 +81,7 @@ type FactuurDetailContentProps = {
   state: AfisFactuurStateFrontend;
   overviewPath: string;
   selectionPath: string | null;
-  themaContextParams?: AfisFacturenThemaContextParams;
+  facturenData: AfisFacturenData;
 };
 
 function FactuurNotFound({
@@ -122,10 +122,10 @@ function FactuurDetailContent({
   state,
   overviewPath,
   selectionPath,
-  themaContextParams,
+  facturenData,
 }: FactuurDetailContentProps) {
   const { facturen, isListPageLoading, isListPageIncomplete } =
-    useAfisListPageData(state, themaContextParams);
+    useAfisListPageData(state, facturenData);
 
   // Within a vestiging invoices of multiple accounts are combined.
   const matches = facturen.filter((f) => f.factuurNummer === factuurNummer);
@@ -209,20 +209,23 @@ function FactuurDetailContent({
   return <Datalist rows={rows} />;
 }
 
-type AfisListProps = {
-  themaContextParams?: Omit<AfisFacturenThemaContextParams, 'factuurFilterFn'>;
+type AfisFactuurDetailProps = {
+  facturenData: AfisFacturenData;
+  overviewPath: string;
+  selectionPath?: string | null;
 };
 
-export function AfisFactuur({ themaContextParams }: AfisListProps) {
+export function AfisFactuurDetail({
+  facturenData,
+  overviewPath,
+  selectionPath = null,
+}: AfisFactuurDetailProps) {
   const {
     routeConfigDetailPage,
     themaId,
     isThemaPaginaError,
     isThemaPaginaLoading,
-  } = useAfisFacturenData(themaContextParams);
-  const isAfisThema = !themaContextParams;
-  const { overviewPath, selectionPath, hasMultipleVestigingen } =
-    useAfisVestigingenData();
+  } = facturenData;
   const breadcrumbs = useAfisBreadcrumbs(themaId);
 
   const { factuurNummer, state } = useParams<{
@@ -251,10 +254,8 @@ export function AfisFactuur({ themaContextParams }: AfisListProps) {
                 factuurNummer={factuurNummer}
                 state={state}
                 overviewPath={overviewPath}
-                selectionPath={
-                  isAfisThema && hasMultipleVestigingen ? selectionPath : null
-                }
-                themaContextParams={themaContextParams}
+                selectionPath={selectionPath}
+                facturenData={facturenData}
               />
             </PageContentCell>
             <PageContentCell className="ma-pull-up-margin-l" spanWide={8}>
@@ -268,6 +269,20 @@ export function AfisFactuur({ themaContextParams }: AfisListProps) {
         )
       }
       breadcrumbs={breadcrumbs}
+    />
+  );
+}
+
+export function AfisFactuur() {
+  const facturenData = useAfisFacturenData();
+  const { overviewPath, selectionPath, hasMultipleVestigingen } =
+    useAfisVestigingenData();
+
+  return (
+    <AfisFactuurDetail
+      facturenData={facturenData}
+      overviewPath={overviewPath}
+      selectionPath={hasMultipleVestigingen ? selectionPath : null}
     />
   );
 }

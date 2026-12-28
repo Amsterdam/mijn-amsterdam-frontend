@@ -171,6 +171,8 @@ function AfisMultipleDebiteurnummersInfo({
 export function AfisThema() {
   const {
     dependencyErrors,
+    facturenByState,
+    facturenTableConfig,
     isThemaPaginaError,
     isThemaPaginaLoading,
     listPageTitle,
@@ -258,7 +260,11 @@ export function AfisThema() {
         !showMultipleVestigingenDisclaimer && (
           <>
             {pageContentSecondary}
-            <AfisFacturenTables />
+            <AfisFacturenTables
+              facturenByState={facturenByState}
+              tableConfig={facturenTableConfig}
+              dependencyErrors={dependencyErrors}
+            />
           </>
         )
       }

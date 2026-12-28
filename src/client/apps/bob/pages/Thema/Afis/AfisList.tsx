@@ -5,12 +5,16 @@ import type { AfisFactuurStateFrontend } from '../../../../../../server/services
 import { ListPagePaginated } from '../../../../../components/ListPagePaginated/ListPagePaginated.tsx';
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
+import type { AfisFactuurFrontend } from './Afis-thema-config.ts';
 import {
   AfisDisclaimer,
   AfisDisclaimerOvergedragenFacturen,
 } from './AfisThema.tsx';
 import { useAfisListPageData } from './useAfisListPageData.tsx';
-import type { AfisFacturenThemaContextParams } from './useAfisThemaData.hook.tsx';
+import {
+  type AfisFacturenData,
+  useAfisFacturenData,
+} from './useAfisThemaData.hook.tsx';
 
 function AfisListPageBody({ state }: { state: AfisFactuurStateFrontend }) {
   switch (state) {
@@ -23,11 +27,15 @@ function AfisListPageBody({ state }: { state: AfisFactuurStateFrontend }) {
   }
 }
 
-type AfisListProps = {
-  themaContextParams?: AfisFacturenThemaContextParams;
+type AfisFacturenListProps = {
+  facturenData: AfisFacturenData;
+  factuurFilterFn?: (factuur: AfisFactuurFrontend) => boolean;
 };
 
-export function AfisList({ themaContextParams }: AfisListProps) {
+export function AfisFacturenList({
+  facturenData,
+  factuurFilterFn,
+}: AfisFacturenListProps) {
   const { state = 'open' } = useParams<{ state: AfisFactuurStateFrontend }>();
   const {
     isListPageIncomplete,
@@ -40,14 +48,12 @@ export function AfisList({ themaContextParams }: AfisListProps) {
     routeConfig,
     breadcrumbs,
     themaId,
-  } = useAfisListPageData(state, themaContextParams);
+  } = useAfisListPageData(state, facturenData);
   useHTMLDocumentTitle(routeConfig);
 
   const listPageTableConfig = tableConfig[state];
-  const facturenFiltered = themaContextParams?.factuurFilterFn
-    ? facturen.filter((factuur) =>
-        themaContextParams.factuurFilterFn?.(factuur, state)
-      )
+  const facturenFiltered = factuurFilterFn
+    ? facturen.filter(factuurFilterFn)
     : facturen;
 
   return (
@@ -73,4 +79,10 @@ export function AfisList({ themaContextParams }: AfisListProps) {
       isError={isThemaPaginaError || isListPageError}
     />
   );
+}
+
+export function AfisList() {
+  const facturenData = useAfisFacturenData();
+
+  return <AfisFacturenList facturenData={facturenData} />;
 }

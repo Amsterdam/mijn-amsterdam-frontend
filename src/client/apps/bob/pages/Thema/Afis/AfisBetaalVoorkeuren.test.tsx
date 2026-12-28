@@ -110,7 +110,6 @@ describe('<AfisBetaalVoorkeuren />', () => {
           businessPartnerIdEncrypted: null,
           facturen: null,
           vestigingen: [vestiging],
-          facturenScopeEncrypted: 'b9Dw4HsX1oCi8PzE6tUj3F',
           selectionKey: 'e4a1c07f9b52d836',
         },
       },

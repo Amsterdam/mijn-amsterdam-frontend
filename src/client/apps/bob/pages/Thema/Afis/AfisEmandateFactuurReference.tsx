@@ -45,11 +45,7 @@ function AfisEmandateFactuurStatus({
     : `Actief sinds ${eMandate.dateValidFromFormatted}.`;
 }
 
-/**
- * Mandates of the account that owns the invoice. Within a vestiging this is not necessarily the account whose
- * payment preferences are shown, so the mandate is only linked when it is that account.
- */
-function useFactuurEMandates(factuur?: AfisFactuurFrontend) {
+function useFactuurOwnerEMandates(factuur?: AfisFactuurFrontend) {
   const { businessPartnerIdEncrypted } = useAfisFacturenData();
   // Same reference as betaalvoorkeuren, so both share one cache and a stopped mandate shows here too.
   const isPaymentPreferencesAccount =
@@ -80,7 +76,7 @@ export function useAfisEmandateFactuurReferenceContent(
   factuur?: AfisFactuurFrontend
 ): null | { rows: Array<RowSet | Row>; isActive: boolean | null } {
   const { eMandates, isLoading, isError, canLinkToEMandate } =
-    useFactuurEMandates(factuur);
+    useFactuurOwnerEMandates(factuur);
   const eMandateId = factuur?.eMandateId;
 
   if (!eMandateId || !factuur) {

@@ -8,6 +8,7 @@ import {
 } from '../../../../../hooks/useAppStateStore.ts';
 import type { AfisFactuurFrontend } from './Afis-thema-config.ts';
 import { useAfisListPageData } from './useAfisListPageData.tsx';
+import { useAfisFacturenData } from './useAfisThemaData.hook.tsx';
 
 vi.mock('../../../../../hooks/useAppStateStore');
 beforeEach(() => {
@@ -71,7 +72,9 @@ describe('useAfisListPageData', () => {
       .get(/\/facturen/)
       .reply(200, { content: mockFacturenResponse, status: 'OK' });
 
-    const { result } = renderHook(() => useAfisListPageData('afgehandeld'));
+    const { result } = renderHook(() =>
+      useAfisListPageData('afgehandeld', useAfisFacturenData())
+    );
 
     expect(result.current.isListPageLoading).toBe(true);
     expect(result.current.isListPageError).toBe(false);
@@ -105,7 +108,9 @@ describe('useAfisListPageData', () => {
   it('should return default values for open state', () => {
     (useAppStateGetter as Mock).mockReturnValue({ AFIS: mockAFIS });
 
-    const { result } = renderHook(() => useAfisListPageData('open'));
+    const { result } = renderHook(() =>
+      useAfisListPageData('open', useAfisFacturenData())
+    );
 
     expect(result.current.facturen).toMatchInlineSnapshot(`
       [

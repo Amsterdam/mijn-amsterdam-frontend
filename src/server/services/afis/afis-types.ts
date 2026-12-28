@@ -79,7 +79,6 @@ export type AfisThemaResponse = {
   businessPartnerId?: string | null;
   facturen: AfisFacturenOverviewResponse | null;
   vestigingen?: AfisVestiging[];
-  facturenScopeEncrypted?: string | null;
   selectionKey?: string;
   showMultipleVestigingenDisclaimer?: boolean;
 };

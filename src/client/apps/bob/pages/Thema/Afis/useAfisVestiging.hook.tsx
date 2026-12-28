@@ -1,21 +1,10 @@
-import { useMemo } from 'react';
-
 import { useParams } from 'react-router';
 
-import type {
-  AfisFacturenOverviewResponse,
-  AfisVestiging,
-} from '../../../../../../server/services/afis/afis-types.ts';
 import type { LinkProps } from '../../../../../../universal/types/App.types.ts';
 import { isLoading } from '../../../../../helpers/api.ts';
 import { useAppStateStore } from '../../../../../hooks/useAppStateStore.ts';
 import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
-import {
-  AFIS_FACTUUR_STATES_FRONTEND,
-  getAfisVestigingPath,
-  sortAfisFacturen,
-  themaConfig,
-} from './Afis-thema-config.ts';
+import { getAfisVestigingPath, themaConfig } from './Afis-thema-config.ts';
 
 export function useAfisVestigingenData() {
   const AFIS = useAppStateStore((state) => state.AFIS);
@@ -57,34 +46,4 @@ export function useAfisBreadcrumbs(themaId: string): LinkProps[] {
   const [themaBreadcrumb, ...listBreadcrumbs] = themaBreadcrumbs;
 
   return [themaBreadcrumb, vestigingBreadcrumb, ...listBreadcrumbs];
-}
-
-export function useAfisFacturenAllVestigingen(vestigingen: AfisVestiging[]) {
-  return useMemo(() => {
-    if (!vestigingen.length) {
-      return { facturen: null, failedStates: [] };
-    }
-    const failedStates = AFIS_FACTUUR_STATES_FRONTEND.filter((state) =>
-      vestigingen.some((vestiging) => vestiging.failedStates.includes(state))
-    );
-    const facturen = Object.fromEntries(
-      AFIS_FACTUUR_STATES_FRONTEND.map((state) => [
-        state,
-        {
-          state,
-          count: vestigingen.reduce(
-            (sum, vestiging) => sum + (vestiging.facturen?.[state]?.count ?? 0),
-            0
-          ),
-          facturen: sortAfisFacturen(
-            state,
-            vestigingen.flatMap(
-              (vestiging) => vestiging.facturen?.[state]?.facturen ?? []
-            )
-          ),
-        },
-      ])
-    ) as AfisFacturenOverviewResponse;
-    return { facturen, failedStates };
-  }, [vestigingen]);
 }

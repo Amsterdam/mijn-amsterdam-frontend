@@ -28,7 +28,6 @@ import type {
 } from './afis-types.ts';
 import {
   type AfisAuthorizedAccount,
-  encryptFacturenScope,
   fetchAfisVestiging,
   groupAfisAccounts,
 } from './afis-vestigingen.ts';
@@ -194,11 +193,6 @@ async function fetchAfisThemaPerVestiging(
     businessPartnerIdEncrypted: null,
     facturen: null,
     vestigingen,
-    facturenScopeEncrypted: encryptFacturenScope(sessionID, {
-      businessPartnerIds: groups
-        .flatMap((group) => group.businessPartnerIds)
-        .toSorted(),
-    }),
     selectionKey: getSelectionKey(authProfileAndToken),
   });
 }

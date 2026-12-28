@@ -300,13 +300,6 @@ export function getFacturenCount(
   };
 }
 
-export function encryptFacturenScope(
-  sessionID: SessionID,
-  scope: AfisFacturenScopePayload
-) {
-  return encryptPayloadAndSessionID(sessionID, scope);
-}
-
 export async function fetchAfisVestiging(
   sessionID: SessionID,
   group: AfisAccountGroup
@@ -341,7 +334,7 @@ export async function fetchAfisVestiging(
           businessPartnerId: group.businessPartnerIds[0],
           vestigingId: group.id,
         } satisfies BusinessPartnerIdPayload),
-    facturenScopeEncrypted: encryptFacturenScope(sessionID, scope),
+    facturenScopeEncrypted: encryptPayloadAndSessionID(sessionID, scope),
     facturen,
     facturenCount: getFacturenCount(facturen, failedStates),
     failedStates,

@@ -1,17 +1,12 @@
 import type { AfisFactuurStateFrontend } from '../../../../../../server/services/afis/afis-types.ts';
 import { listPageTitle } from './Afis-thema-config.ts';
 import { useAfisFacturenApi } from './useAfisFacturenApi.tsx';
-import {
-  type AfisFacturenThemaContextParams,
-  useAfisFacturenData,
-} from './useAfisThemaData.hook.tsx';
+import type { AfisFacturenData } from './useAfisThemaData.hook.tsx';
 import { useAfisBreadcrumbs } from './useAfisVestiging.hook.tsx';
 
 export function useAfisListPageData(
   state: AfisFactuurStateFrontend,
-  themaContextParams?: AfisFacturenThemaContextParams
-) {
-  const {
+  {
     themaId,
     tableConfig,
     routeConfigListPage,
@@ -20,7 +15,8 @@ export function useAfisListPageData(
     isThemaPaginaError,
     isThemaPaginaLoading,
     dependencyErrors,
-  } = useAfisFacturenData(themaContextParams);
+  }: AfisFacturenData
+) {
   const breadcrumbs = useAfisBreadcrumbs(themaId);
 
   const api = useAfisFacturenApi(facturenScopeEncrypted, state);

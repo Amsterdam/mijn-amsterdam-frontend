@@ -5,18 +5,16 @@ import type {
   ThemaRenderRouteConfig,
 } from '../../../../../../universal/types/thema-types.ts';
 import { isLoading } from '../../../../../helpers/api.ts';
-import { AfisFactuur } from '../Afis/AfisFactuur.tsx';
-import { AfisList } from '../Afis/AfisList.tsx';
-import { filterErfpachtFacturen } from './Erfpacht-helpers.tsx';
 import {
   ERFPACHT_ZAKELIJK_ROUTE_DEFAULT,
-  erfpachtFacturenTableConfig,
   themaConfig,
 } from './Erfpacht-thema-config.ts';
 import { ErfpachtDossierDetail } from './ErfpachtDossierDetail.tsx';
+import { ErfpachtFactuurDetail } from './ErfpachtFactuurDetail.tsx';
 import { default as ErfpachtIcon } from './ErfpachtIcon.svg?react';
 import { ErfpachtDossiersList } from './ErfpachtListDossiers.tsx';
 import { ErfpachtDossierZakenList } from './ErfpachtListDossierZaken.tsx';
+import { ErfpachtFacturenList } from './ErfpachtListFacturen.tsx';
 import { ErfpachtZakenList } from './ErfpachtListZaken.tsx';
 import { ErfpachtThema } from './ErfpachtThema.tsx';
 import { ErfpachtZaakDetail } from './ErfpachtZaakDetail.tsx';
@@ -50,31 +48,12 @@ export const ErfpachtRoutes = [
   },
   {
     route: themaConfig.listPageFacturen.route.path,
-    Component: () => (
-      <AfisList
-        themaContextParams={{
-          themaId: themaConfig.id,
-          tableConfig: erfpachtFacturenTableConfig,
-          routeConfigListPage: themaConfig.listPageFacturen.route,
-          routeConfigDetailPage: themaConfig.detailPageFactuur.route,
-          factuurFilterFn: filterErfpachtFacturen,
-        }}
-      />
-    ),
+    Component: ErfpachtFacturenList,
     isActive: themaConfig.featureToggle.active,
   },
   {
     route: themaConfig.detailPageFactuur.route.path,
-    Component: () => (
-      <AfisFactuur
-        themaContextParams={{
-          themaId: themaConfig.id,
-          tableConfig: erfpachtFacturenTableConfig,
-          routeConfigListPage: themaConfig.listPageFacturen.route,
-          routeConfigDetailPage: themaConfig.detailPageFactuur.route,
-        }}
-      />
-    ),
+    Component: ErfpachtFactuurDetail,
     isActive: themaConfig.featureToggle.active,
   },
   {
