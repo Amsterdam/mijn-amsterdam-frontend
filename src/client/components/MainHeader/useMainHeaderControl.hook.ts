@@ -1,102 +1,49 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { create } from 'zustand';
+import { useLocation } from 'react-router';
 
 import { useKeyUp } from '../../hooks/useKey.ts';
-import { MAIN_MENU_ID } from '../MainMenu/MainMenu.tsx';
-import { useDisplayLiveSearch, useSearchStore } from '../Search/useSearch.tsx';
-
-type MainMenuStore = {
-  isMainMenuOpen: boolean;
-  open: () => void;
-  close: () => void;
-  toggleMainMenu: () => void;
-};
-
-export const useMainMenuOpen = create<MainMenuStore>((set) => ({
-  isMainMenuOpen: false,
-  open: () => set({ isMainMenuOpen: true }),
-  close: () => set({ isMainMenuOpen: false }),
-  toggleMainMenu: () =>
-    set((state) => ({ isMainMenuOpen: !state.isMainMenuOpen })),
-}));
-
-function getMainMenuControlButtonNode(parent: HTMLDivElement | null) {
-  return parent?.querySelector(
-    '[aria-controls="ams-page-header-mega-menu"]'
-  ) as HTMLButtonElement;
-}
+import { useDisplayLiveSearch } from '../Search/useSearch.tsx';
+import { useHeaderPanelStore } from './useHeaderPanelStore.ts';
 
 export function useMainHeaderControl() {
-  const { isSearchActive, setSearchActive } = useSearchStore();
-  const { isMainMenuOpen, toggleMainMenu } = useMainMenuOpen();
+  const {
+    panel,
+    openMenu,
+    openSearch,
+    closeMenu,
+    close: closeMenuAndSearch,
+  } = useHeaderPanelStore();
+  const isMainMenuOpen = panel === 'menu';
+  const isSearchActive = panel === 'search';
+  const location = useLocation();
 
   const [headerHeight, setHeaderHeight] = useState(0);
   const isDisplayLiveSearch = useDisplayLiveSearch();
 
-  const ref = useRef<HTMLDivElement | null>(null);
+  const ref = useRef<HTMLElement | null>(null);
 
-  // Bind the main menu button to set open/closed state
-  useEffect(() => {
-    function clickMainMenuButton() {
-      if (isSearchActive && !isMainMenuOpen) {
-        setSearchActive(false);
-      }
-      toggleMainMenu();
-    }
-
-    const el = getMainMenuControlButtonNode(ref.current);
-
-    el?.addEventListener('click', clickMainMenuButton);
-
-    if (isSearchActive && isMainMenuOpen) {
-      // Closes the main menu when the search is active and the main menu is open.
-      el?.click();
-    }
-
-    return () => {
-      el?.removeEventListener('click', clickMainMenuButton);
-    };
-  }, [setSearchActive, toggleMainMenu, isMainMenuOpen, isSearchActive]);
-
-  const closeMenuAndSearch = useCallback(() => {
-    if (isMainMenuOpen) {
-      getMainMenuControlButtonNode(ref.current)?.click();
-    }
-    if (isSearchActive) {
-      setSearchActive(false);
-    }
-  }, [setSearchActive, isMainMenuOpen, isSearchActive]);
-
-  const closeByEscapeKey = useCallback(
-    (event: KeyboardEvent) => {
-      const isEscape = event.key === 'Escape';
-      if (isEscape) {
-        closeMenuAndSearch();
+  const onMenuOpenChange = useCallback(
+    (isOpen: boolean) => {
+      if (isOpen) {
+        openMenu();
+      } else {
+        closeMenu();
       }
     },
-    [closeMenuAndSearch]
+    [openMenu, closeMenu]
   );
 
-  useKeyUp(closeByEscapeKey);
+  useKeyUp((event) => {
+    if (event.key === 'Escape') {
+      closeMenuAndSearch();
+    }
+  });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Close the main menu or search when the route changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Close the active panel whenever the route changes.
   useEffect(() => {
     closeMenuAndSearch();
-  }, [location.pathname]);
-
-  // Close the main menu when a link in the main menu is clicked
-  useEffect(() => {
-    const mainMenu = document?.getElementById(MAIN_MENU_ID);
-
-    if (isMainMenuOpen) {
-      mainMenu?.addEventListener('click', closeMenuAndSearch);
-    }
-
-    return () => {
-      mainMenu?.removeEventListener('click', closeMenuAndSearch);
-    };
-  }, [isMainMenuOpen, closeMenuAndSearch]);
+  }, [location, closeMenuAndSearch]);
 
   // Open the search when the 'z' key is pressed
   useKeyUp((event) => {
@@ -109,7 +56,7 @@ export function useMainHeaderControl() {
         ['INPUT', 'TEXTAREA'].includes(event.target.tagName)
       )
     ) {
-      setSearchActive(true);
+      openSearch();
     }
   });
 
@@ -129,5 +76,6 @@ export function useMainHeaderControl() {
     isSearchActive,
     headerHeight,
     closeMenuAndSearch,
+    onMenuOpenChange,
   };
 }

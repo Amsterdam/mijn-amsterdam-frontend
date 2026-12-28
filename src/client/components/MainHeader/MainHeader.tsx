@@ -15,13 +15,10 @@ import { useProfileTypeValue } from '../../hooks/useProfileType.ts';
 import { MainMenu } from '../MainMenu/MainMenu.tsx';
 import { MaLink, MaRouterLink } from '../MaLink/MaLink.tsx';
 import { Search } from '../Search/Search.tsx';
-import {
-  useDisplayLiveSearch,
-  useSearchOnPage,
-  useSearchStore,
-} from '../Search/useSearch.tsx';
+import { useDisplayLiveSearch, useSearchOnPage } from '../Search/useSearch.tsx';
 import { HeaderEnvironmentTools } from './HeaderEnvironmentTools.tsx';
 import styles from './MainHeader.module.scss';
+import { useHeaderPanelStore } from './useHeaderPanelStore.ts';
 import { useMainHeaderControl } from './useMainHeaderControl.hook.ts';
 
 export const AmsMainMenuClassname = 'ma-main-header';
@@ -86,7 +83,8 @@ export function MainHeaderSecondaryLinks({
 }
 
 function MainHeaderLinks() {
-  const { isSearchActive, setSearchActive } = useSearchStore();
+  const { panel, toggleSearch } = useHeaderPanelStore();
+  const isSearchActive = panel === 'search';
   const isDisplayLiveSearch = useDisplayLiveSearch();
   const isPhoneScreen = useSmallScreen();
   const label = isSearchActive ? 'Zoeken sluiten' : 'Zoeken';
@@ -110,7 +108,7 @@ function MainHeaderLinks() {
             )}
             onClick={(e) => {
               e.preventDefault();
-              setSearchActive(!isSearchActive);
+              toggleSearch();
             }}
             href={SearchPageRoute.route}
           >
@@ -124,7 +122,7 @@ function MainHeaderLinks() {
 }
 
 function MainHeaderSearch() {
-  const { isSearchActive, setSearchActive, isDisplayLiveSearch } =
+  const { isSearchActive, closeSearch, isDisplayLiveSearch } =
     useSearchOnPage();
 
   return (
@@ -132,7 +130,7 @@ function MainHeaderSearch() {
     isSearchActive && (
       <div className={styles.SearchBarWrap}>
         <Search
-          onFinish={() => setSearchActive(false)}
+          onFinish={closeSearch}
           className={styles.SearchBar}
           inPage={true}
         />
@@ -175,6 +173,7 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
     isSearchActive,
     closeMenuAndSearch,
     headerHeight,
+    onMenuOpenChange,
   } = useMainHeaderControl();
   const navigate = useNavigate();
   const location = useLocation();
@@ -212,8 +211,10 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
         brandName="Mijn Amsterdam"
         menuItems={isAuthenticated && <MainHeaderLinks />}
         menuButtonText="Menu"
+        open={isMainMenuOpen}
+        onOpenChange={onMenuOpenChange}
       >
-        {isAuthenticated && <MainMenu />}
+        {isAuthenticated && <MainMenu onClick={closeMenuAndSearch} />}
       </PageHeader>
       <MainHeaderMenuOverlay
         isMainMenuOpen={isMainMenuOpen}
