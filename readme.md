@@ -100,6 +100,9 @@ The codebase is also written in typescript so a compilation step is required for
 We use an OIDC idp to authenticate the users via Digid or Eherkenning. The max session duration is 15 \* 60 seconds = 15 minutes. Incoming tokens are verified and passed along with the requests to the microservices.
 In the microservices these tokens are verified once more for added security.
 
+Integration routes use the AGW-forwarded `x-client-certificate` header. The
+certificate must exactly match an entry in `BFF_INTEGRATIONS_PUBLIC_CERTS_ALLOWED`.
+
 ### BFF Development api
 
 The BFF also has a router that's intended for development purposes only. Not all api requests are targeted at the BFF api in production, some requests are made to the microservice api's directly.

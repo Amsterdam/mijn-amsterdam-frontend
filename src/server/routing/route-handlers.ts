@@ -114,9 +114,20 @@ export function integrationsClientCertificateVerificationHandler(
 
   const reqCertificate = new X509Certificate(
     decodeURIComponent(reqCertificate_)
-  ).raw;
+  );
+  const now = Date.now();
+  if (
+    now < reqCertificate.validFromDate.getTime() ||
+    reqCertificate.validToDate.getTime() < now
+  ) {
+    return sendUnauthorized(
+      res,
+      'Client certificate is outside its validity period'
+    );
+  }
+
   const reqCertificateMatchesAllowed = getAllowedIntegrationCertificates().some(
-    (certificate) => certificate.equals(reqCertificate)
+    (certificate) => certificate.equals(reqCertificate.raw)
   );
   if (!reqCertificateMatchesAllowed) {
     return sendUnauthorized(res, 'Client certificate is invalid');

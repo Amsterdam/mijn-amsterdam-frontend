@@ -1,6 +1,7 @@
 import { createPrivateKey, X509Certificate } from 'node:crypto';
 
 import { SignJWT } from 'jose';
+import MockDate from 'mockdate';
 import nock from 'nock';
 
 import { HttpStatusCode } from '../../client/hooks/api/useBffApi.ts';
@@ -149,10 +150,58 @@ mQim4P7kXwIgSmNpuXI7IkVeX0KINmmc2tTViUSwcIxKA10Pdicls0U=
 -----END CERTIFICATE-----`;
 
     beforeEach(() => {
+      MockDate.set('2027-01-01T00:00:00Z');
       vi.mocked(getAllowedIntegrationCertificates).mockReturnValue([
         new X509Certificate(certificate).raw,
       ]);
     });
+
+    afterEach(() => {
+      MockDate.reset();
+    });
+
+    const parsedCertificate = new X509Certificate(certificate);
+    const validFrom = parsedCertificate.validFromDate.getTime();
+    const validTo = parsedCertificate.validToDate.getTime();
+
+    test.each([
+      ['before validity starts', validFrom - 1, false],
+      ['at validity start', validFrom, true],
+      ['within validity period', validFrom + 1, true],
+      ['at validity end', validTo, true],
+      ['after expiration', validTo + 1, false],
+    ] as const)(
+      'checks an allowed certificate %s',
+      (_description, now, isValid) => {
+        MockDate.set(now);
+        const reqMock = RequestMock.new().get();
+        reqMock.headers = {
+          ...reqMock.headers,
+          'x-client-certificate': encodeURIComponent(certificate),
+        };
+        const resMock = ResponseMock.new();
+        const nextMock = vi.fn();
+
+        integrationsClientCertificateVerificationHandler(
+          reqMock,
+          resMock,
+          nextMock
+        );
+
+        if (isValid) {
+          expect(nextMock).toHaveBeenCalledOnce();
+          expect(resMock.status).not.toHaveBeenCalled();
+        } else {
+          expect(nextMock).not.toHaveBeenCalled();
+          expect(resMock.status).toHaveBeenCalledWith(401);
+          expect(resMock.send).toHaveBeenCalledWith(
+            expect.objectContaining({
+              message: 'Client certificate is outside its validity period',
+            })
+          );
+        }
+      }
+    );
 
     test.each([
       ['no allowed certificates', [], false],
