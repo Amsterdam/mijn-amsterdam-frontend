@@ -20,7 +20,10 @@ export function useMainHeaderControl() {
   const location = useLocation();
 
   const [headerElement, setHeaderElement] = useState<HTMLElement | null>(null);
-  const { height: headerHeight } = useComponentSize(headerElement);
+
+  const { height: headerHeight } = useComponentSize(
+    isMainMenuOpen ? headerElement : null
+  );
   const isDisplayLiveSearch = useDisplayLiveSearch();
 
   const onMenuOpenChange = useCallback(

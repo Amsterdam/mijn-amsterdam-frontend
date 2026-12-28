@@ -136,10 +136,13 @@ describe('<MainHeader />', () => {
     expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('keeps the overlay below the header as its height changes', () => {
+  it('positions the overlay immediately on opening and follows later resizes', () => {
     let headerHeight = 320;
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
-      () => DOMRect.fromRect({ height: headerHeight })
+      function (this: HTMLElement) {
+        const isExpanded = this.querySelector('[aria-expanded="true"]');
+        return DOMRect.fromRect({ height: isExpanded ? headerHeight : 115 });
+      }
     );
     const notifyResize = vi.fn<() => void>();
     vi.stubGlobal(
@@ -156,9 +159,11 @@ describe('<MainHeader />', () => {
       isProduction: true,
       isAuthenticated: true,
     });
-    fireEvent.click(
-      screen.getByRole('button', { hidden: true, expanded: false })
-    );
+    const menuButton = screen.getByRole('button', {
+      hidden: true,
+      expanded: false,
+    });
+    fireEvent.click(menuButton);
 
     const overlay = container.querySelector(`.${styles.MainMenuOverlay}`);
     expect(overlay).toHaveStyle({ top: '320px' });
@@ -167,6 +172,14 @@ describe('<MainHeader />', () => {
     act(() => notifyResize());
 
     expect(overlay).toHaveStyle({ top: '480px' });
+
+    fireEvent.click(menuButton);
+    headerHeight = 400;
+    fireEvent.click(menuButton);
+
+    expect(container.querySelector(`.${styles.MainMenuOverlay}`)).toHaveStyle({
+      top: '400px',
+    });
   });
 
   it('switches between menu and search without opening both', () => {
