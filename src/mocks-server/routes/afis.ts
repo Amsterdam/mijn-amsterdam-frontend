@@ -56,7 +56,9 @@ function normalizeBusinessPartnerId(value: unknown) {
   return String(value).replace(/^0+(?=\d)/, '');
 }
 
-function seedFacturen(response: FacturenResponse): FacturenResponse {
+function assignFacturenToAccounts(
+  response: FacturenResponse
+): FacturenResponse {
   const result = structuredClone(response);
   for (const entry of result.feed.entry) {
     const properties = entry.content.properties;
@@ -83,12 +85,18 @@ function seedFacturen(response: FacturenResponse): FacturenResponse {
 }
 
 const facturenByState: Record<string, FacturenResponse> = {
-  openstaande: seedFacturen(OPENSTAANDE_FACTUREN as FacturenResponse),
-  afgehandelde: seedFacturen(AFGEHANDELDE_FACTUREN as FacturenResponse),
-  afgehandeldetermijn: seedFacturen(
+  openstaande: assignFacturenToAccounts(
+    OPENSTAANDE_FACTUREN as FacturenResponse
+  ),
+  afgehandelde: assignFacturenToAccounts(
+    AFGEHANDELDE_FACTUREN as FacturenResponse
+  ),
+  afgehandeldetermijn: assignFacturenToAccounts(
     AFGEHANDELDE_TERMIJN_FACTUREN as FacturenResponse
   ),
-  overgedragen: seedFacturen(OVERGEDRAGEN_FACTUREN as FacturenResponse),
+  overgedragen: assignFacturenToAccounts(
+    OVERGEDRAGEN_FACTUREN as FacturenResponse
+  ),
 };
 
 const eMandates = structuredClone(E_MANDATES) as MandatesResponse;

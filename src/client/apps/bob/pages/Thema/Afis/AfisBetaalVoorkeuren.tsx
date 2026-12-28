@@ -87,10 +87,14 @@ function AfisBusinessPartnerDetails({
   );
 }
 
-function AfisMultipleVestigingenDisclaimer() {
+function AfisMultipleVestigingenDisclaimer({
+  className,
+}: {
+  className?: string;
+}) {
   return (
     <Alert
-      className="ams-mb-m"
+      className={className}
       severity="warning"
       heading="Inzage in uw betaalvoorkeuren van de gemeente Amsterdam"
       headingLevel={2}
@@ -181,7 +185,7 @@ export function AfisBetaalVoorkeuren() {
   const pageContentTop = (
     <PageContentCell spanWide={8}>
       {showMultipleVestigingenDisclaimer && (
-        <AfisMultipleVestigingenDisclaimer />
+        <AfisMultipleVestigingenDisclaimer className="ams-mb-m" />
       )}
       <Paragraph className="ams-mb-m">
         Hieronder kunt u uw gegevens bekijken en een automatische incasso

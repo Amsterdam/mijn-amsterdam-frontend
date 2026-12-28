@@ -12,6 +12,7 @@ import type {
   AfisFactuur,
   AfisFactuurState,
   AfisFactuurStateFrontend,
+  AfisFactuurStatus,
   AfisFactuurTermijn,
   EmandateStatusCode,
 } from '../../../../../../server/services/afis/afis-types.ts';
@@ -369,6 +370,13 @@ export const eMandateHistoryDisplayProps: DisplayProps<
   },
 };
 
+export const OPEN_FACTUUR_STATUSES: AfisFactuurStatus[] = [
+  'openstaand',
+  'gedeeltelijke-betaling',
+  'herinnering',
+  'handmatig-betalen',
+];
+
 export function sortAfisFacturen(
   state: AfisFactuurState,
   facturen: AfisFactuur[]
@@ -381,13 +389,7 @@ export function sortAfisFacturen(
             factuur.status === 'herinnering' ? -1 : 1
           )
           .thenBy((factuur: AfisFactuur) =>
-            [
-              'gedeeltelijke-betaling',
-              'handmatig-betalen',
-              'openstaand',
-            ].includes(factuur.status)
-              ? -1
-              : 1
+            OPEN_FACTUUR_STATUSES.includes(factuur.status) ? -1 : 1
           )
           .thenBy(dateSort('paymentDueDate', 'asc'))
       );

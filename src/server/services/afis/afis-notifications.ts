@@ -1,4 +1,7 @@
-import { themaConfig } from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
+import {
+  OPEN_FACTUUR_STATUSES,
+  themaConfig,
+} from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
 import {
   apiDependencyError,
   apiSuccessResult,
@@ -10,20 +13,13 @@ import {
 import type { AuthProfileAndToken } from '../../auth/auth-types.ts';
 import { sanitizeStringTemplate } from '../../helpers/text.ts';
 import { fetchIsKnownInAFIS } from './afis.ts';
-import type { AfisFactuur, AfisFactuurStatus } from './afis-types.ts';
-
-const facturenOpen: AfisFactuurStatus[] = [
-  'openstaand',
-  'gedeeltelijke-betaling',
-  'herinnering',
-  'handmatig-betalen',
-];
+import type { AfisFactuur } from './afis-types.ts';
 
 export function createAfisFacturenNotification(
   facturen: AfisFactuur[]
 ): MyNotification | null {
   const openFacturen = facturen.filter((factuur) =>
-    facturenOpen.includes(factuur.status)
+    OPEN_FACTUUR_STATUSES.includes(factuur.status)
   );
 
   if (!openFacturen.length) {

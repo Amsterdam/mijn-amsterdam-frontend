@@ -80,7 +80,7 @@ export type AfisThemaResponse = {
   showMultipleVestigingenDisclaimer?: boolean;
   facturen: AfisFacturenOverviewResponse | null;
   vestigingen?: AfisVestiging[];
-  selectionKey?: string;
+  signRequestStorageKey?: string;
 };
 
 export type AfisApiFeedResponseSource<T> = {

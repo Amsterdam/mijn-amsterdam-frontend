@@ -25,13 +25,13 @@ type AfisEmandateStatusCheckPayload = {
 };
 
 export function useSignRequestPayloadStorage() {
-  const selectionKey = useAppStateStore(
-    (state) => state.AFIS.content?.selectionKey
+  const signRequestStorageKey = useAppStateStore(
+    (state) => state.AFIS.content?.signRequestStorageKey
   );
   const { vestiging } = useParams<{ vestiging?: string }>();
   const storageKey =
-    selectionKey && vestiging
-      ? `afis-emandate-status-check-payload:${selectionKey}:${vestiging}`
+    signRequestStorageKey && vestiging
+      ? `afis-emandate-status-check-payload:${signRequestStorageKey}:${vestiging}`
       : 'afis-emandate-status-check-payload';
   const [payloads, setValue] = useLocalStorage<
     AfisEmandateStatusCheckPayload[]

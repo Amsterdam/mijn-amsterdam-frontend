@@ -140,7 +140,7 @@ async function fetchAfisAccounts(
   return response as ApiResponse<AfisAuthorizedAccount[]>;
 }
 
-function getSelectionKey(authProfileAndToken: AuthProfileAndToken) {
+function getSignRequestStorageKey(authProfileAndToken: AuthProfileAndToken) {
   const { sid, id, vestigingsnummer } = authProfileAndToken.profile;
   return createHash('sha256')
     .update(`${sid}:${id}:${vestigingsnummer ?? ''}`)
@@ -193,7 +193,7 @@ async function fetchAfisThemaPerVestiging(
     businessPartnerIdEncrypted: null,
     facturen: null,
     vestigingen,
-    selectionKey: getSelectionKey(authProfileAndToken),
+    signRequestStorageKey: getSignRequestStorageKey(authProfileAndToken),
   });
 }
 

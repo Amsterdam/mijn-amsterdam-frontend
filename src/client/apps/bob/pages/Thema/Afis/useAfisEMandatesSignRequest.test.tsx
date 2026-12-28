@@ -38,7 +38,7 @@ describe('useAfisEMandatesSignRequest', () => {
           content: {
             isKnown: true,
             businessPartnerIdEncrypted: null,
-            selectionKey: 'signing-test-session',
+            signRequestStorageKey: 'signing-test-session',
             facturen: null,
           },
         },

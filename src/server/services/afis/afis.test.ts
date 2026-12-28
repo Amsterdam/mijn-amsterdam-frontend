@@ -206,7 +206,7 @@ describe('fetchIsKnownInAFIS ', () => {
         isKnown: true,
         businessPartnerIdEncrypted: null,
         facturen: null,
-        selectionKey: expect.any(String),
+        signRequestStorageKey: expect.any(String),
         vestigingen: [
           {
             id: 'overige',
