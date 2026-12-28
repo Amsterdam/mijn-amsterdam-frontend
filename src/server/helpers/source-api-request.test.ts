@@ -1,4 +1,6 @@
+import assert from 'node:assert/strict';
 import type { Readable } from 'node:stream';
+import { text } from 'node:stream/consumers';
 
 import type { Mock, MockInstance } from 'vitest';
 import {
@@ -298,11 +300,11 @@ describe('requestData', () => {
 
     remoteApi.get('/1').reply(200, 'first stream');
     const firstResponse = await fetchDocument();
-    expect(firstResponse.content).toBe('first stream');
+    expect(await text(firstResponse.content!)).toBe('first stream');
 
     remoteApi.get('/1').reply(200, 'second stream');
     const secondResponse = await fetchDocument();
-    expect(secondResponse.content).toBe('second stream');
+    expect(await text(secondResponse.content!)).toBe('second stream');
   });
 
   it('A requests is postponed', async () => {
