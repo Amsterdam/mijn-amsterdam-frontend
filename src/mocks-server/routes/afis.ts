@@ -49,39 +49,39 @@ const accountIds = [
   ...BUSINESSPARTNERS_KVK.Record.map((record) => record.Zakenpartnernummer),
   '0000067899',
 ];
-const invoiceOwners = new Map<string, string>();
-const mandateOwners = new Map<string, string>();
 
 function normalizeBusinessPartnerId(value: unknown) {
   return String(value).replace(/^0+(?=\d)/, '');
 }
 
+function accountIdByNumber(number: number) {
+  return accountIds[number % accountIds.length];
+}
+
+const eMandates = E_MANDATES as MandatesResponse;
+for (const [index, { content }] of eMandates.feed.entry.entries()) {
+  content.properties.SndId = accountIdByNumber(index);
+}
+
+function findMandateAccountId(mandateId: unknown) {
+  const mandate = eMandates.feed.entry.find(
+    ({ content }) =>
+      normalizeBusinessPartnerId(content.properties.IMandateId) ===
+      normalizeBusinessPartnerId(mandateId)
+  );
+  return mandate?.content.properties.SndId;
+}
+
 function assignFacturenToAccounts(
   response: FacturenResponse
 ): FacturenResponse {
-  const result = structuredClone(response);
-  for (const entry of result.feed.entry) {
-    const properties = entry.content.properties;
-    const documentId = String(properties.AccountingDocument);
-    const mandateId =
-      typeof properties.SEPAMandate === 'string' ||
-      typeof properties.SEPAMandate === 'number'
-        ? normalizeBusinessPartnerId(properties.SEPAMandate)
-        : null;
-    if (!invoiceOwners.has(documentId)) {
-      invoiceOwners.set(
-        documentId,
-        (mandateId && mandateOwners.get(mandateId)) ||
-          accountIds[invoiceOwners.size % accountIds.length]
-      );
-    }
-    const accountId = invoiceOwners.get(documentId)!;
-    properties.Customer = accountId;
-    if (mandateId && !mandateOwners.has(mandateId)) {
-      mandateOwners.set(mandateId, accountId);
-    }
+  for (const [index, { content }] of response.feed.entry.entries()) {
+    const { SEPAMandate, AccountingDocument } = content.properties;
+    content.properties.Customer =
+      findMandateAccountId(SEPAMandate) ??
+      accountIdByNumber(Number(AccountingDocument) || index);
   }
-  return result;
+  return response;
 }
 
 const facturenByState: Record<string, FacturenResponse> = {
@@ -99,14 +99,6 @@ const facturenByState: Record<string, FacturenResponse> = {
   ),
 };
 
-const eMandates = structuredClone(E_MANDATES) as MandatesResponse;
-for (const [index, entry] of eMandates.feed.entry.entries()) {
-  const properties = entry.content.properties;
-  properties.SndId =
-    mandateOwners.get(normalizeBusinessPartnerId(properties.IMandateId)) ??
-    accountIds[index % accountIds.length];
-}
-
 const BASE = '/afis';
 const REST_BASE = `${BASE}/RESTAdapter`;
 const BASE_URL = `${MOCK_BASE_PATH}${REST_BASE}`;
@@ -121,11 +113,9 @@ function queryValue(value: unknown): string {
 
 function businessPartnerFromFilter(
   value: unknown,
-  field: 'Customer' | 'SndId'
+  field: 'BusinessPartner' | 'Customer' | 'SndId'
 ) {
-  const match = queryValue(value).match(
-    new RegExp(`(?:^|\\s|\\()${field}\\s+eq\\s+'(\\d+)'(?=\\s|\\)|$)`)
-  );
+  const match = queryValue(value).match(new RegExp(`${field} eq '(\\d+)'`));
   return match ? normalizeBusinessPartnerId(match[1]) : null;
 }
 
@@ -189,14 +179,15 @@ export const routes = defineMockRoutes([
     handler: {
       type: 'middleware',
       middleware: (req, res) => {
-        const businessPartnerId = queryValue(req.query.$filter).match(
-          /^BusinessPartner\s+eq\s+'(\d+)'$/
-        )?.[1];
+        const businessPartnerId = businessPartnerFromFilter(
+          req.query.$filter,
+          'BusinessPartner'
+        );
         const entry = BUSINESSPARTNERS.feed.entry.filter(
           (partner) =>
             normalizeBusinessPartnerId(
               partner.content.properties.BusinessPartner
-            ) === normalizeBusinessPartnerId(businessPartnerId)
+            ) === businessPartnerId
         );
         return res.send({ feed: { entry } });
       },
@@ -310,28 +301,10 @@ export const routes = defineMockRoutes([
         }
 
         const customer = businessPartnerFromFilter(filterQuery, 'Customer');
-        const includedDocuments = Array.from(
-          filterQuery.matchAll(/AccountingDocument eq '([^']+)'/g),
-          (match) => match[1]
-        );
-        const excludedDocuments = Array.from(
-          filterQuery.matchAll(/AccountingDocument ne '([^']+)'/g),
-          (match) => match[1]
-        );
         let feedEntries = facturenByState[stateName].feed.entry.filter(
-          (entry) => {
-            const properties = entry.content.properties;
-            const documentId = String(properties.AccountingDocument);
-            return (
-              normalizeBusinessPartnerId(properties.Customer) === customer &&
-              (!includedDocuments.length ||
-                includedDocuments.includes(documentId)) &&
-              !excludedDocuments.includes(documentId) &&
-              (!filterQuery.includes("InvoiceReference ne ''") ||
-                (typeof properties.InvoiceReference === 'string' &&
-                  properties.InvoiceReference !== ''))
-            );
-          }
+          (entry) =>
+            normalizeBusinessPartnerId(entry.content.properties.Customer) ===
+            customer
         );
         const count = feedEntries.length;
 
