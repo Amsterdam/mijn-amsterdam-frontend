@@ -382,7 +382,11 @@ describe('fetchAfisVestiging', () => {
 
     expect(vestiging).toMatchObject({
       title: 'Overige facturen',
-      facturen: null,
+      facturen: {
+        open: { count: 0, facturen: [] },
+        afgehandeld: { count: 0, facturen: [] },
+        overgedragen: { count: 0, facturen: [] },
+      },
       facturenCount: { total: null, open: null },
       failedStates: ['open', 'afgehandeld', 'overgedragen'],
     });

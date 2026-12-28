@@ -174,7 +174,10 @@ function withFactuurContext(
 async function fetchAfisFacturenOverviewForScope(
   sessionID: SessionID,
   scope: AfisFacturenScopePayload
-): Promise<ApiResponse<AfisFacturenOverviewResponse>> {
+): Promise<{
+  facturen: AfisFacturenOverviewResponse;
+  failedStates: AfisFactuurStateFrontend[];
+}> {
   const accountContexts = getAccountContexts(sessionID, scope);
   const responses = await Promise.all(
     scope.businessPartnerIds.map((businessPartnerID) =>
@@ -182,8 +185,8 @@ async function fetchAfisFacturenOverviewForScope(
     )
   );
 
-  const failedDependencies: FailedDependencies = {};
-  const overview = {} as AfisFacturenOverviewResponse;
+  const failedStates: AfisFactuurStateFrontend[] = [];
+  const facturen = {} as AfisFacturenOverviewResponse;
 
   for (const state of AFIS_FACTUUR_STATES_FRONTEND) {
     const isFailed = responses.some(
@@ -193,12 +196,9 @@ async function fetchAfisFacturenOverviewForScope(
         !response.content?.[state]
     );
     if (isFailed) {
-      failedDependencies[state] = apiErrorResult(
-        `Facturen (${state}) could not be retrieved for all accounts.`,
-        null
-      );
+      failedStates.push(state);
     }
-    overview[state] = mergeFacturenResponses(
+    facturen[state] = mergeFacturenResponses(
       state,
       responses.map((response, index) =>
         response.status === 'OK'
@@ -212,21 +212,7 @@ async function fetchAfisFacturenOverviewForScope(
     );
   }
 
-  const isNothingRetrieved = responses.every(
-    (response) =>
-      response.status !== 'OK' ||
-      AFIS_FACTUUR_STATES_FRONTEND.every((state) =>
-        hasFailedDependency(response, state)
-      )
-  );
-  if (isNothingRetrieved) {
-    return apiErrorResult('Facturen ophalen mislukt.', null);
-  }
-
-  return apiSuccessResult(
-    overview,
-    Object.keys(failedDependencies).length ? failedDependencies : undefined
-  );
+  return { facturen, failedStates };
 }
 
 export async function fetchAfisFacturenByStateForScope(
@@ -270,32 +256,17 @@ export async function fetchAfisFacturenByStateForScope(
   );
 }
 
-function getFailedStates(
-  response: ApiResponse<AfisFacturenOverviewResponse>
-): AfisFactuurStateFrontend[] {
-  return AFIS_FACTUUR_STATES_FRONTEND.filter(
-    (state) => response.status !== 'OK' || hasFailedDependency(response, state)
-  );
-}
-
 function getFacturenCount(
-  facturen: AfisFacturenOverviewResponse | null,
+  facturen: AfisFacturenOverviewResponse,
   failedStates: AfisFactuurStateFrontend[]
 ): AfisFacturenCount {
-  const total = AFIS_FACTUUR_STATES_FRONTEND.reduce<number | null>(
-    (sum, state) => {
-      const count = facturen?.[state]?.count;
-      if (sum === null || failedStates.includes(state) || count == null) {
-        return null;
-      }
-      return sum + count;
-    },
+  const total = AFIS_FACTUUR_STATES_FRONTEND.reduce(
+    (sum, state) => sum + (facturen[state]?.count ?? 0),
     0
   );
-  const openCount = facturen?.open?.count;
   return {
-    total,
-    open: failedStates.includes('open') || openCount == null ? null : openCount,
+    total: failedStates.length ? null : total,
+    open: failedStates.includes('open') ? null : (facturen.open?.count ?? 0),
   };
 }
 
@@ -312,13 +283,10 @@ export async function fetchAfisVestiging(
     vestigingId: group.id,
     vestigingTitle: title,
   };
-  const facturenResponse = await fetchAfisFacturenOverviewForScope(
+  const { facturen, failedStates } = await fetchAfisFacturenOverviewForScope(
     sessionID,
     scope
   );
-  const facturen =
-    facturenResponse.status === 'OK' ? facturenResponse.content : null;
-  const failedStates = getFailedStates(facturenResponse);
   const hasMultipleAccounts = group.businessPartnerIds.length > 1;
 
   return {

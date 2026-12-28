@@ -68,7 +68,7 @@ export type AfisVestiging = {
   accountCount: number;
   businessPartnerIdEncrypted: string | null;
   facturenScopeEncrypted: string;
-  facturen: AfisFacturenOverviewResponse | null;
+  facturen: AfisFacturenOverviewResponse;
   facturenCount: AfisFacturenCount;
   failedStates: AfisFactuurStateFrontend[];
 };
