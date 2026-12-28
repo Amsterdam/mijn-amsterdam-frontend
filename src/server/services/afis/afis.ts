@@ -237,10 +237,10 @@ export async function fetchIsKnownInAFIS(
   }
 
   const kvkVestigingen = await fetchVestigingen(authProfileAndToken);
-  const hasOneKvkVestiging =
+  const hasAtMostOneKvkVestiging =
     kvkVestigingen.status === 'OK' && kvkVestigingen.content.length <= 1;
 
-  if (hasOneKvkVestiging) {
+  if (hasAtMostOneKvkVestiging) {
     return fetchAfisThemaForAccount(authProfileAndToken, accounts[0]);
   }
 

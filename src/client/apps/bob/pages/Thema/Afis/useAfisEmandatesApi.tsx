@@ -10,7 +10,6 @@ import { useSmallScreen } from '../../../../../hooks/media.hook.ts';
 import { generateApiUrl } from './Afis-helpers.ts';
 import {
   eMandateTableConfig,
-  getAfisVestigingPath,
   themaConfig,
   titleBetaalvoorkeurenPage,
   titleEMandaatPage,
@@ -49,7 +48,7 @@ export function useAfisEMandatesApi() {
     isThemaPaginaLoading,
     isThemaPaginaError,
     breadcrumbs: afisBreadcrumbs,
-    vestiging,
+    betaalVoorkeurenPath,
   } = useAfisThemaData();
 
   const {
@@ -93,12 +92,7 @@ export function useAfisEMandatesApi() {
   const breadcrumbs = [
     ...afisBreadcrumbs,
     {
-      to: vestiging
-        ? getAfisVestigingPath(
-            themaConfig.detailPageBetaalvoorkeuren.route.path,
-            vestiging.id
-          )
-        : themaConfig.detailPageBetaalvoorkeuren.route.path,
+      to: betaalVoorkeurenPath,
       title: titleBetaalvoorkeurenPage,
     },
   ];

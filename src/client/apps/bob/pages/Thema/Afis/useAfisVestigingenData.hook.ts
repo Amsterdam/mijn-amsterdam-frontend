@@ -27,6 +27,12 @@ export function useAfisVestigingenData() {
     hasMultipleDebiteurnummers: !!vestiging && vestiging.accountCount > 1,
     isVestigingNotFound: !!vestigingParam && isAfisLoaded && !vestiging,
     selectionPath: themaConfig.route.path,
+    betaalVoorkeurenPath: vestiging
+      ? getAfisVestigingPath(
+          themaConfig.detailPageBetaalvoorkeuren.route.path,
+          vestiging.id
+        )
+      : themaConfig.detailPageBetaalvoorkeuren.route.path,
     overviewPath: vestiging
       ? getAfisVestigingPath(themaConfig.route.path, vestiging.id)
       : themaConfig.route.path,

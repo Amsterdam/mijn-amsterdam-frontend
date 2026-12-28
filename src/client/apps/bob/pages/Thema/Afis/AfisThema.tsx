@@ -14,29 +14,10 @@ import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
 import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
-import { getAfisVestigingPath } from './Afis-thema-config.ts';
 import { AfisFacturenTables } from './AfisFacturenTables.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
 import { useAfisVestigingenData } from './useAfisVestigingenData.hook.ts';
-
-function AfisMultipleVestigingenDisclaimer() {
-  return (
-    <Alert
-      className="ams-mb-m"
-      severity="warning"
-      heading="Inzage in uw facturen van de gemeente Amsterdam"
-      headingLevel={2}
-    >
-      <Paragraph>
-        Als bedrijf met meerdere vestigingen krijgt u binnenkort via deze pagina
-        inzage in de facturen die u van de gemeente Amsterdam ontvangt.
-        <br />U kunt dan bijvoorbeeld een kopie van een factuur opvragen. Of
-        controleren of een factuur al is betaald.
-      </Paragraph>
-    </Alert>
-  );
-}
 
 function PageContentTop({
   urlNaarBelastingen,
@@ -49,7 +30,7 @@ function PageContentTop({
     <PageContentCell spanWide={8}>
       <AfisVestigingHeader />
       {showMultipleVestigingenDisclaimer && (
-        <AfisMultipleVestigingenDisclaimer />
+        <AfisMultipleVestigingenDisclaimer className="ams-mb-m" />
       )}
       <Paragraph className="ams-mb-m">
         {!showMultipleVestigingenDisclaimer && (
@@ -90,6 +71,28 @@ export function AfisDisclaimer() {
           maken onder vermelding van de gegevens op uw factuur.
         </UnorderedList.Item>
       </UnorderedList>
+    </Alert>
+  );
+}
+
+function AfisMultipleVestigingenDisclaimer({
+  className,
+}: {
+  className?: string;
+}) {
+  return (
+    <Alert
+      className={className}
+      severity="warning"
+      heading="Inzage in uw facturen van de gemeente Amsterdam"
+      headingLevel={2}
+    >
+      <Paragraph>
+        Als bedrijf met meerdere vestigingen krijgt u binnenkort via deze pagina
+        inzage in de facturen die u van de gemeente Amsterdam ontvangt.
+        <br />U kunt dan bijvoorbeeld een kopie van een factuur opvragen. Of
+        controleren of een factuur al is betaald.
+      </Paragraph>
     </Alert>
   );
 }
@@ -182,6 +185,7 @@ export function AfisThema() {
     themaId,
     themaConfig,
     showMultipleVestigingenDisclaimer,
+    betaalVoorkeurenPath,
   } = useAfisThemaData();
 
   const breadcrumbs = useThemaBreadcrumbs(themaConfig.id);
@@ -206,14 +210,7 @@ export function AfisThema() {
           <MaButtonRouterLink
             className="ams-mb-m"
             variant="secondary"
-            href={
-              vestiging
-                ? getAfisVestigingPath(
-                    themaConfig.detailPageBetaalvoorkeuren.route.path,
-                    vestiging.id
-                  )
-                : themaConfig.detailPageBetaalvoorkeuren.route.path
-            }
+            href={betaalVoorkeurenPath}
           >
             Ga naar betaalvoorkeuren
           </MaButtonRouterLink>
@@ -260,7 +257,6 @@ export function AfisThema() {
             <AfisFacturenTables
               facturenByState={facturenByState}
               tableConfig={facturenTableConfig}
-              dependencyErrors={dependencyErrors}
             />
           </>
         )

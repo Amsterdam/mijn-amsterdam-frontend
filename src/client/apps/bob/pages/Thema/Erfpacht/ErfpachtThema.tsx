@@ -95,7 +95,6 @@ export function ErfpachtThema() {
             facturenByState={facturenByState}
             tableConfig={facturenTableConfig}
             dependencyErrors={dependencyErrors}
-            showIncompleteNotice
             states={['open']}
             factuurFilterFn={filterErfpachtFacturen}
             factuurMapFn={mapErfpachtFacturen}

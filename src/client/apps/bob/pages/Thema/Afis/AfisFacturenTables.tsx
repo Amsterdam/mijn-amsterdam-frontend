@@ -14,8 +14,7 @@ import type { AfisFacturenData } from './useAfisThemaData.hook.tsx';
 type FacturenTablesProps = {
   facturenByState: AfisFacturenData['facturenByState'];
   tableConfig: AfisFacturenData['tableConfig'];
-  dependencyErrors: AfisFacturenData['dependencyErrors'];
-  showIncompleteNotice?: boolean;
+  dependencyErrors?: AfisFacturenData['dependencyErrors'];
   states?: AfisFactuurStateFrontend[];
   factuurFilterFn?: (
     factuur: AfisFactuurFrontend,
@@ -31,7 +30,6 @@ export function AfisFacturenTables({
   facturenByState,
   tableConfig,
   dependencyErrors,
-  showIncompleteNotice = false,
   states,
   factuurFilterFn,
   factuurMapFn,
@@ -55,7 +53,7 @@ export function AfisFacturenTables({
           facturen = facturen.map((factuur) => factuurMapFn(factuur, state));
         }
         let contentAfterTheTitle = null;
-        if (showIncompleteNotice && dependencyErrors[state]) {
+        if (dependencyErrors?.[state]) {
           contentAfterTheTitle = (
             <Paragraph className="ams-mb-m">
               Niet alle facturen kunnen nu getoond worden. Probeer het later

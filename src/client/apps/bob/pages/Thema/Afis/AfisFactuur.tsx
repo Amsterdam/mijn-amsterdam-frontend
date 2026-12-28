@@ -85,18 +85,16 @@ type FactuurDetailContentProps = {
 };
 
 function FactuurNotFound({
-  heading,
   children,
   overviewPath,
   selectionPath,
 }: {
-  heading: string;
   children: ReactNode;
   overviewPath: string;
   selectionPath: string | null;
 }) {
   return (
-    <Alert severity="warning" heading={heading} headingLevel={2}>
+    <Alert severity="warning" heading="Factuur niet gevonden" headingLevel={2}>
       <Paragraph className="ams-mb-s">{children}</Paragraph>
       <Paragraph>
         <MaRouterLink href={overviewPath}>
@@ -127,9 +125,7 @@ function FactuurDetailContent({
   const { facturen, isListPageLoading, isListPageIncomplete } =
     useAfisListPageData(state, facturenData);
 
-  // Within a vestiging invoices of multiple accounts are combined.
-  const matches = facturen.filter((f) => f.factuurNummer === factuurNummer);
-  const factuur = matches.length === 1 ? matches[0] : undefined;
+  const factuur = facturen.find((f) => f.factuurNummer === factuurNummer);
 
   const eMandateRowsets = useAfisEmandateFactuurReferenceContent(factuur);
 
@@ -140,23 +136,9 @@ function FactuurDetailContent({
     return <LoadingContent />;
   }
 
-  if (matches.length > 1) {
-    return (
-      <FactuurNotFound
-        heading="Factuur niet eenduidig"
-        overviewPath={overviewPath}
-        selectionPath={selectionPath}
-      >
-        Er zijn meerdere facturen met dit factuurnummer gevonden. Open de
-        factuur via het overzicht.
-      </FactuurNotFound>
-    );
-  }
-
   if (!factuur) {
     return (
       <FactuurNotFound
-        heading="Factuur niet gevonden"
         overviewPath={overviewPath}
         selectionPath={selectionPath}
       >

@@ -132,7 +132,11 @@ export function getAfisVestigingPath(path: string, vestigingId: string) {
   if (!path.startsWith(themaConfig.route.path)) {
     return path;
   }
-  return `${themaConfig.route.path}/vestiging/${encodeURIComponent(vestigingId)}${path.slice(themaConfig.route.path.length)}`;
+  const vestigingSegment = AFIS_VESTIGING_ROUTE_SEGMENT.replace(
+    ':vestiging',
+    encodeURIComponent(vestigingId)
+  );
+  return `${themaConfig.route.path}${vestigingSegment}${path.slice(themaConfig.route.path.length)}`;
 }
 
 function isPathWithin(path: string, base: string) {

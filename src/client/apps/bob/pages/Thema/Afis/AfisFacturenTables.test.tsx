@@ -106,14 +106,14 @@ describe('AfisFacturenTables', () => {
       },
     } as unknown as TablesProps;
 
-    it('shows a notice when showIncompleteNotice is set', () => {
-      renderTables({ ...props, showIncompleteNotice: true });
+    it('shows a notice when dependencyErrors are passed', () => {
+      renderTables(props);
 
       expect(screen.getByText(notice)).toBeInTheDocument();
     });
 
-    it('does not show the notice by default', () => {
-      renderTables(props);
+    it('does not show the notice without dependencyErrors', () => {
+      renderTables({ ...props, dependencyErrors: undefined });
 
       expect(screen.queryByText(notice)).not.toBeInTheDocument();
     });
