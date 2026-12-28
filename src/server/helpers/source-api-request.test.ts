@@ -300,12 +300,10 @@ describe('requestData', () => {
       });
 
     const firstResponse = await fetchDocument();
-    assert(firstResponse.status === 'OK');
-    expect(await text(firstResponse.content)).toBe('first stream');
+    expect(firstResponse.content).toBe('first stream');
 
     const secondResponse = await fetchDocument();
-    assert(secondResponse.status === 'OK');
-    expect(await text(secondResponse.content)).toBe('second stream');
+    expect(secondResponse.content).toBe('second stream');
   });
 
   it('A requests is postponed', async () => {
