@@ -49,7 +49,6 @@ export function useMainHeaderControl() {
   useKeyUp((event) => {
     if (
       event.key === 'z' &&
-      !isSearchActive &&
       isDisplayLiveSearch &&
       !(
         event.target instanceof HTMLElement &&
