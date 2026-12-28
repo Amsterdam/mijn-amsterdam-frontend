@@ -1,5 +1,3 @@
-import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
 import dotenv from 'dotenv';
 import dotenvExpand from 'dotenv-expand';
 import nock from 'nock';
@@ -13,10 +11,8 @@ dotenvExpand.expand(envConfig);
 
 nock.disableNetConnect();
 
-// runs a cleanup after each test case (e.g. clearing jsdom)
 afterEach(() => {
   nock.cleanAll();
-  cleanup();
 });
 
 afterAll(() => {
