@@ -165,7 +165,7 @@ export const routes = defineMockRoutes([
         };
         const records = BUSINESSPARTNERS_KVK.Record.filter(
           (record) =>
-            String(record.KVK) === String(body.KVK) &&
+            (!body.KVK || String(record.KVK) === String(body.KVK)) &&
             (!body.Vestigingsnummer ||
               ('Vestigingsnummer' in record &&
                 record.Vestigingsnummer === body.Vestigingsnummer))

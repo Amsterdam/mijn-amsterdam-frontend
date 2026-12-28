@@ -260,7 +260,7 @@ describe('AFIS local account mocks', () => {
 
   it('honors a restricted vestigingsnummer', () => {
     const response = requestMockRoute('post-afis-businesspartner-kvk', {
-      body: { KVK: '999999999', Vestigingsnummer: '000006363601' },
+      body: { Vestigingsnummer: '000006363601' },
     });
 
     expect(response.Record).toEqual([
