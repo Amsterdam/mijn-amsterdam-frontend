@@ -190,7 +190,8 @@ export async function requestData<T>(
 
   // A stream is consumed and cannot be reused
   const isCacheableResponseType = config.responseType !== 'stream';
-  const shouldUseCache = isCacheableResponseType && config.enableCache !== false;
+  const shouldUseCache =
+    isCacheableResponseType && config.enableCache !== false;
 
   if (cachedRequestPromise && shouldRenewCache) {
     cache.del(cacheKey);
