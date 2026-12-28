@@ -20,9 +20,7 @@ import type {
 } from './afis-types.ts';
 import {
   fetchAfisFacturenByStateForScope,
-  fetchAfisFacturenOverviewForScope,
   fetchAfisVestiging,
-  getFacturenCount,
   groupAfisAccounts,
 } from './afis-vestigingen.ts';
 
@@ -123,39 +121,18 @@ describe('groupAfisAccounts', () => {
   });
 });
 
-describe('getFacturenCount', () => {
-  it('counts all invoice categories', () => {
-    expect(
-      getFacturenCount(
-        overview([factuur('1')], [factuur('2'), factuur('3')], [factuur('4')]),
-        []
-      )
-    ).toEqual({ total: 4, open: 1 });
-  });
-
-  it('never presents a partial total', () => {
-    expect(
-      getFacturenCount(overview([factuur('1')], [factuur('2')]), [
-        'afgehandeld',
-      ])
-    ).toEqual({ total: null, open: 1 });
-    expect(getFacturenCount(null, ['open'])).toEqual({
-      total: null,
-      open: null,
-    });
-  });
-
-  it('counts zero invoices as zero', () => {
-    expect(getFacturenCount(overview([]), [])).toEqual({ total: 0, open: 0 });
-  });
-});
-
-describe('fetchAfisFacturenOverviewForScope', () => {
-  const scope = {
+describe('fetchAfisVestiging invoices', () => {
+  const group = {
+    id: '000000000001',
+    vestigingsnummer: '000000000001',
     businessPartnerIds: ['0000000001', '0000000002'],
-    vestigingId: '000000000001',
-    vestigingTitle: 'Vestiging 000000000001',
   };
+
+  beforeEach(() => {
+    (fetchBusinessPartnerFullName as Mock).mockResolvedValue(
+      apiSuccessResult({ fullName: null })
+    );
+  });
 
   it('combines the invoices of all accounts and links them into the vestiging', async () => {
     (fetchAfisFacturenOverview as Mock).mockImplementation(
@@ -165,31 +142,26 @@ describe('fetchAfisFacturenOverviewForScope', () => {
         )
     );
 
-    const response = await fetchAfisFacturenOverviewForScope(
-      TEST_SESSION_ID,
-      scope
-    );
+    const vestiging = await fetchAfisVestiging(TEST_SESSION_ID, group);
 
-    expect(response.status).toBe('OK');
-    expect(response.content?.open?.count).toBe(2);
-    const [first, second] = response.content?.open?.facturen ?? [];
+    expect(vestiging.facturenCount).toEqual({ total: 2, open: 2 });
+    const [first, second] = vestiging.facturen?.open?.facturen ?? [];
     expect(first.link.to).toBe(
       '/facturen-en-betalen/vestiging/000000000001/factuur/open/0000000001-open'
     );
     expect(first.vestigingTitle).toBe('Vestiging 000000000001');
-    // Each invoice refers to its own account.
     expect(
       decryptPayload(first.accountContext!.businessPartnerIdEncrypted)
     ).toEqual({
       businessPartnerId: '0000000001',
-      vestigingId: scope.vestigingId,
+      vestigingId: group.id,
     });
     expect(first.accountContext?.isPaymentPreferencesAccount).toBe(false);
     expect(
       decryptPayload(second.accountContext!.businessPartnerIdEncrypted)
     ).toEqual({
       businessPartnerId: '0000000002',
-      vestigingId: scope.vestigingId,
+      vestigingId: group.id,
     });
     expect(second.accountContext?.isPaymentPreferencesAccount).toBe(false);
   });
@@ -199,18 +171,43 @@ describe('fetchAfisFacturenOverviewForScope', () => {
       apiSuccessResult(overview([factuur('1')]))
     );
 
-    const response = await fetchAfisFacturenOverviewForScope(TEST_SESSION_ID, {
-      ...scope,
+    const vestiging = await fetchAfisVestiging(TEST_SESSION_ID, {
+      ...group,
       businessPartnerIds: ['0000000001'],
     });
 
     expect(
-      response.content?.open?.facturen[0].accountContext
+      vestiging.facturen?.open?.facturen[0].accountContext
         ?.isPaymentPreferencesAccount
     ).toBe(true);
   });
 
-  it('marks a category as failed when it failed for one account', async () => {
+  it('counts all invoice categories', async () => {
+    (fetchAfisFacturenOverview as Mock).mockResolvedValue(
+      apiSuccessResult(
+        overview([factuur('1')], [factuur('2'), factuur('3')], [factuur('4')])
+      )
+    );
+
+    const vestiging = await fetchAfisVestiging(TEST_SESSION_ID, {
+      ...group,
+      businessPartnerIds: ['0000000001'],
+    });
+
+    expect(vestiging.facturenCount).toEqual({ total: 4, open: 1 });
+  });
+
+  it('counts zero invoices as zero', async () => {
+    (fetchAfisFacturenOverview as Mock).mockResolvedValue(
+      apiSuccessResult(overview([]))
+    );
+
+    const vestiging = await fetchAfisVestiging(TEST_SESSION_ID, group);
+
+    expect(vestiging.facturenCount).toEqual({ total: 0, open: 0 });
+  });
+
+  it('marks a category as failed when it failed for one account and never presents a partial total', async () => {
     (fetchAfisFacturenOverview as Mock)
       .mockResolvedValueOnce(apiSuccessResult(overview([factuur('1')])))
       .mockResolvedValueOnce(
@@ -220,36 +217,25 @@ describe('fetchAfisFacturenOverviewForScope', () => {
         )
       );
 
-    const response = await fetchAfisFacturenOverviewForScope(
-      TEST_SESSION_ID,
-      scope
-    );
+    const vestiging = await fetchAfisVestiging(TEST_SESSION_ID, group);
 
-    expect(response.status).toBe('OK');
-    expect(response.status === 'OK' && response.failedDependencies).toEqual({
-      afgehandeld: expect.objectContaining({ status: 'ERROR' }),
-    });
-    expect(response.content?.open?.count).toBe(2);
+    expect(vestiging.failedStates).toEqual(['afgehandeld']);
+    expect(vestiging.facturenCount).toEqual({ total: null, open: 2 });
   });
 
-  it('marks every category as failed when an account fails completely', async () => {
+  it('keeps retrieved invoices when an account fails completely', async () => {
     (fetchAfisFacturenOverview as Mock)
       .mockResolvedValueOnce(apiSuccessResult(overview([factuur('1')])))
       .mockResolvedValueOnce(apiErrorResult('fail', null));
 
-    const response = await fetchAfisFacturenOverviewForScope(
-      TEST_SESSION_ID,
-      scope
-    );
+    const vestiging = await fetchAfisVestiging(TEST_SESSION_ID, group);
 
-    expect(response.status).toBe('OK');
-    expect(
-      Object.keys(
-        (response.status === 'OK' && response.failedDependencies) || {}
-      )
-    ).toEqual(['open', 'afgehandeld', 'overgedragen']);
-    // The retrieved invoices stay usable.
-    expect(response.content?.open?.facturen).toHaveLength(1);
+    expect(vestiging.failedStates).toEqual([
+      'open',
+      'afgehandeld',
+      'overgedragen',
+    ]);
+    expect(vestiging.facturen?.open?.facturen).toHaveLength(1);
   });
 });
 

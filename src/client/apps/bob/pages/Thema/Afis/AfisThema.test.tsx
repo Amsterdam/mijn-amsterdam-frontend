@@ -177,7 +177,6 @@ describe('<Afis />', () => {
   });
 });
 
-/** Invoices as the server returns them for a vestiging: links point into the vestiging. */
 function facturenInVestiging(
   vestigingId: string
 ): AfisFacturenOverviewResponse {
@@ -259,7 +258,6 @@ function breadcrumbs() {
   return within(documentScreen.getByRole('navigation', { name: 'Kruimelpad' }));
 }
 
-/** The hrefs of the breadcrumb trail, without the hidden link to the current page. */
 function breadcrumbHrefs() {
   const links = breadcrumbs().getAllByRole('link');
   return links.slice(0, -1).map((link) => link.getAttribute('href'));
@@ -314,12 +312,10 @@ describe('<Afis /> for commercial users', () => {
         'href',
         '/facturen-en-betalen/vestiging/onbekend'
       );
-      // Unavailable counts are never shown as zero, and the page says why.
       expect(screen.getAllByText('Niet beschikbaar')).toHaveLength(2);
       expect(
         screen.getByText('Niet alle gegevens beschikbaar')
       ).toBeInTheDocument();
-      // No invoices are shown before a vestiging is chosen.
       expect(screen.queryByText('Company A')).not.toBeInTheDocument();
     }
   );
@@ -440,7 +436,6 @@ describe('<Afis /> for commercial users', () => {
     expect(
       await screen.findByRole('heading', { name: 'Factuurgegevens F001' })
     ).toBeInTheDocument();
-    // Breadcrumbs keep the selection page and the vestiging.
     expect(
       breadcrumbs().getByRole('link', { name: themaConfig.title })
     ).toHaveAttribute('href', '/facturen-en-betalen');

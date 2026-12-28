@@ -115,6 +115,7 @@ export function AfisBetaalVoorkeuren() {
     belastingenLinkListItem,
     showMultipleVestigingenDisclaimer,
   } = useAfisThemaData();
+
   useHTMLDocumentTitle(themaConfig.detailPageBetaalvoorkeuren.route);
 
   const {
@@ -136,6 +137,7 @@ export function AfisBetaalVoorkeuren() {
   } = useAfisEMandatesApi();
 
   const payloadStorage = useSignRequestPayloadStorage();
+
   const isLoadingAllAPis =
     isThemaPaginaLoading ||
     isLoadingBusinessPartnerDetails ||

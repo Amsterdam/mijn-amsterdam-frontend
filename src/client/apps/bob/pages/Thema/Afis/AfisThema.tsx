@@ -14,14 +14,11 @@ import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
 import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
-import {
-  AFIS_VESTIGING_ONBEKEND_TITLE,
-  getAfisVestigingPath,
-} from './Afis-thema-config.ts';
+import { getAfisVestigingPath } from './Afis-thema-config.ts';
 import { AfisFacturenTables } from './AfisFacturenTables.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
-import { useAfisVestigingenData } from './useAfisVestiging.hook.tsx';
+import { useAfisVestigingenData } from './useAfisVestigingenData.hook.ts';
 
 function AfisMultipleVestigingenDisclaimer() {
   return (
@@ -130,13 +127,13 @@ function AfisVestigingHeader() {
     return null;
   }
 
-  if (vestiging.title === AFIS_VESTIGING_ONBEKEND_TITLE) {
-    return 'U bekijkt de overige facturen.';
-  }
-
   return (
     <Paragraph className="ams-mb-m">
-      <strong>Vestigingsnummer {vestiging.vestigingsnummer}</strong>
+      {vestiging.vestigingsnummer ? (
+        <strong>Vestigingsnummer {vestiging.vestigingsnummer}</strong>
+      ) : (
+        'U bekijkt de overige facturen.'
+      )}
     </Paragraph>
   );
 }

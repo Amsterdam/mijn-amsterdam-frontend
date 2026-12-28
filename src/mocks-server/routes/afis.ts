@@ -181,16 +181,14 @@ export const routes = defineMockRoutes([
     handler: {
       type: 'middleware',
       middleware: (req, res) => {
-        const businessPartnerId =
-          queryValue(req.query.$filter)
-            .match(/^BusinessPartner\s+eq\s+'(\d+)'$/)?.[1]
-            .replace(/^0+/, '') || null;
+        const businessPartnerId = queryValue(req.query.$filter).match(
+          /^BusinessPartner\s+eq\s+'(\d+)'$/
+        )?.[1];
         const entry = BUSINESSPARTNERS.feed.entry.filter(
           (partner) =>
-            String(partner.content.properties.BusinessPartner).replace(
-              /^0+/,
-              ''
-            ) === businessPartnerId
+            normalizeBusinessPartnerId(
+              partner.content.properties.BusinessPartner
+            ) === normalizeBusinessPartnerId(businessPartnerId)
         );
         return res.send({ feed: { entry } });
       },

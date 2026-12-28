@@ -1,5 +1,5 @@
-import { themaConfig as themaConfigAfis } from '../Afis/Afis-thema-config.ts';
 import { AfisFactuurDetail } from '../Afis/AfisFactuur.tsx';
+import { themaConfig } from './Erfpacht-thema-config.ts';
 import { useErfpachtFacturenData } from './useErfpachtFacturenData.hook.ts';
 
 export function ErfpachtFactuurDetail() {
@@ -8,7 +8,7 @@ export function ErfpachtFactuurDetail() {
   return (
     <AfisFactuurDetail
       facturenData={facturenData}
-      overviewPath={themaConfigAfis.route.path}
+      overviewPath={themaConfig.route.path}
     />
   );
 }

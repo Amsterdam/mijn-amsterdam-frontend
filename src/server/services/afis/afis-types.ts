@@ -77,10 +77,10 @@ export type AfisThemaResponse = {
   isKnown: boolean;
   businessPartnerIdEncrypted: string | null;
   businessPartnerId?: string | null;
+  showMultipleVestigingenDisclaimer?: boolean;
   facturen: AfisFacturenOverviewResponse | null;
   vestigingen?: AfisVestiging[];
   selectionKey?: string;
-  showMultipleVestigingenDisclaimer?: boolean;
 };
 
 export type AfisApiFeedResponseSource<T> = {

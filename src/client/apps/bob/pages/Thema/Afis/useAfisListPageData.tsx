@@ -2,7 +2,7 @@ import type { AfisFactuurStateFrontend } from '../../../../../../server/services
 import { listPageTitle } from './Afis-thema-config.ts';
 import { useAfisFacturenApi } from './useAfisFacturenApi.tsx';
 import type { AfisFacturenData } from './useAfisThemaData.hook.tsx';
-import { useAfisBreadcrumbs } from './useAfisVestiging.hook.tsx';
+import { useAfisBreadcrumbs } from './useAfisVestigingenData.hook.ts';
 
 export function useAfisListPageData(
   state: AfisFactuurStateFrontend,

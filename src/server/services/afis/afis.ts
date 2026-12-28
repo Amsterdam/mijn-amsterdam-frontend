@@ -103,7 +103,7 @@ function transformBusinessPartnerAccounts(
     }));
 }
 
-export async function fetchAfisAccounts(
+async function fetchAfisAccounts(
   authProfileAndToken: AuthProfileAndToken
 ): Promise<ApiResponse<AfisAuthorizedAccount[]>> {
   const { id, sid, profileType, vestigingsnummer } =

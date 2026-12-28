@@ -47,14 +47,14 @@ function AfisEmandateFactuurStatus({
 
 function useFactuurOwnerEMandates(factuur?: AfisFactuurFrontend) {
   const { businessPartnerIdEncrypted } = useAfisFacturenData();
+  const accountContext = factuur?.accountContext;
+  const isBetaalVoorkeurenAccount =
+    !accountContext || accountContext.isPaymentPreferencesAccount;
   // Same reference as betaalvoorkeuren, so both share one cache and a stopped mandate shows here too.
-  const isPaymentPreferencesAccount =
-    !!factuur?.accountContext?.isPaymentPreferencesAccount &&
-    !!businessPartnerIdEncrypted;
-  const ownerEncrypted = isPaymentPreferencesAccount
-    ? businessPartnerIdEncrypted
-    : (factuur?.accountContext?.businessPartnerIdEncrypted ??
-      businessPartnerIdEncrypted);
+  const ownerEncrypted =
+    (isBetaalVoorkeurenAccount && businessPartnerIdEncrypted) ||
+    accountContext?.businessPartnerIdEncrypted ||
+    null;
   const isEnabled =
     themaConfig.featureToggle.emandates.active && !!factuur?.eMandateId;
   const api = useBffApi<AfisEMandateFrontend[]>(
@@ -66,9 +66,7 @@ function useFactuurOwnerEMandates(factuur?: AfisFactuurFrontend) {
     isLoading: api.isLoading || (isEnabled && api.isPristine),
     // Without an owner we cannot look up the mandate, treat it as unavailable rather than inactive.
     isError: api.isError || (isEnabled && !ownerEncrypted),
-    canLinkToEMandate:
-      !factuur?.accountContext ||
-      factuur.accountContext.isPaymentPreferencesAccount,
+    canLinkToEMandate: isBetaalVoorkeurenAccount,
   };
 }
 
@@ -85,7 +83,6 @@ export function useAfisEmandateFactuurReferenceContent(
 
   if (isLoading || isError) {
     return {
-      // Status unknown: neither show the mandate as active nor as stopped.
       isActive: null,
       rows: [
         {

@@ -13,7 +13,7 @@ import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
 import { useIsLoading } from '../../../../../hooks/useIsLoading.ts';
 import { getAfisVestigingPath, themaConfig } from './Afis-thema-config.ts';
-import { useAfisVestigingenData } from './useAfisVestiging.hook.tsx';
+import { useAfisVestigingenData } from './useAfisVestigingenData.hook.ts';
 
 const AFIS_COUNT_NOT_AVAILABLE = 'Niet beschikbaar';
 

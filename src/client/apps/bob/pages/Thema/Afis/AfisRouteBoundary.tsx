@@ -17,11 +17,8 @@ import {
   themaConfig,
 } from './Afis-thema-config.ts';
 import { AfisVestigingSelection } from './AfisVestigingSelection.tsx';
-import { useAfisVestigingenData } from './useAfisVestiging.hook.tsx';
+import { useAfisVestigingenData } from './useAfisVestigingenData.hook.ts';
 
-/**
- * Resolves legacy deep links, selection and invalid vestigingen for both AFIS URL families.
- */
 export function AfisRouteBoundary({ children }: { children: ReactNode }) {
   const {
     AFIS,

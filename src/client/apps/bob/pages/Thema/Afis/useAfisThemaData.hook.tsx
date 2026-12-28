@@ -27,7 +27,7 @@ import { useTransformFacturen } from './useAfisFacturenApi.tsx';
 import {
   useAfisBreadcrumbs,
   useAfisVestigingenData,
-} from './useAfisVestiging.hook.tsx';
+} from './useAfisVestigingenData.hook.ts';
 
 export type AfisFacturenData = {
   themaId: string;

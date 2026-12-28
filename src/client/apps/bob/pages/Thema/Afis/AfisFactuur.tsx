@@ -31,7 +31,7 @@ import {
 import {
   useAfisBreadcrumbs,
   useAfisVestigingenData,
-} from './useAfisVestiging.hook.tsx';
+} from './useAfisVestigingenData.hook.ts';
 
 function hideOpenTermijnStatus(
   termijn: AfisFactuurTermijn

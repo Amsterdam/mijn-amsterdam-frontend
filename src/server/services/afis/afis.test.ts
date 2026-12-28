@@ -7,7 +7,7 @@ import {
 } from '../../../testing/utils.ts';
 import { featureToggle } from '../../config/feature-toggles.ts';
 import { decrypt } from '../../helpers/encrypt-decrypt.ts';
-import { fetchAfisAccounts, fetchIsKnownInAFIS } from './afis.ts';
+import { fetchIsKnownInAFIS } from './afis.ts';
 import { formatBusinessPartnerId } from './afis-helpers.ts';
 
 const BASE_ROUTE = '/afis/RESTAdapter';
@@ -482,14 +482,17 @@ describe('fetchIsKnownInAFIS ', () => {
           ],
         });
 
-      const response = await fetchAfisAccounts(auth);
+      remoteApi.get((uri) => uri.includes('A_BusinessPartner?')).reply(200, {});
+      remoteApi.get(ROUTES.facturen).times(20).reply(200, {});
 
-      expect(response.status).toBe('OK');
-      expect(response.content).toHaveLength(1);
-      expect(response.content?.[0]).toMatchObject({
-        vestigingsnummer: '000038509490',
-        businessPartnerId: formatBusinessPartnerId('113'),
-      });
+      const response = await fetchIsKnownInAFIS(auth);
+
+      expect(response.content?.vestigingen).toHaveLength(1);
+      const [vestiging] = response.content?.vestigingen ?? [];
+      expect(vestiging.vestigingsnummer).toBe('000038509490');
+      expect(
+        decryptPayload(vestiging.businessPartnerIdEncrypted!).businessPartnerId
+      ).toBe(formatBusinessPartnerId('113'));
     });
 
     it.each([undefined, ''])(
@@ -500,11 +503,12 @@ describe('fetchIsKnownInAFIS ', () => {
         remoteApi
           .post(ROUTES.businesspartnerKVK, { KVK: auth.profile.id })
           .reply(200, RESPONSE_BODIES.KVKFound);
+        remoteApi.get(ROUTES.facturen).times(20).reply(200, {});
 
-        const response = await fetchAfisAccounts(auth);
+        const response = await fetchIsKnownInAFIS(auth);
 
         expect(response.status).toBe('OK');
-        expect(response.content).toHaveLength(1);
+        expect(response.content?.vestigingen).toHaveLength(1);
       }
     );
   });

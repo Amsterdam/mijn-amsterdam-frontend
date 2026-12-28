@@ -92,11 +92,10 @@ async function fetchAfisDebiteurnaam(
   const names = responses.map((response) =>
     response.status === 'OK' ? response.content?.fullName?.trim() : null
   );
-  if (names.some((name) => !name)) {
-    return null;
-  }
-  const uniqueNames = new Set(names);
-  return uniqueNames.size === 1 ? (names[0] ?? null) : null;
+  const [firstName] = names;
+  return firstName && names.every((name) => name === firstName)
+    ? firstName
+    : null;
 }
 
 function mergeFacturenResponses(
@@ -172,7 +171,7 @@ function withFactuurContext(
   };
 }
 
-export async function fetchAfisFacturenOverviewForScope(
+async function fetchAfisFacturenOverviewForScope(
   sessionID: SessionID,
   scope: AfisFacturenScopePayload
 ): Promise<ApiResponse<AfisFacturenOverviewResponse>> {
@@ -279,7 +278,7 @@ function getFailedStates(
   );
 }
 
-export function getFacturenCount(
+function getFacturenCount(
   facturen: AfisFacturenOverviewResponse | null,
   failedStates: AfisFactuurStateFrontend[]
 ): AfisFacturenCount {
