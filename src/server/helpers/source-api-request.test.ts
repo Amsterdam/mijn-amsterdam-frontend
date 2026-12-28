@@ -1,3 +1,6 @@
+import type { Readable } from 'node:stream';
+import { text } from 'node:stream/consumers';
+
 import type { Mock, MockInstance } from 'vitest';
 import {
   afterAll,
@@ -284,6 +287,23 @@ describe('requestData', () => {
     expect(cache.get(CACHE_KEY_1)).toBe(null);
 
     mocks.cacheEnabled = true;
+  });
+
+  it('Does not cache streams even when caching is enabled', async () => {
+    const fetchDocument = () =>
+      requestData<Readable>({
+        url: DUMMY_URL,
+        responseType: 'stream',
+        enableCache: true,
+      });
+
+    remoteApi.get('/1').reply(200, 'first stream');
+    const firstResponse = await fetchDocument();
+    expect(await text(firstResponse.content!)).toBe('first stream');
+
+    remoteApi.get('/1').reply(200, 'second stream');
+    const secondResponse = await fetchDocument();
+    expect(await text(secondResponse.content!)).toBe('second stream');
   });
 
   it('A requests is postponed', async () => {
