@@ -289,9 +289,6 @@ describe('requestData', () => {
   });
 
   it('Does not cache streams even when caching is enabled', async () => {
-    remoteApi.get('/1').reply(200, 'first stream');
-    remoteApi.get('/1').reply(200, 'second stream');
-
     const fetchDocument = () =>
       requestData<Readable>({
         url: DUMMY_URL,
@@ -299,9 +296,11 @@ describe('requestData', () => {
         enableCache: true,
       });
 
+    remoteApi.get('/1').reply(200, 'first stream');
     const firstResponse = await fetchDocument();
     expect(firstResponse.content).toBe('first stream');
 
+    remoteApi.get('/1').reply(200, 'second stream');
     const secondResponse = await fetchDocument();
     expect(secondResponse.content).toBe('second stream');
   });
