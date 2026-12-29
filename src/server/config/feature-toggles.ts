@@ -7,6 +7,7 @@ export const featureToggle = {
   'AMSAPP.universalAuth': !IS_PRODUCTION,
   'AMSAPP.universalAuth.servicesAllAccess': !IS_PRODUCTION,
   'AMSAPP.notificationService': true,
+  MIJN_BUURT: !IS_PRODUCTION,
   'BRP.aantalBewonersOpAdresTonen': true,
   'BRP.verblijfplaatshistorie': true,
   'ENABLEU.enableApiRoutesOverAGW': !IS_PRODUCTION,

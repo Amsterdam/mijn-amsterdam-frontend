@@ -1,8 +1,10 @@
 import type { ThemaRoutesConfig } from '../../../universal/types/thema-types.ts';
+import { isEnabled } from '../../apps/bob/config/feature-toggles.ts';
 
 export const themaId = 'BUURT' as const;
 
 export const featureToggle = {
+  active: isEnabled('MIJN_BUURT'),
   // Meldingen dataset op de kaart
   meldingenBuurtActive: true,
   wiorDatasetActive: true,
