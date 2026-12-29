@@ -1,11 +1,7 @@
 import { differenceInYears } from 'date-fns';
-import type { LatLngBoundsLiteral } from 'leaflet';
 
+import { getContainersMapUrl } from '../../../client/apps/bob/pages/Thema/Afval/Afval-helpers.ts';
 import { themaConfig } from '../../../client/apps/bob/pages/Thema/Afval/Afval-thema-config.ts';
-import {
-  featureToggle as buurtFeatureToggle,
-  routeConfig as buurtRouteConfig,
-} from '../../../client/components/MyArea/MyArea-thema-config.ts';
 import {
   apiDependencyError,
   apiSuccessResult,
@@ -37,17 +33,11 @@ const filters = {
   },
 };
 
-const filterQueryParam = encodeURIComponent(JSON.stringify(filters));
+const filtersQueryParam = encodeURIComponent(JSON.stringify(filters));
 
 export async function fetchAdoptableTrashContainerTips(
   authProfileAndToken: AuthProfileAndToken
 ) {
-  if (!buurtFeatureToggle.active) {
-    return apiSuccessResult({
-      tips: [],
-    });
-  }
-
   const BRP = await fetchBrp(authProfileAndToken);
 
   if (!BRP.content?.persoon?.geboortedatum) {
@@ -114,7 +104,14 @@ export async function fetchAdoptableTrashContainerTips(
   );
 
   return apiSuccessResult({
-    tips: filteredFeatures.length ? [buildNotification(age, bbox)] : [],
+    tips: filteredFeatures.length
+      ? [
+          buildNotification(
+            age,
+            getContainersMapUrl({ bbox, filtersQueryParam })
+          ),
+        ]
+      : [],
   });
 }
 
@@ -128,10 +125,7 @@ function determineDescriptionText(age: number): string {
  Wil je liever iets anders doen? Leen dan een afvalgrijper!`;
 }
 
-function buildNotification(
-  age: number,
-  bbox: LatLngBoundsLiteral
-): MyNotification {
+function buildNotification(age: number, mapUrl: string): MyNotification {
   return {
     id: 'adoptable-trash-container-notification',
     datePublished: new Date().toISOString(),
@@ -143,7 +137,7 @@ function buildNotification(
       'U ziet deze tip omdat er bij u in de buurt een afvalcontainer is die u kunt adopteren.',
     description: determineDescriptionText(age),
     link: {
-      to: `${buurtRouteConfig.themaPage.path}?datasetIds=["afvalcontainers"]&filters=${filterQueryParam}&bbox=[[${bbox[0]}],[${bbox[1]}]]`,
+      to: mapUrl,
       title: 'Bekijk de containers op de kaart',
     },
   };

@@ -24,7 +24,6 @@ import { ErrorAlert } from '../../../../../components/Alert/Alert.tsx';
 import { Datalist } from '../../../../../components/Datalist/Datalist.tsx';
 import { LoadingContent } from '../../../../../components/LoadingContent/LoadingContent.tsx';
 import { MaButtonLink } from '../../../../../components/MaLink/MaLink.tsx';
-import { routeConfig as buurtRouteConfig } from '../../../../../components/MyArea/MyArea-thema-config.ts';
 import {
   PageContentCell,
   PageV2,
@@ -36,6 +35,7 @@ import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.
 import { useIsLoading } from '../../../../../hooks/useIsLoading.ts';
 import { useProfileTypeValue } from '../../../../../hooks/useProfileType.ts';
 import styles from './Afval.module.scss';
+import { getContainersMapUrl } from './Afval-helpers.ts';
 import { links, themaConfig } from './Afval-thema-config.ts';
 
 interface InstructionCTAProps {
@@ -366,7 +366,9 @@ export function AfvalThemaPagina() {
             </Heading>
             <LinkList className="ams-mb-m">
               <LinkList.Link
-                href={`${buurtRouteConfig.themaPage.path}?datasetIds=["afvalcontainers"]&zoom=14`}
+                href={getContainersMapUrl({
+                  center: MY_LOCATION.content?.[0]?.latlng,
+                })}
               >
                 Kaart met containers in de buurt
               </LinkList.Link>

@@ -76,19 +76,20 @@ describe('Afvalwijzer service', () => {
     );
   });
 
-  test('getBuurtLink', () => {
+  test('getContainersMapLink', () => {
     const fractionData: Partial<AfvalFractionData> = {
       afvalwijzerFractieCode: 'Textiel',
       afvalwijzerWaar: 'Somewhere in a galaxy far away',
     };
     expect(
-      exportedForTesting.getBuurtLink(fractionData as AfvalFractionData)
-    ).toMatchInlineSnapshot(`
-        {
-          "title": "Somewhere in a galaxy far away",
-          "to": "/buurt?datasetIds=["afvalcontainers"]&zoom=14&filters={"afvalcontainers"%3A{"fractie_omschrijving"%3A{"values"%3A{"Textiel"%3A1}}}}",
-        }
-      `);
+      exportedForTesting.getContainersMapLink(
+        fractionData as AfvalFractionData,
+        null
+      )
+    ).toStrictEqual({
+      title: 'Somewhere in a galaxy far away',
+      to: '/buurt?datasetIds=["afvalcontainers"]&zoom=14&filters={"afvalcontainers"%3A{"fractie_omschrijving"%3A{"values"%3A{"Textiel"%3A1}}}}',
+    });
   });
 
   test('transformFractionData', () => {

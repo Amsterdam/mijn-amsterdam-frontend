@@ -1,6 +1,6 @@
 import type { LatLngLiteral } from 'leaflet';
 
-import { routeConfig as buurtRouteConfig } from '../../../client/components/MyArea/MyArea-thema-config.ts';
+import { getContainersMapUrl } from '../../../client/apps/bob/pages/Thema/Afval/Afval-helpers.ts';
 import type { LinkProps } from '../../../universal/types/App.types.ts';
 import { getApiConfig } from '../../helpers/source-api-helpers.ts';
 import { requestData } from '../../helpers/source-api-request.ts';
@@ -82,9 +82,15 @@ function getHtml(text: string | null, fallbackText?: string): string {
   return fallbackText ?? '';
 }
 
-function getBuurtLink(fractionData: AfvalFractionData): LinkProps {
+function getContainersMapLink(
+  fractionData: AfvalFractionData,
+  centroid: LatLngLiteral | null
+): LinkProps {
   return {
-    to: `${buurtRouteConfig.themaPage.path}?datasetIds=["afvalcontainers"]&zoom=14&filters={"afvalcontainers"%3A{"fractie_omschrijving"%3A{"values"%3A{"${fractionData.afvalwijzerFractieCode}"%3A1}}}}`,
+    to: getContainersMapUrl({
+      center: centroid,
+      filtersQueryParam: `{"afvalcontainers"%3A{"fractie_omschrijving"%3A{"values"%3A{"${fractionData.afvalwijzerFractieCode}"%3A1}}}}`,
+    }),
     title: getText(fractionData.afvalwijzerWaar),
   };
 }
@@ -171,7 +177,7 @@ function transformFractionData(
     waar:
       fractionData.afvalwijzerWaar &&
       url?.startsWith('https://kaart.amsterdam.nl/afvalcontainers')
-        ? getBuurtLink(fractionData)
+        ? getContainersMapLink(fractionData, centroid)
         : fractionData.afvalwijzerWaar,
     opmerking: formatKalenderOpmerking(fractionData),
     kalendermelding: formatKalenderMelding(fractionData),
@@ -228,6 +234,6 @@ export const exportedForTesting = {
   getAfvalPuntKaartUrl,
   getText,
   getHtml,
-  getBuurtLink,
+  getContainersMapLink,
   transformFractionData,
 };
