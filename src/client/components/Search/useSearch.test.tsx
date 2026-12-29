@@ -9,13 +9,13 @@ import { bffApi } from '../../../testing/utils.ts';
 import type { AppState } from '../../../universal/types/App.types.ts';
 import { MockApp } from '../../apps/bob/pages/MockApp.tsx';
 import { routeConfig } from '../MyArea/MyArea-thema-config.ts';
-import * as remoteConfig from './search-config.json' with { type: 'json' };
 import type { ApiBaseItem, ApiSearchConfig } from './search-config.tsx';
 import {
   API_SEARCH_CONFIG_DEFAULT,
   apiSearchConfigs,
   displayLinkToSearchResult,
 } from './search-config.tsx';
+import { searchConfig } from './search-config-entries.ts';
 import {
   generateSearchIndexPageEntries,
   generateSearchIndexPageEntry,
@@ -102,7 +102,7 @@ describe('Search hooks and helpers', () => {
   beforeEach(() => {
     bffApi
       .get('/services/search-config')
-      .reply(200, { content: remoteConfig, status: 'OK' });
+      .reply(200, { content: searchConfig, status: 'OK' });
   });
 
   afterEach(() => {
@@ -245,7 +245,7 @@ describe('Search hooks and helpers', () => {
       (config) => config.stateKey === 'KREFIA'
     )!;
 
-    const remoteConfig = {
+    const searchConfig = {
       keywords: [
         'lening',
         'fibu',
@@ -266,7 +266,7 @@ describe('Search hooks and helpers', () => {
     const pageEntries = generateSearchIndexPageEntries('private', appState, [
       {
         ...config,
-        ...remoteConfig,
+        ...searchConfig,
       },
     ]);
 
@@ -280,7 +280,7 @@ describe('Search hooks and helpers', () => {
       [
         {
           ...config,
-          ...remoteConfig,
+          ...searchConfig,
         },
       ]
     );

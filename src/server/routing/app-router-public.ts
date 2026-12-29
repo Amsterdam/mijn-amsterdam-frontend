@@ -4,6 +4,7 @@ import express from 'express';
 import proxy from 'express-http-proxy';
 
 import { ZAAK_STATUS_ROUTE } from '../../client/apps/bob/pages/ZaakStatus/ZaakStatus-config.ts';
+import { searchConfig } from '../../client/components/Search/search-config-entries.ts';
 import { IS_PRODUCTION } from '../../universal/config/env.ts';
 import {
   DATASETS,
@@ -27,7 +28,6 @@ import {
 } from '../services/buurt/buurt.ts';
 import { getDatasetEndpointConfig } from '../services/buurt/helpers.ts';
 import { loadClusterDatasets } from '../services/buurt/supercluster.ts';
-import { fetchSearchConfig } from '../services/cms/cms-content.ts';
 import { getFooter } from '../services/footer/footer.ts';
 import { fetchActiveServiceAlerts } from '../services/service-alerts/service-alerts.ts';
 import type { QueryParamsServiceAlerts } from '../services/service-alerts/service-alerts.types.ts';
@@ -58,17 +58,9 @@ router.get(BffEndpoints.FOOTER, (_req: Request, res: Response) => {
   return res.json(getFooter());
 });
 
-router.get(
-  BffEndpoints.SEARCH_CONFIG,
-  async (_req: Request, res: Response, next: NextFunction) => {
-    try {
-      const response = await fetchSearchConfig();
-      return res.json(response);
-    } catch (error) {
-      next(error);
-    }
-  }
-);
+router.get(BffEndpoints.SEARCH_CONFIG, (_req: Request, res: Response) => {
+  return res.json(apiSuccessResult(searchConfig));
+});
 
 router.post(
   BffEndpoints.MAP_DATASETS,
