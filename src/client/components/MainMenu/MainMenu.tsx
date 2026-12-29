@@ -9,6 +9,8 @@ import { useProfileTypeValue } from '../../hooks/useProfileType.ts';
 import { useActiveThemaMenuItems } from '../../hooks/useThemaMenuItems.ts';
 import { MainHeaderSecondaryLinks } from '../MainHeader/MainHeader.tsx';
 import { MaLink, MaRouterLink } from '../MaLink/MaLink.tsx';
+import { menuCategoryItem as buurtMenuItem } from '../MyArea/MyArea-routes.ts';
+import { featureToggle as buurtFeatureToggle } from '../MyArea/MyArea-thema-config.ts';
 import { categoryMenuItems } from './MainMenu.constants.ts';
 import styles from './MainMenu.module.scss';
 
@@ -25,6 +27,10 @@ export function MainMenu() {
 
   const visibleCategoryMenuItems = categoryMenuItems.filter((item) => {
     if (item.id === myTipsMenuItem.id && !hasTips) {
+      return false;
+    }
+
+    if (item.id === buurtMenuItem.id && !buurtFeatureToggle.active) {
       return false;
     }
 
