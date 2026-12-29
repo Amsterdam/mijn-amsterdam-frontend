@@ -4,7 +4,7 @@ import { isEnabled } from '../../apps/bob/config/feature-toggles.ts';
 export const themaId = 'BUURT' as const;
 
 export const featureToggle = {
-  active: isEnabled('MIJN_BUURT'),
+  active: isEnabled('MIJN_BUURT.thema'),
   // Meldingen dataset op de kaart
   meldingenBuurtActive: true,
   wiorDatasetActive: true,
