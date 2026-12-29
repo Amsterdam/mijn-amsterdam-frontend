@@ -2,7 +2,10 @@ import { differenceInYears } from 'date-fns';
 import type { LatLngBoundsLiteral } from 'leaflet';
 
 import { themaConfig } from '../../../client/apps/bob/pages/Thema/Afval/Afval-thema-config.ts';
-import { routeConfig as buurtRouteConfig } from '../../../client/components/MyArea/MyArea-thema-config.ts';
+import {
+  featureToggle as buurtFeatureToggle,
+  routeConfig as buurtRouteConfig,
+} from '../../../client/components/MyArea/MyArea-thema-config.ts';
 import {
   apiDependencyError,
   apiSuccessResult,
@@ -39,6 +42,12 @@ const filterQueryParam = encodeURIComponent(JSON.stringify(filters));
 export async function fetchAdoptableTrashContainerTips(
   authProfileAndToken: AuthProfileAndToken
 ) {
+  if (!buurtFeatureToggle.active) {
+    return apiSuccessResult({
+      tips: [],
+    });
+  }
+
   const BRP = await fetchBrp(authProfileAndToken);
 
   if (!BRP.content?.persoon?.geboortedatum) {

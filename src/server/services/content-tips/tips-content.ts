@@ -3,6 +3,7 @@ import { themaConfig as hliThemaConfig } from '../../../client/apps/bob/pages/Th
 import { themaConfig as inkomenThemaConfig } from '../../../client/apps/bob/pages/Thema/Inkomen/Inkomen-thema-config.ts';
 import { themaConfig as profileThemaConfig } from '../../../client/apps/bob/pages/Thema/Profile/Profile-thema-config.ts';
 import { themaConfig as toeristischeVerhuurThemaConfig } from '../../../client/apps/bob/pages/Thema/ToeristischeVerhuur/ToeristischeVerhuur-thema-config.ts';
+import { featureToggle as buurtFeatureToggle } from '../../../client/components/MyArea/MyArea-thema-config.ts';
 import {
   hasBijstandsuitkering,
   hasBnBVergunning,
@@ -31,7 +32,7 @@ const DAYS = 90;
 export const contentTips: ContentTipSource[] = [
   {
     id: 'mijn-10',
-    active: true,
+    active: buurtFeatureToggle.active,
     dateActiveStart: null,
     dateActiveEnd: null,
     datePublished: '2019-08-18',
