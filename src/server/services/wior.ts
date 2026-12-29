@@ -40,6 +40,12 @@ function getNotification(bbox: LatLngBoundsLiteral) {
 export async function fetchWiorNotifications(
   authProfileAndToken: AuthProfileAndToken
 ) {
+  if (!featureToggle.active) {
+    return apiSuccessResult({
+      notifications: [],
+    });
+  }
+
   const datasetId = 'wior';
   const config = datasetEndpoints.wior;
   const filters = {
