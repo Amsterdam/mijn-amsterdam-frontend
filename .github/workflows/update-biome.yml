@@ -1,8 +1,10 @@
-name: Fix Biome updates
+name: Fix safe for biome update
 
 on:
   pull_request:
-    types: [ opened, synchronize ]
+    types: [opened, synchronize]
+    paths:
+      - package.json
 
 permissions:
   contents: read
