@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 
 import { useLocation } from 'react-router';
 
-import { useComponentSize } from '../../hooks/useComponentSize.ts';
 import { useKeyUp } from '../../hooks/useKey.ts';
 import { useDisplayLiveSearch } from '../Search/useSearch.tsx';
 import { useHeaderPanelStore } from './useHeaderPanelStore.ts';
@@ -18,11 +17,6 @@ export function useMainHeaderControl() {
   const isSearchActive = panel === 'search';
   const location = useLocation();
 
-  const [headerElement, setHeaderElement] = useState<HTMLElement | null>(null);
-
-  const { height: headerHeight } = useComponentSize(
-    isMainMenuOpen ? headerElement : null
-  );
   const isDisplayLiveSearch = useDisplayLiveSearch();
 
   const handleMenuOpenChange = useCallback(
@@ -62,10 +56,8 @@ export function useMainHeaderControl() {
   });
 
   return {
-    ref: setHeaderElement,
     isMainMenuOpen,
     isSearchActive,
-    headerHeight,
     closeMenuAndSearch,
     handleMenuOpenChange,
   };

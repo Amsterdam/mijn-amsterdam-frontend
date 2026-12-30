@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 
 import { categoryMenuItems } from '../MainMenu/MainMenu.constants.ts';
 import { MAIN_MENU_ID } from '../MainMenu/MainMenu.tsx';
 import { MaRouterLink } from '../MaLink/MaLink.tsx';
-import styles from './MainHeader.module.scss';
 import { MainHeader } from './MainHeader.tsx';
 
 const mocks = vi.hoisted(() => ({
@@ -137,11 +136,8 @@ describe('<MainHeader />', () => {
     expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('ignores non-link menu clicks but still closes from the overlay or menu button', () => {
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
-      DOMRect.fromRect({ height: 320 })
-    );
-    const { container } = renderMainHeader({
+  it('ignores non-link menu clicks but still closes from the menu button', () => {
+    renderMainHeader({
       isProduction: true,
       isAuthenticated: true,
     });
@@ -160,60 +156,8 @@ describe('<MainHeader />', () => {
     fireEvent.click(menu);
     expect(menuButton).toHaveAttribute('aria-expanded', 'true');
 
-    const overlay = container.querySelector(`.${styles.MainMenuOverlay}`);
-    assert(overlay);
-    fireEvent.click(overlay);
-    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-
-    fireEvent.click(menuButton);
     fireEvent.click(menuButton);
     expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('positions the overlay immediately on opening and follows later resizes', () => {
-    let headerHeight = 320;
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
-      function (this: HTMLElement) {
-        const isExpanded = this.querySelector('[aria-expanded="true"]');
-        return DOMRect.fromRect({ height: isExpanded ? headerHeight : 115 });
-      }
-    );
-    const notifyResize = vi.fn<() => void>();
-    vi.stubGlobal(
-      'ResizeObserver',
-      class extends ResizeObserver {
-        constructor(callback: ResizeObserverCallback) {
-          super(callback);
-          notifyResize.mockImplementation(() => callback([], this));
-        }
-      }
-    );
-
-    const { container } = renderMainHeader({
-      isProduction: true,
-      isAuthenticated: true,
-    });
-    const menuButton = screen.getByRole('button', {
-      hidden: true,
-      expanded: false,
-    });
-    fireEvent.click(menuButton);
-
-    const overlay = container.querySelector(`.${styles.MainMenuOverlay}`);
-    expect(overlay).toHaveStyle({ top: '320px' });
-
-    headerHeight = 480;
-    act(() => notifyResize());
-
-    expect(overlay).toHaveStyle({ top: '480px' });
-
-    fireEvent.click(menuButton);
-    headerHeight = 400;
-    fireEvent.click(menuButton);
-
-    expect(container.querySelector(`.${styles.MainMenuOverlay}`)).toHaveStyle({
-      top: '400px',
-    });
   });
 
   it('switches between menu and search without opening both', () => {
