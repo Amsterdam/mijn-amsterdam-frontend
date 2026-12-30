@@ -25,7 +25,10 @@ import {
   useAppStateReady,
 } from '../../hooks/useAppStateStore.ts';
 import { useProfileTypeValue } from '../../hooks/useProfileType.ts';
-import { useHeaderPanelStore } from '../MainHeader/useHeaderPanelStore.ts';
+import {
+  type HeaderPanel,
+  useHeaderPanelStore,
+} from '../MainHeader/useHeaderPanelStore.ts';
 import { routeConfig as buurtRouteConfig } from '../MyArea/MyArea-thema-config.ts';
 import styles from './Search.module.scss';
 import {
@@ -404,10 +407,10 @@ export function useDisplayLiveSearch() {
 
 export function useSearchOnPage(): {
   isSearchActive: boolean;
-  closeSearch: () => void;
+  closePanel: (panel: HeaderPanel) => void;
   isDisplayLiveSearch: boolean;
 } {
-  const { panel, closeSearch } = useHeaderPanelStore();
+  const { panel, closePanel } = useHeaderPanelStore();
   const isSearchActive = panel === 'search';
   const isDisplayLiveSearch = useDisplayLiveSearch();
 
@@ -421,7 +424,7 @@ export function useSearchOnPage(): {
 
   return {
     isSearchActive,
-    closeSearch,
+    closePanel,
     isDisplayLiveSearch,
   };
 }

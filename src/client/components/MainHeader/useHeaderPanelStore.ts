@@ -1,29 +1,24 @@
 import { create } from 'zustand';
 
-type HeaderPanel = 'closed' | 'menu' | 'search';
+export type HeaderPanel = 'menu' | 'search';
 
 type HeaderPanelStore = {
-  panel: HeaderPanel;
-  openMenu: () => void;
-  openSearch: () => void;
-  toggleSearch: () => void;
-  closeMenu: () => void;
-  closeSearch: () => void;
+  panel: HeaderPanel | null;
+  openPanel: (panel: HeaderPanel) => void;
+  closePanel: (panel: HeaderPanel) => void;
+  togglePanel: (panel: HeaderPanel) => void;
   close: () => void;
 };
 
 export const useHeaderPanelStore = create<HeaderPanelStore>((set) => ({
-  panel: 'closed',
-  openMenu: () => set({ panel: 'menu' }),
-  openSearch: () => set({ panel: 'search' }),
-  toggleSearch: () =>
+  panel: null,
+  openPanel: (panel) =>
+    set((state) => (state.panel === panel ? state : { panel })),
+  closePanel: (panel) =>
+    set((state) => (state.panel !== panel ? state : { panel: null })),
+  togglePanel: (panel) =>
     set((state) => ({
-      panel: state.panel === 'search' ? 'closed' : 'search',
+      panel: state.panel !== panel ? panel : null,
     })),
-  closeMenu: () =>
-    set((state) => (state.panel === 'menu' ? { panel: 'closed' } : state)),
-  // Search also closes on unmount, which must not close a newly opened menu.
-  closeSearch: () =>
-    set((state) => (state.panel === 'search' ? { panel: 'closed' } : state)),
-  close: () => set({ panel: 'closed' }),
+  close: () => set(() => ({ panel: null })),
 }));

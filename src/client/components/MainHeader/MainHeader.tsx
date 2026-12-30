@@ -83,7 +83,7 @@ export function MainHeaderSecondaryLinks({
 }
 
 function MainHeaderLinks() {
-  const { panel, toggleSearch } = useHeaderPanelStore();
+  const { panel, togglePanel } = useHeaderPanelStore();
   const isSearchActive = panel === 'search';
   const isDisplayLiveSearch = useDisplayLiveSearch();
   const isPhoneScreen = useSmallScreen();
@@ -108,7 +108,7 @@ function MainHeaderLinks() {
             )}
             onClick={(e) => {
               e.preventDefault();
-              toggleSearch();
+              togglePanel('search');
             }}
             href={SearchPageRoute.route}
           >
@@ -122,15 +122,14 @@ function MainHeaderLinks() {
 }
 
 function MainHeaderSearch() {
-  const { isSearchActive, closeSearch, isDisplayLiveSearch } =
-    useSearchOnPage();
+  const { isSearchActive, closePanel, isDisplayLiveSearch } = useSearchOnPage();
 
   return (
     isDisplayLiveSearch &&
     isSearchActive && (
       <div className={styles.SearchBarWrap}>
         <Search
-          onFinish={closeSearch}
+          onFinish={() => closePanel('search')}
           className={styles.SearchBar}
           inPage={true}
         />

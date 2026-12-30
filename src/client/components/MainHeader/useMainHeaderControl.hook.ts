@@ -10,9 +10,8 @@ import { useHeaderPanelStore } from './useHeaderPanelStore.ts';
 export function useMainHeaderControl() {
   const {
     panel,
-    openMenu,
-    openSearch,
-    closeMenu,
+    openPanel,
+    closePanel,
     close: closeMenuAndSearch,
   } = useHeaderPanelStore();
   const isMainMenuOpen = panel === 'menu';
@@ -29,12 +28,12 @@ export function useMainHeaderControl() {
   const onMenuOpenChange = useCallback(
     (isOpen: boolean) => {
       if (isOpen) {
-        openMenu();
+        openPanel('menu');
       } else {
-        closeMenu();
+        closePanel('menu');
       }
     },
-    [openMenu, closeMenu]
+    [openPanel, closePanel]
   );
 
   useKeyUp((event) => {
@@ -58,7 +57,7 @@ export function useMainHeaderControl() {
         ['INPUT', 'TEXTAREA'].includes(event.target.tagName)
       )
     ) {
-      openSearch();
+      openPanel('search');
     }
   });
 
