@@ -36,3 +36,9 @@ updates:
         update-types:
           - "minor"
           - "patch"
+      development-dependency-security:
+        applies-to: "security-updates"
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
