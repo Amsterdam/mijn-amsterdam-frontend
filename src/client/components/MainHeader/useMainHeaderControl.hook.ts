@@ -25,7 +25,7 @@ export function useMainHeaderControl() {
   );
   const isDisplayLiveSearch = useDisplayLiveSearch();
 
-  const onMenuOpenChange = useCallback(
+  const handleMenuOpenChange = useCallback(
     (isOpen: boolean) => {
       if (isOpen) {
         openPanel('menu');
@@ -67,6 +67,6 @@ export function useMainHeaderControl() {
     isSearchActive,
     headerHeight,
     closeMenuAndSearch,
-    onMenuOpenChange,
+    handleMenuOpenChange,
   };
 }

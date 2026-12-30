@@ -172,7 +172,7 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
     isSearchActive,
     closeMenuAndSearch,
     headerHeight,
-    onMenuOpenChange,
+    handleMenuOpenChange,
   } = useMainHeaderControl();
   const navigate = useNavigate();
   const location = useLocation();
@@ -211,7 +211,7 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
         menuItems={isAuthenticated && <MainHeaderLinks />}
         menuButtonText="Menu"
         open={isMainMenuOpen}
-        onOpenChange={onMenuOpenChange}
+        onOpenChange={handleMenuOpenChange}
       >
         {isAuthenticated && <MainMenu onNavigate={closeMenuAndSearch} />}
       </PageHeader>
