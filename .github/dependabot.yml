@@ -31,6 +31,8 @@ updates:
           - "patch"
       development-dependencies:
         dependency-type: "development"
+        exclude-patterns:
+          - "@biomejs/biome"
         update-types:
           - "minor"
           - "patch"
