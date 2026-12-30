@@ -33,10 +33,7 @@ export type GetCaseType<T extends CaseTypeVarenKey> = (typeof caseTypeVaren)[T];
 export type CaseTypeVaren = GetCaseType<CaseTypeVarenKey>;
 
 export type VarenStatus =
-  | 'Ontvangen'
-  | 'In behandeling'
-  | 'Meer informatie nodig'
-  | 'Afgehandeld';
+  'Ontvangen' | 'In behandeling' | 'Meer informatie nodig' | 'Afgehandeld';
 
 export type DecosVarenZaakVergunning = {
   id: string;

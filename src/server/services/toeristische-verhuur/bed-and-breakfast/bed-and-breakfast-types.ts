@@ -11,17 +11,9 @@ export type GetCaseType<T extends keyof typeof caseTypeBedAndBreakfast> =
   (typeof caseTypeBedAndBreakfast)[T];
 
 export type BBVergunningZaakStatus =
-  | 'Ontvangen'
-  | 'In behandeling'
-  | 'Afgehandeld'
-  | 'Verlopen'
-  | null;
+  'Ontvangen' | 'In behandeling' | 'Afgehandeld' | 'Verlopen' | null;
 export type BBVergunningZaakResult =
-  | 'Verleend'
-  | 'Niet verleend'
-  | 'Ingetrokken'
-  | string
-  | null;
+  'Verleend' | 'Niet verleend' | 'Ingetrokken' | string | null;
 
 export type BedAndBreakfastType = PowerBrowserZaakBase & {
   caseType: GetCaseType<'BedAndBreakfast'>;

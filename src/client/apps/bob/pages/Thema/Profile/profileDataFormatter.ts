@@ -14,8 +14,7 @@ type ValueFormatter<V, T, S> = (
 type LabelFormatter<T, S> = (item: T, stateSliceContent?: S) => string;
 
 export type ProfileValueFormatter<V, T, S> =
-  | string
-  | [string | LabelFormatter<T, S>, ValueFormatter<V, T, S>];
+  string | [string | LabelFormatter<T, S>, ValueFormatter<V, T, S>];
 
 export type ProfileLabels<T, S> = {
   [key in keyof T]: ProfileValueFormatter<T[key], T, S>;

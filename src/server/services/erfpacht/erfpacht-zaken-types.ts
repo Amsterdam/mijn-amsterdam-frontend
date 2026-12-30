@@ -56,14 +56,10 @@ export type ZaakStatusSource = {
 };
 
 export type ZaakResultaatSource =
-  | 'Aangegaan'
-  | 'Niet doorgegaan'
-  | SomeOtherString;
+  'Aangegaan' | 'Niet doorgegaan' | SomeOtherString;
 
 export type ZaakResultaatFrontend =
-  | 'Overeenkomst/indicatie'
-  | 'Niet doorgegaan'
-  | SomeOtherString;
+  'Overeenkomst/indicatie' | 'Niet doorgegaan' | SomeOtherString;
 
 export type ZaakStatussenResponseSource = {
   zaakStatussen: ZaakStatusSource[];

@@ -55,8 +55,7 @@ export type VakantieverhuurVergunningFrontend =
   DecosZaakFrontend<DecosVakantieverhuurVergunningaanvraag>;
 
 export type ToeristischeVerhuurVergunning =
-  | BBVergunningFrontend
-  | VakantieverhuurVergunningFrontend;
+  BBVergunningFrontend | VakantieverhuurVergunningFrontend;
 
 export type ToeristischeVerhuur = {
   vakantieverhuurVergunningen: VakantieverhuurVergunningFrontend[];

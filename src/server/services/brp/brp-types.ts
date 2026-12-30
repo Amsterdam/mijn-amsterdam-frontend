@@ -107,10 +107,7 @@ type DatumOnbekend = {
 };
 
 export type DatumSource =
-  | JaarDatum
-  | JaarMaandDatum
-  | VolledigeDatum
-  | DatumOnbekend;
+  JaarDatum | JaarMaandDatum | VolledigeDatum | DatumOnbekend;
 
 export type PersoonBasisSource = {
   naam: NaamSource;
