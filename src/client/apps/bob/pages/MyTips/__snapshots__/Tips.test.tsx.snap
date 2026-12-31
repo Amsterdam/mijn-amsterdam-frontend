@@ -14,7 +14,7 @@ exports[`<TipCard /> > Renders color variant azure 1`] = `
         Tip 1
       </h3>
       <button
-        class="ams-icon-button ams-icon-button--inverse _RemoveButton_59c5aa"
+        class="ams-icon-button ams-icon-button--inverse _MarkTipAsReadButton_59c5aa"
         type="button"
       >
         <span
@@ -63,7 +63,7 @@ exports[`<TipCard /> > Renders color variant green 1`] = `
         Tip 1
       </h3>
       <button
-        class="ams-icon-button ams-icon-button--inverse _RemoveButton_59c5aa"
+        class="ams-icon-button ams-icon-button--inverse _MarkTipAsReadButton_59c5aa"
         type="button"
       >
         <span
@@ -112,7 +112,7 @@ exports[`<TipCard /> > Renders color variant purple 1`] = `
         Tip 1
       </h3>
       <button
-        class="ams-icon-button ams-icon-button--inverse _RemoveButton_59c5aa"
+        class="ams-icon-button ams-icon-button--inverse _MarkTipAsReadButton_59c5aa"
         type="button"
       >
         <span
@@ -161,7 +161,7 @@ exports[`<TipCard /> > Renders correctly 1`] = `
         Tip 1
       </h3>
       <button
-        class="ams-icon-button ams-icon-button--inverse _RemoveButton_59c5aa"
+        class="ams-icon-button ams-icon-button--inverse _MarkTipAsReadButton_59c5aa"
         type="button"
       >
         <span

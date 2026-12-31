@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Heading, IconButton, Paragraph } from '@amsterdam/design-system-react';
 import classNames from 'classnames';
 
+import { themaConfig } from '../../apps/bob/pages/MyTips/MyTips-config.ts';
 import { parseHTML } from '../../helpers/html-react-parse.tsx';
 import { MaLink } from '../MaLink/MaLink.tsx';
 import styles from './TipCard.module.scss';
@@ -56,13 +57,15 @@ export function TipCard({
         >
           {heading}
         </Heading>
-        <IconButton
-          className={styles.RemoveButton}
-          color="inverse"
-          label="Markeer tip als gelezen"
-          size="large"
-          onClick={() => onRead()}
-        />
+        {themaConfig.featureToggle.enableMarkTipAsRead && (
+          <IconButton
+            className={styles.MarkTipAsReadButton}
+            color="inverse"
+            label="Markeer tip als gelezen"
+            size="large"
+            onClick={() => onRead()}
+          />
+        )}
       </div>
       {!isTipShown && (
         <MaLink

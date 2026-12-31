@@ -21,6 +21,7 @@ export const featureToggle = {
   'KLANT_CONTACT.communicatievoorkeuren': !IS_PRODUCTION,
   'KLANT_CONTACT.thema': !IS_PRODUCTION,
   'MELDINGEN.newTipsDesign': !IS_PRODUCTION,
+  'MELDINGEN.newTipsDesign.markAsRead': false,
   'HLI.stadspas.securityCode': true,
   'HLI.stadspas.pcBudgetNormalization': !IS_PRODUCTION,
   'JZD.llvInBehandeling': !IS_PRODUCTION,
