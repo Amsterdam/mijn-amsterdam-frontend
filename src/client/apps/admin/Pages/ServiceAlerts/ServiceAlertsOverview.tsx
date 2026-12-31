@@ -1,7 +1,7 @@
 import { StandaloneLink } from '@amsterdam/design-system-react';
 
 import type { ServiceAlertsOverview } from '../../../../../server/services/service-alerts/service-alerts.types.ts';
-import { defaultDateTimeFormat } from '../../../../../universal/helpers/date.ts';
+import { dateTimeFormatYear } from '../../../../../universal/helpers/date.ts';
 import { MaRouterLink } from '../../../../components/MaLink/MaLink.tsx';
 import { PageContentCell } from '../../../../components/Page/Page.tsx';
 import { ThemaPaginaDataView } from '../../../../components/Thema/ThemaPaginaDataView.tsx';
@@ -44,8 +44,8 @@ function ServiceAlertsTable({
       serviceAlert.displayLocation,
       serviceAlert.themaId
     ),
-    dateStart: defaultDateTimeFormat(serviceAlert.dateStart),
-    dateEnd: defaultDateTimeFormat(serviceAlert.dateEnd),
+    dateStart: dateTimeFormatYear(serviceAlert.dateStart),
+    dateEnd: dateTimeFormatYear(serviceAlert.dateEnd),
   }));
 
   return (

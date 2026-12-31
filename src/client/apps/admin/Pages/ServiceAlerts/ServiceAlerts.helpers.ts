@@ -29,10 +29,10 @@ export function getServiceAlertPreviewPeriod(
   if (
     dateFormat(startDate, 'yyyy-MM-dd') === dateFormat(endDate, 'yyyy-MM-dd')
   ) {
-    return `Getoond op ${dateFormat(startDate, 'EEEE d MMMM')} van ${timeStart} tot ${timeEnd}`;
+    return `Getoond op ${dateFormat(startDate, 'EEEE d MMMM yyyy')} van ${timeStart} tot ${timeEnd} uur.`;
   }
 
-  return `Getoond van ${dateFormat(startDate, 'EEEE d MMMM')} om ${timeStart} tot ${dateFormat(endDate, 'EEEE d MMMM')} om ${timeEnd}`;
+  return `Getoond van ${dateFormat(startDate, 'EEEE d MMMM yyyy')} om ${timeStart} uur tot ${dateFormat(endDate, 'EEEE d MMMM yyyy')} om ${timeEnd} uur.`;
 }
 
 export function getServiceAlertTypeLabel(type: ServiceAlert['type']) {

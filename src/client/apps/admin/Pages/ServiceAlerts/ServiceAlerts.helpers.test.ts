@@ -21,7 +21,7 @@ describe('getServiceAlertPreviewPeriod', () => {
         '13:22'
       )
     ).toBe(
-      'Getoond van maandag 12 februari om 12:22 tot woensdag 14 februari om 13:22'
+      'Getoond van maandag 12 februari 2024 om 12:22 uur tot woensdag 14 februari 2024 om 13:22 uur.'
     );
   });
 
@@ -35,7 +35,7 @@ describe('getServiceAlertPreviewPeriod', () => {
         '12:22',
         '13:22'
       )
-    ).toBe('Getoond op maandag 12 februari van 12:22 tot 13:22');
+    ).toBe('Getoond op maandag 12 februari 2024 van 12:22 tot 13:22 uur.');
   });
 
   it('uses the start date as end date when no end date is selected', () => {
@@ -45,7 +45,7 @@ describe('getServiceAlertPreviewPeriod', () => {
         '12:22',
         '13:22'
       )
-    ).toBe('Getoond op maandag 12 februari van 12:22 tot 13:22');
+    ).toBe('Getoond op maandag 12 februari 2024 van 12:22 tot 13:22 uur.');
   });
 
   it('returns null without a start date', () => {
