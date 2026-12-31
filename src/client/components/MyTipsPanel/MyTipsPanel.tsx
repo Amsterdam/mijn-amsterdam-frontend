@@ -25,6 +25,7 @@ export function MyTipsPanel({ tips }: MyTipsPanelProps) {
       .filter(({ tip }) => !readTipIds.includes(tip.id))
       .slice(0, 3) ?? [];
 
+  // biome-ignore lint/correctness/noUnusedVariables: Will be used once implemented in MIJN-12460
   const markAsRead = (tipId: string) => {
     setReadTipIds((currentIds) =>
       currentIds.includes(tipId) ? currentIds : [...currentIds, tipId]
@@ -46,7 +47,6 @@ export function MyTipsPanel({ tips }: MyTipsPanelProps) {
             description={tip.description}
             heading={tip.title}
             link={tip.link}
-            onRead={() => markAsRead(tip.id)}
             tipReason={tip.tipReason}
           />
         </Grid.Cell>

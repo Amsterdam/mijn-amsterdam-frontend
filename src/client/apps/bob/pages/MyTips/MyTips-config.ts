@@ -7,7 +7,6 @@ export const themaConfig = {
   profileTypes: ['private'],
   featureToggle: {
     enableNewTipsDesign: isEnabled('MELDINGEN.newTipsDesign'),
-    enableMarkTipAsRead: isEnabled('MELDINGEN.newTipsDesign.markAsRead'),
   },
 };
 
