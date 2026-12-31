@@ -1,8 +1,10 @@
 import type { LatLngBoundsLiteral } from 'leaflet';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import type { AfvalFractionCode } from '../../../../../../server/services/afval/afval.types.ts';
 import { featureToggle } from '../../../../../components/MyArea/MyArea-thema-config.ts';
 import { getContainersMapUrl } from './Afval-helpers.ts';
+import { AFVALCONTAINERS_MAP_LAYERS } from './Afval-thema-config.ts';
 
 const BBOX: LatLngBoundsLiteral = [
   [52.3178, 4.9616],
@@ -49,6 +51,31 @@ describe('getContainersMapUrl', () => {
 
     expect(getContainersMapUrl()).toBe(
       'https://kaart.amsterdam.nl/afvalcontainers'
+    );
+  });
+
+  it.each(
+    Object.entries(AFVALCONTAINERS_MAP_LAYERS) as Array<
+      [AfvalFractionCode, string]
+    >
+  )('shows only the %s containers on the city map', (fractionCode, ids) => {
+    setBuurtActive(false);
+
+    expect(
+      getContainersMapUrl({
+        center: { lat: 52.37322, lng: 4.8926 },
+        fractionCode,
+      })
+    ).toBe(
+      `https://kaart.amsterdam.nl/afvalcontainers#16/52.37322/4.8926/brt/${ids}///52.37322,4.8926`
+    );
+  });
+
+  it('keeps the fraction filter without a location', () => {
+    setBuurtActive(false);
+
+    expect(getContainersMapUrl({ fractionCode: 'Glas' })).toBe(
+      'https://kaart.amsterdam.nl/afvalcontainers#12/52.3676842478192/4.90022569871861/brt/12492//'
     );
   });
 });

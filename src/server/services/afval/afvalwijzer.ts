@@ -89,6 +89,7 @@ function getContainersMapLink(
   return {
     to: getContainersMapUrl({
       center: centroid,
+      fractionCode: fractionData.afvalwijzerFractieCode,
       filtersQueryParam: `{"afvalcontainers"%3A{"fractie_omschrijving"%3A{"values"%3A{"${fractionData.afvalwijzerFractieCode}"%3A1}}}}`,
     }),
     title: getText(fractionData.afvalwijzerWaar),

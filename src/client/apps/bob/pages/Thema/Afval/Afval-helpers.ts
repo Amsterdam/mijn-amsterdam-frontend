@@ -1,15 +1,25 @@
 import type { LatLngBoundsLiteral, LatLngLiteral } from 'leaflet';
 
+import type { AfvalFractionCode } from '../../../../../../server/services/afval/afval.types.ts';
+import {
+  DEFAULT_LAT,
+  DEFAULT_LNG,
+} from '../../../../../../universal/config/myarea-datasets.ts';
 import {
   featureToggle as buurtFeatureToggle,
   routeConfig as buurtRouteConfig,
 } from '../../../../../components/MyArea/MyArea-thema-config.ts';
-import { AFVALCONTAINERS_MAP_LAYER_IDS, links } from './Afval-thema-config.ts';
+import {
+  AFVALCONTAINERS_MAP_LAYER_IDS,
+  AFVALCONTAINERS_MAP_LAYERS,
+  links,
+} from './Afval-thema-config.ts';
 
 type ContainersMapOptions = {
   bbox?: LatLngBoundsLiteral;
   center?: LatLngLiteral | null;
   filtersQueryParam?: string;
+  fractionCode?: AfvalFractionCode;
 };
 
 export function getContainersMapUrl(options: ContainersMapOptions = {}) {
@@ -37,15 +47,27 @@ function getBuurtContainersUrl({
   return `${buurtRouteConfig.themaPage.path}?${params.join('&')}`;
 }
 
-function getExternalContainersUrl({ bbox, center }: ContainersMapOptions) {
+function getExternalContainersUrl({
+  bbox,
+  center,
+  fractionCode,
+}: ContainersMapOptions) {
   if (bbox) {
     const [[south, west], [north, east]] = bbox;
     return `${links.AFVALCONTAINERS_KAART}#${south}/${west}/${north}/${east}/brt`;
   }
 
+  const fractionLayerIds =
+    fractionCode && AFVALCONTAINERS_MAP_LAYERS[fractionCode];
+  const layerIds = fractionLayerIds ?? AFVALCONTAINERS_MAP_LAYER_IDS;
+
   if (center) {
     const { lat, lng } = center;
-    return `${links.AFVALCONTAINERS_KAART}#16/${lat}/${lng}/brt/${AFVALCONTAINERS_MAP_LAYER_IDS}///${lat},${lng}`;
+    return `${links.AFVALCONTAINERS_KAART}#16/${lat}/${lng}/brt/${layerIds}///${lat},${lng}`;
+  }
+
+  if (fractionLayerIds) {
+    return `${links.AFVALCONTAINERS_KAART}#12/${DEFAULT_LAT}/${DEFAULT_LNG}/brt/${layerIds}//`;
   }
 
   return links.AFVALCONTAINERS_KAART;

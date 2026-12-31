@@ -1,5 +1,6 @@
 import type { LatLngLiteral } from 'leaflet';
 
+import { featureToggle as buurtFeatureToggle } from '../../../client/components/MyArea/MyArea-thema-config.ts';
 import type { AFVALSourceData, AfvalFractionData } from './afval.types.ts';
 import {
   exportedForTesting,
@@ -90,6 +91,25 @@ describe('Afvalwijzer service', () => {
       title: 'Somewhere in a galaxy far away',
       to: '/buurt?datasetIds=["afvalcontainers"]&zoom=14&filters={"afvalcontainers"%3A{"fractie_omschrijving"%3A{"values"%3A{"Textiel"%3A1}}}}',
     });
+  });
+
+  test('getContainersMapLink with Mijn Buurt disabled', () => {
+    const originalActive = buurtFeatureToggle.active;
+    Object.assign(buurtFeatureToggle, { active: false });
+
+    const fractionData: Partial<AfvalFractionData> = {
+      afvalwijzerFractieCode: 'Glas',
+      afvalwijzerWaar: 'Somewhere in a galaxy far away',
+    };
+    const link = exportedForTesting.getContainersMapLink(
+      fractionData as AfvalFractionData,
+      { lat: 52.37322, lng: 4.8926 }
+    );
+    Object.assign(buurtFeatureToggle, { active: originalActive });
+
+    expect(link.to).toBe(
+      'https://kaart.amsterdam.nl/afvalcontainers#16/52.37322/4.8926/brt/12492///52.37322,4.8926'
+    );
   });
 
   test('transformFractionData', () => {
