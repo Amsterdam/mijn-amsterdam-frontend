@@ -409,12 +409,11 @@ export const apiSearchConfigs: ApiSearchConfig[] = [
         factuur.afzender,
       ]),
     getApiBaseItems: (data: AfisThemaResponse) => {
-      if (data?.facturen) {
-        return Object.values(data.facturen).flatMap(
-          (byState) => byState?.facturen ?? []
-        );
-      }
-      return [];
+      const sources = data.vestigingen ?? [data];
+
+      return sources
+        .flatMap(({ facturen }) => Object.values(facturen ?? {}))
+        .flatMap((byState) => byState?.facturen ?? []);
     },
     displayTitle: (item: AfisFactuurFrontend) => {
       return (term: string) => {
