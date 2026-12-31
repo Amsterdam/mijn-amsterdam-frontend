@@ -8,7 +8,12 @@ import { useAppStateGetter } from '../../hooks/useAppStateStore.ts';
 import { useIsLoading } from '../../hooks/useIsLoading.ts';
 import { useProfileTypeValue } from '../../hooks/useProfileType.ts';
 import { LoadingContent } from '../LoadingContent/LoadingContent.tsx';
-import { routeConfig, themaTitle } from './MyArea-thema-config.ts';
+import { PageContentCell } from '../Page/Page.tsx';
+import {
+  featureToggle,
+  routeConfig,
+  themaTitle,
+} from './MyArea-thema-config.ts';
 import styles from './MyAreaDashboard.module.scss';
 import { MyAreaLoader } from './MyAreaLoader.tsx';
 
@@ -22,23 +27,29 @@ export function MyAreaDashboard() {
   // Check if the Map is nearly scrolled into view
   const mokum = isPrivate ? isMokum(BRP.content) : isMokum(KVK.content);
 
+  if (!featureToggle.active) {
+    return null;
+  }
+
   return (
-    <div ref={ref} className={styles.DashboardMapContainer}>
-      <MyAreaLoader isDashboard={true} />
-      <NavLink className={styles.NavLink} to={routeConfig.themaPage.path}>
-        <span className={styles.NavLinkContentWrap}>
-          <Heading level={3}>{themaTitle}</Heading>
-          {isLoading ? (
-            <LoadingContent barConfig={[['200px', '30px', '20px']]} />
-          ) : (
-            <Paragraph>
-              {mokum
-                ? 'Klik voor een overzicht van gemeentelijke informatie rond uw adres.'
-                : 'Uw adres kan niet worden getoond in Mijn Amsterdam.'}
-            </Paragraph>
-          )}
-        </span>
-      </NavLink>
-    </div>
+    <PageContentCell>
+      <div ref={ref} className={styles.DashboardMapContainer}>
+        <MyAreaLoader isDashboard={true} />
+        <NavLink className={styles.NavLink} to={routeConfig.themaPage.path}>
+          <span className={styles.NavLinkContentWrap}>
+            <Heading level={3}>{themaTitle}</Heading>
+            {isLoading ? (
+              <LoadingContent barConfig={[['200px', '30px', '20px']]} />
+            ) : (
+              <Paragraph>
+                {mokum
+                  ? 'Klik voor een overzicht van gemeentelijke informatie rond uw adres.'
+                  : 'Uw adres kan niet worden getoond in Mijn Amsterdam.'}
+              </Paragraph>
+            )}
+          </span>
+        </NavLink>
+      </div>
+    </PageContentCell>
   );
 }

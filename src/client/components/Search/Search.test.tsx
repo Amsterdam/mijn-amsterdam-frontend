@@ -7,7 +7,7 @@ import { bffApi } from '../../../testing/utils.ts';
 import type { AppState } from '../../../universal/types/App.types.ts';
 import { MockApp } from '../../apps/bob/pages/MockApp.tsx';
 import { Search } from './Search.tsx';
-import * as remoteConfig from './search-config.json' with { type: 'json' };
+import { searchConfig } from './search-config-entries.ts';
 
 const appStateMock = {
   VERGUNNINGEN: {
@@ -41,7 +41,7 @@ vi.mock('react-router', async (importOriginal) => {
 });
 
 function mockSearchConfig() {
-  bffApi.get('/services/search-config').reply(200, { content: remoteConfig });
+  bffApi.get('/services/search-config').reply(200, { content: searchConfig });
 }
 
 function mockSwiftSearch() {

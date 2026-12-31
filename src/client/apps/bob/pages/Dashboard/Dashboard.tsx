@@ -119,11 +119,7 @@ export function Dashboard() {
           <MyThemasPanel isLoading={isMyThemasLoading} items={myThemaItems} />
         </PageContentCell>
         <MyTipsPanel tips={tips ?? []} />
-        {!isPhoneScreen && (
-          <PageContentCell>
-            <MyAreaDashboard />
-          </PageContentCell>
-        )}
+        {!isPhoneScreen && <MyAreaDashboard />}
       </PageV2>
     </>
   );

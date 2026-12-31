@@ -6,7 +6,6 @@ import { themaConfig as themaConfigAfis } from '../../client/apps/bob/pages/Them
 import { themaConfig as themaConfigBodem } from '../../client/apps/bob/pages/Thema/Bodem/Bodem-thema-config.ts';
 import { themaConfig as themaConfigJeugd } from '../../client/apps/bob/pages/Thema/Jeugd/Jeugd-thema-config.ts';
 import { themaConfig as themaConfigToeristischeVerhuur } from '../../client/apps/bob/pages/Thema/ToeristischeVerhuur/ToeristischeVerhuur-thema-config.ts';
-import { IS_DEVELOPMENT } from '../../universal/config/env.ts';
 import { FeatureToggle } from '../../universal/config/feature-toggles.ts';
 import { getCert } from '../helpers/cert.ts';
 import { getFromEnv } from '../helpers/env.ts';
@@ -334,15 +333,6 @@ const ApiConfig_ = {
   SUBSIDIES: {
     url: `${getFromEnv('BFF_SISA_API_ENDPOINT')}`,
     postponeFetch: !FeatureToggle.subsidieActive,
-  },
-  SEARCH_CONFIG: {
-    url: IS_DEVELOPMENT
-      ? `${getFromEnv('BFF_MOCK_API_BASE_URL', false)}/search-config`
-      : // No re-deployment needed when fetching from our repository.
-        'https://raw.githubusercontent.com/Amsterdam/mijn-amsterdam-frontend/main/src/client/components/Search/search-config.json',
-    httpsAgent: new https.Agent({
-      rejectUnauthorized: false, // NOTE: Risk is assessed and tolerable for now because this concerns a request to a trusted source (GH), no sensitive data is involved and no JS code is evaluated.
-    }),
   },
   SMILE: {
     url: `${getFromEnv('BFF_ENABLEU_2_SMILE_ENDPOINT')}`,
