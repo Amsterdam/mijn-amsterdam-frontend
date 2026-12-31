@@ -131,13 +131,11 @@ function vestiging(
     accountCount: 1,
     businessPartnerIdEncrypted: `encrypted-${id}`,
     facturenScopeEncrypted: `scope-${id}`,
-    facturen: failedStates.includes('open')
-      ? null
-      : {
-          open: { state: 'open', count: facturen.length, facturen },
-          afgehandeld: null,
-          overgedragen: null,
-        },
+    facturen: {
+      open: { state: 'open', count: facturen.length, facturen },
+      afgehandeld: null,
+      overgedragen: null,
+    },
     facturenCount: { total: null, open: facturen.length },
     failedStates,
   };

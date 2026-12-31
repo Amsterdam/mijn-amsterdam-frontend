@@ -83,7 +83,7 @@ describe('AfisEMandateDetail', () => {
       accountCount: 1,
       businessPartnerIdEncrypted: 'vestiging-reference',
       facturenScopeEncrypted: 'vestiging-scope',
-      facturen: null,
+      facturen: { open: null, afgehandeld: null, overgedragen: null },
       facturenCount: { total: 0, open: 0 },
       failedStates: [],
     };

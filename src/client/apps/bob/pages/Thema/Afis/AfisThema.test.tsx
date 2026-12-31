@@ -286,7 +286,11 @@ describe('<Afis /> for commercial users', () => {
             facturenCount: { total: 7, open: 4 },
           }),
           createVestiging('onbekend', {
-            facturen: null,
+            facturen: {
+              open: { state: 'open', count: 0, facturen: [] },
+              afgehandeld: { state: 'afgehandeld', count: 0, facturen: [] },
+              overgedragen: { state: 'overgedragen', count: 0, facturen: [] },
+            },
             facturenCount: { total: null, open: null },
             failedStates: ['open', 'afgehandeld', 'overgedragen'],
           }),
