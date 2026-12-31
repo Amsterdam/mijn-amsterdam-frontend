@@ -1,7 +1,12 @@
-import { render, screen } from '@testing-library/react';
-import { BrowserRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import type { ReactNode } from 'react';
 
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, assert, describe, expect, it, vi } from 'vitest';
+
+import { categoryMenuItems } from '../MainMenu/MainMenu.constants.ts';
+import { MAIN_MENU_ID } from '../MainMenu/MainMenu.tsx';
+import { MaRouterLink } from '../MaLink/MaLink.tsx';
 import { MainHeader } from './MainHeader.tsx';
 
 const mocks = vi.hoisted(() => ({
@@ -22,19 +27,29 @@ vi.mock('../../../universal/config/env.ts', async (importOriginal) => ({
 function renderMainHeader({
   isProduction,
   isAuthenticated = false,
+  children,
+  initialPath = '/',
 }: {
   isProduction: boolean;
   isAuthenticated?: boolean;
+  children?: ReactNode;
+  initialPath?: string;
 }) {
   mocks.IS_PRODUCTION = isProduction;
-  render(
-    <BrowserRouter>
+  return render(
+    <MemoryRouter initialEntries={[initialPath]}>
       <MainHeader isAuthenticated={isAuthenticated} />
-    </BrowserRouter>
+      {children}
+    </MemoryRouter>
   );
 }
 
 describe('<MainHeader />', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
   it('Renders unauthenticated header on Dashboard', () => {
     renderMainHeader({ isProduction: false });
 
@@ -64,4 +79,146 @@ describe('<MainHeader />', () => {
       screen.queryByRole('button', { name: 'Toon testdata' })
     ).not.toBeInTheDocument();
   });
+
+  it.each([categoryMenuItems[1], categoryMenuItems[3]])(
+    'closes the menu after clicking a menu link to $to',
+    ({ title }) => {
+      renderMainHeader({ isProduction: true, isAuthenticated: true });
+
+      const menuButton = screen.getByRole('button', {
+        hidden: true,
+        expanded: false,
+      });
+      fireEvent.click(menuButton);
+      expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+
+      fireEvent.click(screen.getByRole('link', { name: title }));
+
+      expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+      fireEvent.click(menuButton);
+      expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+    }
+  );
+
+  it('closes the menu when navigating outside the menu', () => {
+    renderMainHeader({
+      isProduction: true,
+      isAuthenticated: true,
+      children: (
+        <MaRouterLink href="/andere-pagina">Andere pagina</MaRouterLink>
+      ),
+    });
+
+    const menuButton = screen.getByRole('button', {
+      hidden: true,
+      expanded: false,
+    });
+    fireEvent.click(menuButton);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(screen.getByRole('link', { name: 'Andere pagina' }));
+
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes the menu with Escape', () => {
+    renderMainHeader({ isProduction: true, isAuthenticated: true });
+
+    const menuButton = screen.getByRole('button', {
+      hidden: true,
+      expanded: false,
+    });
+    fireEvent.click(menuButton);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.keyUp(window, { key: 'Escape' });
+
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('ignores non-link menu clicks but still closes from the menu button', () => {
+    renderMainHeader({
+      isProduction: true,
+      isAuthenticated: true,
+    });
+    const menuButton = screen.getByRole('button', {
+      hidden: true,
+      expanded: false,
+    });
+    fireEvent.click(menuButton);
+
+    const heading = screen.getByRole('heading', { name: 'Categorieën' });
+    fireEvent.click(heading);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+
+    const menu = heading.closest(`#${MAIN_MENU_ID}`);
+    assert(menu);
+    fireEvent.click(menu);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(menuButton);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('switches between menu and search without opening both', () => {
+    renderMainHeader({
+      isProduction: true,
+      isAuthenticated: true,
+      initialPath: '/alle-berichten',
+    });
+
+    const menuButton = screen.getByRole('button', {
+      hidden: true,
+      expanded: false,
+    });
+    fireEvent.click(menuButton);
+    fireEvent.click(screen.getByRole('link', { name: 'Zoeken' }));
+
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('textbox')).toBeInTheDocument();
+
+    fireEvent.click(menuButton);
+
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Zoeken' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Zoeken sluiten' }));
+
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it.each(['Escape', 'navigation'])(
+    'closes keyboard-activated search on %s',
+    (event) => {
+      renderMainHeader({
+        isProduction: true,
+        isAuthenticated: true,
+        initialPath: '/alle-berichten',
+        children: (
+          <MaRouterLink href="/andere-pagina">Andere pagina</MaRouterLink>
+        ),
+      });
+
+      fireEvent.click(
+        screen.getByRole('button', { hidden: true, expanded: false })
+      );
+      fireEvent.keyUp(window, { key: 'z' });
+
+      expect(screen.getByRole('textbox')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { hidden: true, expanded: false })
+      ).toBeInTheDocument();
+
+      if (event === 'Escape') {
+        fireEvent.keyUp(window, { key: 'Escape' });
+      } else {
+        fireEvent.click(screen.getByRole('link', { name: 'Andere pagina' }));
+      }
+
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(document.body).not.toHaveClass('is-typeAheadActive');
+    }
+  );
 });

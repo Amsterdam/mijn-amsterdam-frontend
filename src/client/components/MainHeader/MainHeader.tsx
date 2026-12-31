@@ -15,13 +15,10 @@ import { useProfileTypeValue } from '../../hooks/useProfileType.ts';
 import { MainMenu } from '../MainMenu/MainMenu.tsx';
 import { MaLink, MaRouterLink } from '../MaLink/MaLink.tsx';
 import { Search } from '../Search/Search.tsx';
-import {
-  useDisplayLiveSearch,
-  useSearchOnPage,
-  useSearchStore,
-} from '../Search/useSearch.tsx';
+import { useDisplayLiveSearch, useSearchOnPage } from '../Search/useSearch.tsx';
 import { HeaderEnvironmentTools } from './HeaderEnvironmentTools.tsx';
 import styles from './MainHeader.module.scss';
+import { useHeaderPanelStore } from './useHeaderPanelStore.ts';
 import { useMainHeaderControl } from './useMainHeaderControl.hook.ts';
 
 export const AmsMainMenuClassname = 'ma-main-header';
@@ -86,7 +83,8 @@ export function MainHeaderSecondaryLinks({
 }
 
 function MainHeaderLinks() {
-  const { isSearchActive, setSearchActive } = useSearchStore();
+  const { panel, togglePanel } = useHeaderPanelStore();
+  const isSearchActive = panel === 'search';
   const isDisplayLiveSearch = useDisplayLiveSearch();
   const isPhoneScreen = useSmallScreen();
   const label = isSearchActive ? 'Zoeken sluiten' : 'Zoeken';
@@ -110,7 +108,7 @@ function MainHeaderLinks() {
             )}
             onClick={(e) => {
               e.preventDefault();
-              setSearchActive(!isSearchActive);
+              togglePanel('search');
             }}
             href={SearchPageRoute.route}
           >
@@ -124,42 +122,18 @@ function MainHeaderLinks() {
 }
 
 function MainHeaderSearch() {
-  const { isSearchActive, setSearchActive, isDisplayLiveSearch } =
-    useSearchOnPage();
+  const { isSearchActive, closePanel, isDisplayLiveSearch } = useSearchOnPage();
 
   return (
     isDisplayLiveSearch &&
     isSearchActive && (
       <div className={styles.SearchBarWrap}>
         <Search
-          onFinish={() => setSearchActive(false)}
+          onFinish={() => closePanel('search')}
           className={styles.SearchBar}
           inPage={true}
         />
       </div>
-    )
-  );
-}
-
-type MainHeaderMenuOverlayProps = {
-  isMainMenuOpen: boolean;
-  headerHeight: number;
-  closeMenuAndSearch: () => void;
-};
-
-function MainHeaderMenuOverlay({
-  isMainMenuOpen,
-  headerHeight,
-  closeMenuAndSearch,
-}: MainHeaderMenuOverlayProps) {
-  return (
-    isMainMenuOpen &&
-    headerHeight !== 0 && (
-      <div
-        onClick={closeMenuAndSearch}
-        style={{ top: headerHeight }}
-        className={styles.MainMenuOverlay}
-      />
     )
   );
 }
@@ -170,11 +144,10 @@ export interface MainHeaderProps {
 
 export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
   const {
-    ref,
     isMainMenuOpen,
     isSearchActive,
     closeMenuAndSearch,
-    headerHeight,
+    handleMenuOpenChange,
   } = useMainHeaderControl();
   const navigate = useNavigate();
   const location = useLocation();
@@ -184,7 +157,6 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
         <HeaderEnvironmentTools isAuthenticated={isAuthenticated} />
       )}
       <PageHeader
-        ref={ref}
         className={AmsMainMenuClassname}
         logoLink={DashboardRoute.route}
         logoAccessibleName="Logo van de gemeente Amsterdam"
@@ -212,14 +184,11 @@ export function MainHeader({ isAuthenticated = false }: MainHeaderProps) {
         brandName="Mijn Amsterdam"
         menuItems={isAuthenticated && <MainHeaderLinks />}
         menuButtonText="Menu"
+        open={isMainMenuOpen}
+        onOpenChange={handleMenuOpenChange}
       >
-        {isAuthenticated && <MainMenu />}
+        {isAuthenticated && <MainMenu onNavigate={closeMenuAndSearch} />}
       </PageHeader>
-      <MainHeaderMenuOverlay
-        isMainMenuOpen={isMainMenuOpen}
-        closeMenuAndSearch={closeMenuAndSearch}
-        headerHeight={headerHeight}
-      />
       {isAuthenticated && <MainHeaderSearch />}
     </>
   );

@@ -14,7 +14,7 @@ import styles from './MainMenu.module.scss';
 
 export const MAIN_MENU_ID = 'main-menu';
 
-export function MainMenu() {
+export function MainMenu({ onNavigate }: { onNavigate: () => void }) {
   const { items } = useActiveThemaMenuItems();
   const isPhoneScreen = useSmallScreen();
   const profileType = useProfileTypeValue();
@@ -32,7 +32,18 @@ export function MainMenu() {
   });
 
   return (
-    <div id={MAIN_MENU_ID} className={styles.MainMenu}>
+    <div
+      id={MAIN_MENU_ID}
+      className={styles.MainMenu}
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest('a[href]')
+        ) {
+          onNavigate();
+        }
+      }}
+    >
       <nav className={styles.NavSection}>
         <Heading level={2}>Thema&apos;s</Heading>
         <div>

@@ -25,6 +25,10 @@ import {
   useAppStateReady,
 } from '../../hooks/useAppStateStore.ts';
 import { useProfileTypeValue } from '../../hooks/useProfileType.ts';
+import {
+  type HeaderPanel,
+  useHeaderPanelStore,
+} from '../MainHeader/useHeaderPanelStore.ts';
 import { routeConfig as buurtRouteConfig } from '../MyArea/MyArea-thema-config.ts';
 import styles from './Search.module.scss';
 import {
@@ -237,8 +241,6 @@ type SearchTermStore = {
   setTerm: (term: string) => void;
   fuseInstance: Fuse<SearchEntry> | null;
   setFuseInstance: (fuseInstance: Fuse<SearchEntry>) => void;
-  isSearchActive: boolean;
-  setSearchActive: (active: boolean) => void;
   results: {
     // Mijn Amsterdam
     ma: SearchEntry[];
@@ -253,8 +255,6 @@ export const useSearchStore = create<SearchTermStore>((set) => ({
   setTerm: (term: string) => set({ term }),
   fuseInstance: null,
   setFuseInstance: (fuseInstance: Fuse<SearchEntry>) => set({ fuseInstance }),
-  isSearchActive: false,
-  setSearchActive: (active: boolean) => set({ isSearchActive: active }),
   results: {
     ma: [],
     am: [],
@@ -407,10 +407,11 @@ export function useDisplayLiveSearch() {
 
 export function useSearchOnPage(): {
   isSearchActive: boolean;
-  setSearchActive: SearchTermStore['setSearchActive'];
+  closePanel: (panel: HeaderPanel) => void;
   isDisplayLiveSearch: boolean;
 } {
-  const { isSearchActive, setSearchActive } = useSearchStore();
+  const { panel, closePanel } = useHeaderPanelStore();
+  const isSearchActive = panel === 'search';
   const isDisplayLiveSearch = useDisplayLiveSearch();
 
   useEffect(() => {
@@ -423,7 +424,7 @@ export function useSearchOnPage(): {
 
   return {
     isSearchActive,
-    setSearchActive,
+    closePanel,
     isDisplayLiveSearch,
   };
 }
