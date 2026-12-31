@@ -125,8 +125,8 @@ export function AfisDisclaimerOvergedragenFacturen() {
 }
 
 function AfisVestigingHeader() {
-  const { vestiging } = useAfisVestigingenData();
-  if (!vestiging) {
+  const { vestiging, hasMultipleVestigingen } = useAfisVestigingenData();
+  if (!vestiging || (!vestiging.vestigingsnummer && !hasMultipleVestigingen)) {
     return null;
   }
 
@@ -154,7 +154,7 @@ function AfisMultipleDebiteurnummersInfo({
     >
       <Paragraph>
         {isOverigeFacturen
-          ? 'Uw overige facturen horen bij meerdere debiteurnummers.'
+          ? 'Deze facturen horen bij meerdere debiteurnummers.'
           : 'Deze vestiging heeft meerdere debiteurnummers.'}{' '}
         Daarom kunt u uw facturatiegegevens en automatische incasso&apos;s hier
         niet bekijken of wijzigen. Stuur voor vragen of wijzigingen een e-mail
@@ -237,7 +237,7 @@ export function AfisThema() {
   return (
     <ThemaPagina
       id={themaId}
-      title={vestiging?.title ?? title}
+      title={vestiging && hasMultipleVestigingen ? vestiging.title : title}
       isError={isThemaPaginaError}
       isPartialError={isPartialError}
       errorAlertContent={pageContentErrorAlert}

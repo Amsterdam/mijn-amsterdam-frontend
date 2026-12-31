@@ -397,11 +397,9 @@ describe('<Afis /> for commercial users', () => {
     });
     expect(await screen.findByText('Company A')).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { name: themaConfig.title })
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Overige facturen' })
+      screen.getByRole('heading', { level: 1, name: themaConfig.title })
     ).toBeInTheDocument();
+    expect(screen.queryByText(/overige facturen/i)).not.toBeInTheDocument();
     expect(breadcrumbHrefs()).toEqual(['/']);
   });
 
@@ -596,8 +594,7 @@ describe('<Afis /> for commercial users', () => {
     ]);
 
     const VESTIGING_TEXT = /Deze vestiging heeft meerdere debiteurnummers/;
-    const OVERIGE_TEXT =
-      /Uw overige facturen horen bij meerdere debiteurnummers/;
+    const OVERIGE_TEXT = /Deze facturen horen bij meerdere debiteurnummers/;
 
     it.each([
       { path: '', vestigingId: VESTIGING_A, text: VESTIGING_TEXT },

@@ -191,7 +191,7 @@ describe('fetchIsKnownInAFIS ', () => {
       expect(response).toStrictEqual(TRANSFORMED_RESPONSES.isNotKnown);
     });
 
-    it('Does a request with KVK and groups the account into the unknown vestiging', async () => {
+    it('Does a request with KVK and has no vestigingen for a single account without a vestigingsnummer', async () => {
       remoteApi
         .post(ROUTES.businesspartnerKVK)
         .reply(200, RESPONSE_BODIES.KVKFound);
@@ -201,25 +201,8 @@ describe('fetchIsKnownInAFIS ', () => {
         getAuthProfileAndToken('commercial')
       );
 
-      expect(response.status).toBe('OK');
-      expect(response.content).toMatchObject({
-        isKnown: true,
-        businessPartnerIdEncrypted: null,
-        facturen: null,
-        signRequestStorageKey: expect.any(String),
-        vestigingen: [
-          {
-            id: 'overige',
-            vestigingsnummer: null,
-            title: 'Overige facturen',
-            accountCount: 1,
-            businessPartnerIdEncrypted: expect.any(String),
-            facturenScopeEncrypted: expect.any(String),
-            facturenCount: { total: 0, open: 0 },
-            failedStates: [],
-          },
-        ],
-      });
+      expect(response).toMatchObject(TRANSFORMED_RESPONSES.isKnown);
+      expect(response.content?.vestigingen).toBeUndefined();
     });
 
     it("Transforms response to '{isKnown: false }' when KVK is not found", async () => {
@@ -258,11 +241,9 @@ describe('fetchIsKnownInAFIS ', () => {
       );
 
       expect(response.content?.isKnown).toBe(true);
-      expect(response.content?.vestigingen).toHaveLength(1);
-      const [vestiging] = response.content?.vestigingen ?? [];
-      expect(decryptPayload(vestiging.facturenScopeEncrypted)).toMatchObject({
-        businessPartnerIds: ['8888888888'],
-      });
+      expect(
+        decryptPayload(response.content?.businessPartnerIdEncrypted ?? '')
+      ).toEqual({ businessPartnerId: '8888888888' });
     });
 
     it('Handles a bad request by returning an AxiosError', async () => {
@@ -507,8 +488,7 @@ describe('fetchIsKnownInAFIS ', () => {
 
         const response = await fetchIsKnownInAFIS(auth);
 
-        expect(response.status).toBe('OK');
-        expect(response.content?.vestigingen).toHaveLength(1);
+        expect(response).toMatchObject(TRANSFORMED_RESPONSES.isKnown);
       }
     );
   });

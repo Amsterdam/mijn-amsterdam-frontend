@@ -233,6 +233,13 @@ export async function fetchIsKnownInAFIS(
   }
 
   if (isEnabled('AFIS.vestigingen')) {
+    const hasSingleAccountWithoutVestiging =
+      accounts.length === 1 && !accounts[0].vestigingsnummer;
+
+    if (hasSingleAccountWithoutVestiging) {
+      return fetchAfisThemaForAccount(authProfileAndToken, accounts[0]);
+    }
+
     return fetchAfisThemaPerVestiging(authProfileAndToken, accounts);
   }
 
