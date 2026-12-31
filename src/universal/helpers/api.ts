@@ -44,9 +44,7 @@ export type ApiResponse_DEPRECATED<T> =
   | ApiPostponeResponse<T>;
 
 export type ApiResponse<T> =
-  | ApiErrorResponse<null>
-  | ApiSuccessResponse<T>
-  | ApiPostponeResponse<null>;
+  ApiErrorResponse<null> | ApiSuccessResponse<T> | ApiPostponeResponse<null>;
 
 export type ApiResponsePromise<T> = Promise<ApiResponse<T>>;
 

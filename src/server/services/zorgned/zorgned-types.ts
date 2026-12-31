@@ -13,8 +13,7 @@ export type TextPartContentTransformer<T> = (
 ) => TextPartContent;
 
 export type TextPartContents<T> =
-  | TextPartContent
-  | TextPartContentTransformer<T>;
+  TextPartContent | TextPartContentTransformer<T>;
 
 export type LeveringsVormConfig = Record<
   LeveringsVormTransformed,
@@ -69,9 +68,7 @@ export type LeveringsVorm = 'zin' | 'pgb' | '';
 export type LeveringsVormTransformed = 'ZIN' | 'PGB' | '';
 
 export type LeveringsVormUitgeschreven =
-  | 'Zorg in natura'
-  | 'Persoonsgebonden budget'
-  | null;
+  'Zorg in natura' | 'Persoonsgebonden budget' | null;
 
 export type ProductSoortCode = string;
 export type ProductIdentificatie = string;
@@ -296,9 +293,7 @@ export interface ZorgnedPerson {
 }
 
 export type ZorgnedApiConfigKey =
-  | 'ZORGNED_WMO'
-  | 'ZORGNED_AV'
-  | 'ZORGNED_LEERLINGENVERVOER';
+  'ZORGNED_WMO' | 'ZORGNED_AV' | 'ZORGNED_LEERLINGENVERVOER';
 
 export interface ZorgnedAanvragenServiceOptions {
   zorgnedApiConfigKey: ZorgnedApiConfigKey;

@@ -10,10 +10,7 @@ export const LOCATION_ZOOM = 15;
 export const MY_AREA_TRACKING_CATEGORY = 'Mijn buurt';
 
 export type FeatureType =
-  | 'Point'
-  | 'Polygon'
-  | 'MultiPolygon'
-  | 'MultiLineString';
+  'Point' | 'Polygon' | 'MultiPolygon' | 'MultiLineString';
 
 export type DatasetCategoryId = string;
 export type DatasetId = string;

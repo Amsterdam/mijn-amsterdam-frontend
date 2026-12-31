@@ -2,13 +2,7 @@ import type { Express, NextFunction, Request, Response } from 'express';
 import type { RouteParameters } from 'express-serve-static-core';
 
 export type MockHttpMethod =
-  | 'GET'
-  | 'POST'
-  | 'PUT'
-  | 'PATCH'
-  | 'DELETE'
-  | 'OPTIONS'
-  | 'HEAD';
+  'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'OPTIONS' | 'HEAD';
 
 export interface MockServerLogger {
   debug(message: string): void;
@@ -40,8 +34,7 @@ export interface MiddlewareHandler<Route extends string = string> {
 }
 
 export type SupportedHandler<Route extends string = string> =
-  | JsonHandler
-  | MiddlewareHandler<Route>;
+  JsonHandler | MiddlewareHandler<Route>;
 
 export interface MockRouteConfig<Route extends string = string> {
   id: string;
@@ -56,5 +49,4 @@ export interface RegisteredMockRouteDefinition
 }
 
 export type MockRouteDefinition =
-  | MockRouteConfig
-  | RegisteredMockRouteDefinition;
+  MockRouteConfig | RegisteredMockRouteDefinition;

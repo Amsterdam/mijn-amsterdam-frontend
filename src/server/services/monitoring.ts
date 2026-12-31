@@ -75,11 +75,7 @@ export function getContextOperationId(
 }
 
 export type Severity =
-  | 'verbose'
-  | 'information'
-  | 'warning'
-  | 'error'
-  | 'critical';
+  'verbose' | 'information' | 'warning' | 'error' | 'critical';
 
 const severityMap: Record<Severity, SeverityLevel> = {
   verbose: SeverityLevel.Verbose,

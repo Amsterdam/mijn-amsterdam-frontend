@@ -44,10 +44,7 @@ type LoodMetingResearchLocationSource = {
 };
 
 export type LoodMetingStatus =
-  | 'Ontvangen'
-  | 'In behandeling'
-  | 'Afgewezen'
-  | 'Afgehandeld';
+  'Ontvangen' | 'In behandeling' | 'Afgewezen' | 'Afgehandeld';
 
 export type LoodMetingDecision = 'Afgewezen' | 'Afgehandeld';
 export type LoodMetingen = LoodMetingFrontend[];

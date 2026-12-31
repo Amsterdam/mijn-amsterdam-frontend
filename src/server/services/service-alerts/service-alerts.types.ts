@@ -59,10 +59,7 @@ export const serviceAlertInput = z
 export type ServiceAlertInput = z.infer<typeof serviceAlertInput>;
 
 type ServiceAlertDateKey =
-  | 'dateStart'
-  | 'dateEnd'
-  | 'dateUpdated'
-  | 'dateCreated';
+  'dateStart' | 'dateEnd' | 'dateUpdated' | 'dateCreated';
 
 export type ServiceAlertsOverview = Array<
   Omit<ServiceAlertRow, ServiceAlertDateKey> &

@@ -3,13 +3,7 @@ import type { LatLngLiteral } from 'leaflet';
 import type { LinkProps } from '../../../universal/types/App.types.ts';
 
 export type AfvalFractionCode =
-  | 'Textiel'
-  | 'Rest'
-  | 'Glas'
-  | 'GA'
-  | 'Plastic'
-  | 'Papier'
-  | 'GFT';
+  'Textiel' | 'Rest' | 'Glas' | 'GA' | 'Plastic' | 'Papier' | 'GFT';
 
 export interface AfvalFractionInformationTransformed {
   titel: string;

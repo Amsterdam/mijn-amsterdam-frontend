@@ -9,11 +9,7 @@ import { IS_DEVELOPMENT } from '../../universal/config/env.ts';
 import { logger } from './logging.ts';
 
 export type Severity =
-  | 'verbose'
-  | 'information'
-  | 'warning'
-  | 'error'
-  | 'critical';
+  'verbose' | 'information' | 'warning' | 'error' | 'critical';
 
 const severityMap: Record<Severity, string> = {
   verbose: 'Verbose',
