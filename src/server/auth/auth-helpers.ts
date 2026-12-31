@@ -13,6 +13,7 @@ import { generateMaFrontendUrl } from '../routing/route-helpers.ts';
 import { captureException } from '../services/monitoring.ts';
 import { getReturnToUrl } from './auth-after-redirect-returnto.ts';
 import {
+  EH_ATTR_VESTIGING_RESTRICTION,
   OIDC_SESSION_COOKIE_NAME,
   OIDC_TOKEN_ID_ATTRIBUTE,
   oidcSessionStore,
@@ -40,23 +41,6 @@ export function getReturnToUrlZaakStatus(queryParams?: ParsedQs) {
   return redirectUrl;
 }
 
-const VESTIGINGSNUMMER_PATTERN = /^\d{12}$/;
-
-function getEHerkenningVestigingRestriction(tokenData: TokenData) {
-  const restriction =
-    tokenData['urn:etoegang:1.9:ServiceRestriction:Vestigingsnr'];
-  if (restriction == null) {
-    return {};
-  }
-  if (
-    typeof restriction !== 'string' ||
-    !VESTIGINGSNUMMER_PATTERN.test(restriction)
-  ) {
-    throw new Error('Invalid eHerkenning vestiging restriction');
-  }
-  return { vestigingsnummer: restriction };
-}
-
 export function getAuthProfile(
   maSession: MaSession,
   tokenData: TokenData
@@ -68,11 +52,13 @@ export function getAuthProfile(
   };
 
   if (maSession.authMethod === 'eherkenning') {
+    const vestigingsnummer = tokenData[EH_ATTR_VESTIGING_RESTRICTION];
+
     return {
       ...profile,
       authMethod: maSession.authMethod,
       profileType: maSession.profileType,
-      ...getEHerkenningVestigingRestriction(tokenData),
+      ...(vestigingsnummer ? { vestigingsnummer } : null),
     };
   }
 

@@ -1,6 +1,8 @@
 import type { Request } from 'express';
 import type { Session } from 'express-openid-connect';
 
+import type { EH_ATTR_VESTIGING_RESTRICTION } from './auth-config.ts';
+
 interface AuthProfileBase {
   id: string; // User id (bsn/kvknr)
   sid: SessionID;
@@ -40,6 +42,7 @@ export interface TokenData {
   aud: string;
   sid: string;
   id: string;
+  [EH_ATTR_VESTIGING_RESTRICTION]?: string;
   [key: string]: unknown;
 }
 
