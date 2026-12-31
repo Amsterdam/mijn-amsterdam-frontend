@@ -1,3 +1,5 @@
+import { isBefore, parseISO } from 'date-fns';
+
 import {
   OPEN_FACTUUR_STATUSES,
   themaConfig,
@@ -14,6 +16,9 @@ import type { AuthProfileAndToken } from '../../auth/auth-types.ts';
 import { sanitizeStringTemplate } from '../../helpers/text.ts';
 import { fetchIsKnownInAFIS } from './afis.ts';
 import type { AfisFactuur } from './afis-types.ts';
+
+const FACTUREN_PER_VESTIGING_NOTIFICATION_DATE_PUBLISHED = '2026-12-31';
+const FACTUREN_PER_VESTIGING_NOTIFICATION_DATE_END = '2028-01-01';
 
 export function createAfisFacturenNotification(
   facturen: AfisFactuur[]
@@ -81,6 +86,29 @@ function createAfisFacturenUnavailableNotification(): MyNotification {
   };
 }
 
+function createAfisFacturenPerVestigingNotification(): MyNotification | null {
+  const isActive = isBefore(
+    new Date(),
+    parseISO(FACTUREN_PER_VESTIGING_NOTIFICATION_DATE_END)
+  );
+
+  if (!isActive) {
+    return null;
+  }
+
+  return {
+    id: 'facturen-per-vestiging-notification',
+    themaID: themaConfig.id,
+    themaTitle: themaConfig.title,
+    title: 'Bekijk uw openstaande facturen per vestiging',
+    description:
+      'U krijgt hier geen melding meer over openstaande facturen, omdat uw bedrijf meerdere vestigingen heeft. Kies een vestiging om te zien welke facturen nog openstaan.',
+    datePublished: FACTUREN_PER_VESTIGING_NOTIFICATION_DATE_PUBLISHED,
+    hideDatePublished: true,
+    link: { to: themaConfig.route.path, title: 'Kies een vestiging' },
+  };
+}
+
 export async function fetchAfisNotifications(
   authProfileAndToken: AuthProfileAndToken
 ) {
@@ -93,7 +121,10 @@ export async function fetchAfisNotifications(
   const vestigingen = afisKnownResponse.content?.vestigingen;
 
   if (vestigingen && vestigingen.length > 1) {
-    return apiSuccessResult({ notifications: [] });
+    const notification = createAfisFacturenPerVestigingNotification();
+    return apiSuccessResult({
+      notifications: notification ? [notification] : [],
+    });
   }
 
   if (vestigingen?.some(({ failedStates }) => failedStates.includes('open'))) {
