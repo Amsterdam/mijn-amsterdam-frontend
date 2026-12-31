@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import merge from 'lodash.merge';
 import { generatePath, type Params } from 'react-router';
+import thenby from 'thenby';
 import type { PartialDeep } from 'type-fest';
 
 import type {
@@ -9,10 +10,13 @@ import type {
   AfisEMandateFrontend,
   AfisFacturenResponse,
   AfisFactuur,
+  AfisFactuurState,
   AfisFactuurStateFrontend,
+  AfisFactuurStatus,
   AfisFactuurTermijn,
   EmandateStatusCode,
 } from '../../../../../../server/services/afis/afis-types.ts';
+import { dateSort } from '../../../../../../universal/helpers/date.ts';
 import type {
   PageConfig,
   ThemaConfigBase,
@@ -94,6 +98,67 @@ export const themaConfig = {
     },
   },
 } as const satisfies AfisThemaConfig;
+
+export const AFIS_VESTIGING_ONBEKEND = 'overige';
+export const AFIS_VESTIGING_ONBEKEND_TITLE = 'Overige facturen';
+export const AFIS_VESTIGING_NEXT_PARAM = 'next';
+
+export const AFIS_FACTUUR_STATES_FRONTEND: AfisFactuurStateFrontend[] = [
+  'open',
+  'afgehandeld',
+  'overgedragen',
+];
+
+const AFIS_VESTIGING_ROUTE_SEGMENT = '/vestiging/:vestiging';
+
+export function toVestigingRoutePattern(path: string) {
+  return path.replace(
+    themaConfig.route.path,
+    `${themaConfig.route.path}${AFIS_VESTIGING_ROUTE_SEGMENT}`
+  );
+}
+
+export const afisVestigingRoutePatterns = {
+  overview: toVestigingRoutePattern(themaConfig.route.path),
+  listPage: toVestigingRoutePattern(themaConfig.listPage.route.path),
+  detailPage: toVestigingRoutePattern(themaConfig.detailPage.route.path),
+  betaalVoorkeuren: toVestigingRoutePattern(
+    themaConfig.detailPageBetaalvoorkeuren.route.path
+  ),
+  eMandate: toVestigingRoutePattern(themaConfig.detailPageEMandate.route.path),
+} as const;
+
+export function getAfisVestigingPath(path: string, vestigingId: string) {
+  if (!path.startsWith(themaConfig.route.path)) {
+    return path;
+  }
+  const vestigingSegment = AFIS_VESTIGING_ROUTE_SEGMENT.replace(
+    ':vestiging',
+    encodeURIComponent(vestigingId)
+  );
+  return `${themaConfig.route.path}${vestigingSegment}${path.slice(themaConfig.route.path.length)}`;
+}
+
+function isPathWithin(path: string, base: string) {
+  const pathLower = path.toLowerCase();
+  return pathLower === base || pathLower.startsWith(`${base}/`);
+}
+
+export function getAfisPathWithinThema(path: string): string | null {
+  const root = themaConfig.route.path;
+  if (!isPathWithin(path, root)) {
+    return null;
+  }
+  return path.slice(root.length);
+}
+
+export function sanitizeAfisNextPath(next: string | null | undefined) {
+  if (!next?.startsWith('/') || next.includes('..') || next.includes('\\')) {
+    return null;
+  }
+  const hasVestiging = isPathWithin(next, '/vestiging');
+  return hasVestiging ? null : next;
+}
 
 // E-Mandates are always recurring and have a default date far in the future!
 export const EMANDATE_ENDDATE_INDICATOR = '9999';
@@ -308,3 +373,33 @@ export const eMandateHistoryDisplayProps: DisplayProps<
     small: ['50%', '0', '50%'],
   },
 };
+
+export const OPEN_FACTUUR_STATUSES: AfisFactuurStatus[] = [
+  'openstaand',
+  'gedeeltelijke-betaling',
+  'herinnering',
+  'handmatig-betalen',
+];
+
+export function sortAfisFacturen(
+  state: AfisFactuurState,
+  facturen: AfisFactuur[]
+): AfisFactuur[] {
+  switch (state) {
+    case 'open':
+      return facturen.sort(
+        thenby
+          .firstBy((factuur: AfisFactuur) =>
+            factuur.status === 'herinnering' ? -1 : 1
+          )
+          .thenBy((factuur: AfisFactuur) =>
+            OPEN_FACTUUR_STATUSES.includes(factuur.status) ? -1 : 1
+          )
+          .thenBy(dateSort('paymentDueDate', 'asc'))
+      );
+    case 'afgehandeld':
+      return facturen.sort(dateSort('debtClearingDate', 'desc'));
+    default:
+      return facturen.sort(dateSort('paymentDueDate', 'asc'));
+  }
+}

@@ -1,6 +1,7 @@
 import type { ConfigParams } from 'express-openid-connect';
 import { auth } from 'express-openid-connect';
 import type expressSession from 'express-session';
+import { decodeJwt } from 'jose';
 import UID from 'uid-safe';
 
 import { FeatureToggle } from '../../universal/config/feature-toggles.ts';
@@ -83,10 +84,32 @@ export const oidcConfigDigid: ConfigParams = {
   },
 };
 
+export const EH_ATTR_VESTIGING_RESTRICTION =
+  'urn:etoegang:1.9:ServiceRestriction:Vestigingsnr';
+
+const EMPTY_OR_VESTIGINGSNUMMER_PATTERN = /^(\d{12})?$/;
+
+function isValidVestigingRestriction(restriction: unknown) {
+  return (
+    typeof restriction === 'string' &&
+    EMPTY_OR_VESTIGINGSNUMMER_PATTERN.test(restriction)
+  );
+}
+
 export const oidcConfigEherkenning: ConfigParams = {
   ...oidcConfigBase,
   clientID: getFromEnv('BFF_OIDC_CLIENT_ID_EHERKENNING', true),
   afterCallback: async (_req, _res, session) => {
+    const tokenData = decodeJwt(session.id_token);
+
+    if (
+      !isValidVestigingRestriction(
+        tokenData[EH_ATTR_VESTIGING_RESTRICTION] ?? ''
+      )
+    ) {
+      throw new Error('Invalid eHerkenning vestiging restriction');
+    }
+
     return {
       ...session,
       TMASessionID: session.sid,

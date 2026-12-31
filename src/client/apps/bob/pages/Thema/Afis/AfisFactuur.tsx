@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Alert, Paragraph } from '@amsterdam/design-system-react';
 import { useParams } from 'react-router';
 
@@ -12,7 +14,6 @@ import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { TableV2 } from '../../../../../components/Table/TableV2.tsx';
 import { ThemaDetailPagina } from '../../../../../components/Thema/ThemaDetailPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
-import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
 import type { AfisFactuurFrontend } from './Afis-thema-config.ts';
 import {
   displayPropsTermijnenTable,
@@ -24,9 +25,13 @@ import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { getDocumentLink } from './useAfisFacturenApi.tsx';
 import { useAfisListPageData } from './useAfisListPageData.tsx';
 import {
-  type AfisFacturenThemaContextParams,
+  type AfisFacturenData,
   useAfisFacturenData,
 } from './useAfisThemaData.hook.tsx';
+import {
+  useAfisBreadcrumbs,
+  useAfisVestigingenData,
+} from './useAfisVestigingenData.hook.ts';
 
 function hideOpenTermijnStatus(
   termijn: AfisFactuurTermijn
@@ -74,25 +79,55 @@ function getTermijnenTable(
 type FactuurDetailContentProps = {
   factuurNummer: AfisFactuurFrontend['factuurNummer'];
   state: AfisFactuurStateFrontend;
-  themaContextParams?: AfisFacturenThemaContextParams;
+  overviewPath: string;
+  selectionPath: string | null;
+  facturenData: AfisFacturenData;
 };
+
+function FactuurNotFound({
+  children,
+  overviewPath,
+  selectionPath,
+}: {
+  children: ReactNode;
+  overviewPath: string;
+  selectionPath: string | null;
+}) {
+  return (
+    <Alert severity="warning" heading="Factuur niet gevonden" headingLevel={2}>
+      <Paragraph className="ams-mb-s">{children}</Paragraph>
+      <Paragraph>
+        <MaRouterLink href={overviewPath}>
+          Ga terug naar het overzicht
+        </MaRouterLink>
+        {selectionPath && (
+          <>
+            {' '}
+            of{' '}
+            <MaRouterLink href={selectionPath}>
+              kies een andere vestiging
+            </MaRouterLink>
+          </>
+        )}
+        .
+      </Paragraph>
+    </Alert>
+  );
+}
 
 function FactuurDetailContent({
   factuurNummer,
   state,
-  themaContextParams,
+  overviewPath,
+  selectionPath,
+  facturenData,
 }: FactuurDetailContentProps) {
-  const { facturen, isListPageLoading } = useAfisListPageData(
-    state,
-    themaContextParams
-  );
+  const { facturen, isListPageLoading, isListPageIncomplete } =
+    useAfisListPageData(state, facturenData);
 
   const factuur = facturen.find((f) => f.factuurNummer === factuurNummer);
 
-  const eMandateRowsets = useAfisEmandateFactuurReferenceContent(
-    factuur?.eMandateId,
-    factuur
-  );
+  const eMandateRowsets = useAfisEmandateFactuurReferenceContent(factuur);
 
   // Wait with rendering the content until the list page data is loaded.
   // Afgehandelde and Overgedragen facturen are loaded on demand. We have to wait with rendering until we know whether the requested factuur exists or not,
@@ -103,16 +138,14 @@ function FactuurDetailContent({
 
   if (!factuur) {
     return (
-      <Alert
-        severity="warning"
-        heading="Factuur niet gevonden"
-        headingLevel={3}
+      <FactuurNotFound
+        overviewPath={overviewPath}
+        selectionPath={selectionPath}
       >
-        We kunnen de gevraagde factuur niet vinden.{' '}
-        <MaRouterLink href={themaConfig.route.path}>
-          Ga terug naar het overzicht
-        </MaRouterLink>
-      </Alert>
+        {isListPageIncomplete
+          ? 'We kunnen de gevraagde factuur nu niet vinden, omdat niet alle facturen beschikbaar zijn. Probeer het later opnieuw.'
+          : 'We kunnen de gevraagde factuur niet vinden.'}
+      </FactuurNotFound>
     );
   }
 
@@ -158,18 +191,24 @@ function FactuurDetailContent({
   return <Datalist rows={rows} />;
 }
 
-type AfisListProps = {
-  themaContextParams?: Omit<AfisFacturenThemaContextParams, 'factuurFilterFn'>;
+type AfisFactuurDetailProps = {
+  facturenData: AfisFacturenData;
+  overviewPath: string;
+  selectionPath?: string | null;
 };
 
-export function AfisFactuur({ themaContextParams }: AfisListProps) {
+export function AfisFactuurDetail({
+  facturenData,
+  overviewPath,
+  selectionPath = null,
+}: AfisFactuurDetailProps) {
   const {
     routeConfigDetailPage,
     themaId,
     isThemaPaginaError,
     isThemaPaginaLoading,
-  } = useAfisFacturenData(themaContextParams);
-  const breadcrumbs = useThemaBreadcrumbs(themaId);
+  } = facturenData;
+  const breadcrumbs = useAfisBreadcrumbs(themaId);
 
   const { factuurNummer, state } = useParams<{
     factuurNummer: AfisFactuurFrontend['factuurNummer'];
@@ -196,7 +235,9 @@ export function AfisFactuur({ themaContextParams }: AfisListProps) {
               <FactuurDetailContent
                 factuurNummer={factuurNummer}
                 state={state}
-                themaContextParams={themaContextParams}
+                overviewPath={overviewPath}
+                selectionPath={selectionPath}
+                facturenData={facturenData}
               />
             </PageContentCell>
             <PageContentCell className="ma-pull-up-margin-l" spanWide={8}>
@@ -210,6 +251,20 @@ export function AfisFactuur({ themaContextParams }: AfisListProps) {
         )
       }
       breadcrumbs={breadcrumbs}
+    />
+  );
+}
+
+export function AfisFactuur() {
+  const facturenData = useAfisFacturenData();
+  const { overviewPath, selectionPath, hasMultipleVestigingen } =
+    useAfisVestigingenData();
+
+  return (
+    <AfisFactuurDetail
+      facturenData={facturenData}
+      overviewPath={overviewPath}
+      selectionPath={hasMultipleVestigingen ? selectionPath : null}
     />
   );
 }

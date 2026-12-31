@@ -21,6 +21,7 @@ import {
   EH_ATTR_INTERMEDIATE_SECONDARY_ID,
   EH_ATTR_PRIMARY_ID,
   EH_ATTR_PRIMARY_ID_LEGACY,
+  EH_ATTR_VESTIGING_RESTRICTION,
   OIDC_SESSION_COOKIE_NAME,
   OIDC_SESSION_MAX_AGE_SECONDS,
 } from './auth-config.ts';
@@ -212,6 +213,41 @@ describe('auth-helpers', () => {
         sid: 'overridden',
       });
     }
+  });
+
+  it('retains the eHerkenning vestiging restriction in the authenticated profile', () => {
+    const profile = getAuthProfile(
+      {
+        authMethod: 'eherkenning',
+        profileType: 'commercial',
+        sid: 'restricted-session',
+      } as MaSession,
+      {
+        [EH_ATTR_PRIMARY_ID]: '69599076',
+        [EH_ATTR_VESTIGING_RESTRICTION]: '000038509490',
+      } as unknown as TokenData
+    );
+
+    expect(profile).toMatchObject({
+      id: '69599076',
+      vestigingsnummer: '000038509490',
+    });
+  });
+
+  it('has no vestiging restriction when the eHerkenning restriction is empty', () => {
+    const profile = getAuthProfile(
+      {
+        authMethod: 'eherkenning',
+        profileType: 'commercial',
+        sid: 'session',
+      } as MaSession,
+      {
+        [EH_ATTR_PRIMARY_ID]: '69599076',
+        [EH_ATTR_VESTIGING_RESTRICTION]: '',
+      } as unknown as TokenData
+    );
+
+    expect(profile).not.toHaveProperty('vestigingsnummer');
   });
 
   describe('createLogoutHandler', async () => {

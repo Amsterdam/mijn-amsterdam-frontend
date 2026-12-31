@@ -1,19 +1,20 @@
+import type { ComponentProps } from 'react';
+
 import { render, screen } from '@testing-library/react';
-import type { Mock } from 'vitest';
 import { describe, expect, it, vi } from 'vitest';
 
 import { MockApp } from '../../MockApp.tsx';
 import { AfisFacturenTables } from './AfisFacturenTables.tsx';
-import {
-  type AfisFacturenThemaContextParams,
-  useAfisFacturenData,
-} from './useAfisThemaData.hook.tsx';
 
-vi.mock('./useAfisThemaData.hook');
+type TablesProps = ComponentProps<typeof AfisFacturenTables>;
+
+function renderTables(props: TablesProps) {
+  render(<MockApp component={() => <AfisFacturenTables {...props} />} />);
+}
 
 describe('AfisFacturenTables', () => {
   it('renders tables based on tableConfig', () => {
-    const mockUseAfisFacturenData = {
+    const props = {
       facturenByState: {
         open: {
           count: 15,
@@ -39,11 +40,9 @@ describe('AfisFacturenTables', () => {
           listPageRoute: '/open',
         },
       },
-    };
+    } as unknown as TablesProps;
 
-    (useAfisFacturenData as Mock).mockReturnValue(mockUseAfisFacturenData);
-
-    render(<MockApp component={AfisFacturenTables} />);
+    renderTables(props);
 
     expect(screen.getByText('Open facturen')).toBeInTheDocument();
     expect(screen.getByText('View More')).toBeInTheDocument();
@@ -53,9 +52,17 @@ describe('AfisFacturenTables', () => {
   });
 
   it('applies filters and mappings to facturen', () => {
-    const mockUseAfisFacturenData = {
+    const props = {
+      states: ['open'],
+      factuurFilterFn: vi.fn((factuur) => factuur.id !== '2'),
+      factuurMapFn: vi.fn((factuur) => ({ ...factuur, mapped: true })),
       facturenByState: {
-        open: { count: 3, facturen: [{ id: 1 }, { id: 2 }, { id: 3 }] },
+        open: { count: 3, facturen: [{ id: '1' }, { id: '2' }, { id: '3' }] },
+      },
+      dependencyErrors: {
+        open: false,
+        afgehandeld: false,
+        overgedragen: false,
       },
       tableConfig: {
         open: {
@@ -66,28 +73,49 @@ describe('AfisFacturenTables', () => {
           listPageRoute: '/open',
         },
       },
-    };
+    } as unknown as TablesProps;
 
-    const themaContextParams = {
-      states: ['open'],
-      factuurFilterFn: vi.fn((factuur) => factuur.id !== 2),
-      factuurMapFn: vi.fn((factuur) => ({ ...factuur, mapped: true })),
-      themaId: 'test-thema',
-    } as unknown as AfisFacturenThemaContextParams;
+    renderTables(props);
 
-    (useAfisFacturenData as Mock).mockReturnValue(mockUseAfisFacturenData);
-
-    render(
-      <MockApp
-        component={() => (
-          <AfisFacturenTables themaContextParams={themaContextParams} />
-        )}
-      />
-    );
-
-    expect(themaContextParams.factuurFilterFn).toHaveBeenCalled();
-    expect(themaContextParams.factuurMapFn).toHaveBeenCalled();
+    expect(props.factuurFilterFn).toHaveBeenCalled();
+    expect(props.factuurMapFn).toHaveBeenCalled();
     expect(screen.getByText('Open facturen')).toBeInTheDocument();
     expect(screen.queryByText('View More')).not.toBeInTheDocument();
+  });
+
+  describe('when facturen could not be retrieved completely', () => {
+    const notice =
+      'Niet alle facturen kunnen nu getoond worden. Probeer het later opnieuw.';
+    const props = {
+      facturenByState: {
+        open: { count: 1, facturen: [{ id: 1 }] },
+      },
+      dependencyErrors: {
+        open: true,
+        afgehandeld: false,
+        overgedragen: false,
+      },
+      tableConfig: {
+        open: {
+          title: 'Open facturen',
+          displayProps: {},
+          maxItems: 5,
+          listPageLinkLabel: 'View More',
+          listPageRoute: '/open',
+        },
+      },
+    } as unknown as TablesProps;
+
+    it('shows a notice when dependencyErrors are passed', () => {
+      renderTables(props);
+
+      expect(screen.getByText(notice)).toBeInTheDocument();
+    });
+
+    it('does not show the notice without dependencyErrors', () => {
+      renderTables({ ...props, dependencyErrors: undefined });
+
+      expect(screen.queryByText(notice)).not.toBeInTheDocument();
+    });
   });
 });

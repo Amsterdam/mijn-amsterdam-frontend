@@ -13,9 +13,11 @@ import { MaButtonRouterLink } from '../../../../../components/MaLink/MaLink.tsx'
 import { PageContentCell } from '../../../../../components/Page/Page.tsx';
 import { ThemaPagina } from '../../../../../components/Thema/ThemaPagina.tsx';
 import { useHTMLDocumentTitle } from '../../../../../hooks/useHTMLDocumentTitle.ts';
+import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
 import { AfisFacturenTables } from './AfisFacturenTables.tsx';
 import { getVragenOverFactuurText } from './AfisVragenOverFactuurLink.tsx';
 import { useAfisThemaData } from './useAfisThemaData.hook.tsx';
+import { useAfisVestigingenData } from './useAfisVestigingenData.hook.ts';
 
 function PageContentTop({
   urlNaarBelastingen,
@@ -26,6 +28,7 @@ function PageContentTop({
 }) {
   return (
     <PageContentCell spanWide={8}>
+      <AfisVestigingHeader />
       {showMultipleVestigingenDisclaimer && (
         <AfisMultipleVestigingenDisclaimer className="ams-mb-m" />
       )}
@@ -121,20 +124,71 @@ export function AfisDisclaimerOvergedragenFacturen() {
   );
 }
 
+function AfisVestigingHeader() {
+  const { vestiging, hasMultipleVestigingen } = useAfisVestigingenData();
+  if (!vestiging || (!vestiging.vestigingsnummer && !hasMultipleVestigingen)) {
+    return null;
+  }
+
+  return (
+    <Paragraph className="ams-mb-m">
+      {vestiging.vestigingsnummer ? (
+        <strong>Vestigingsnummer {vestiging.vestigingsnummer}</strong>
+      ) : (
+        'U bekijkt de overige facturen.'
+      )}
+    </Paragraph>
+  );
+}
+
+function AfisMultipleDebiteurnummersInfo({
+  isOverigeFacturen,
+}: {
+  isOverigeFacturen: boolean;
+}) {
+  return (
+    <Alert
+      className="ams-mb-m"
+      heading="Meerdere debiteurnummers"
+      headingLevel={2}
+    >
+      <Paragraph>
+        {isOverigeFacturen
+          ? 'Deze facturen horen bij meerdere debiteurnummers.'
+          : 'Deze vestiging heeft meerdere debiteurnummers.'}{' '}
+        Daarom kunt u uw facturatiegegevens en automatische incasso&apos;s hier
+        niet bekijken of wijzigen. Stuur voor vragen of wijzigingen een e-mail
+        naar{' '}
+        <Link href="mailto:debiteurenadministratie@amsterdam.nl?subject=Facturatiegegevens wijzigen">
+          debiteurenadministratie@amsterdam.nl
+        </Link>
+        .
+      </Paragraph>
+    </Alert>
+  );
+}
+
 export function AfisThema() {
   const {
     dependencyErrors,
+    facturenByState,
+    facturenTableConfig,
     isThemaPaginaError,
     isThemaPaginaLoading,
     listPageTitle,
     pageLinks,
     belastingenLinkListItem,
-    showMultipleVestigingenDisclaimer,
+    vestiging,
+    hasMultipleVestigingen,
+    hasMultipleDebiteurnummers,
     title,
     themaId,
     themaConfig,
+    showMultipleVestigingenDisclaimer,
+    betaalVoorkeurenPath,
   } = useAfisThemaData();
 
+  const breadcrumbs = useThemaBreadcrumbs(themaConfig.id);
   useHTMLDocumentTitle(themaConfig.route);
 
   const isPartialError = entries(dependencyErrors).some(
@@ -142,23 +196,29 @@ export function AfisThema() {
   );
 
   const pageContentSecondary = (
-    <>
-      <PageContentCell>
-        <Heading level={2}>Automatische incasso</Heading>
-        <Paragraph className="ams-mb-s">
-          Facturatiegegevens bekijken en een automatische incasso instellen.
-        </Paragraph>
-        <MaButtonRouterLink
-          className="ams-mb-m"
-          variant="secondary"
-          href={themaConfig.detailPageBetaalvoorkeuren.route.path}
-        >
-          Ga naar betaalvoorkeuren
-        </MaButtonRouterLink>
+    <PageContentCell>
+      {hasMultipleDebiteurnummers ? (
+        <AfisMultipleDebiteurnummersInfo
+          isOverigeFacturen={!vestiging?.vestigingsnummer}
+        />
+      ) : (
+        <>
+          <Heading level={2}>Automatische incasso</Heading>
+          <Paragraph className="ams-mb-s">
+            Facturatiegegevens bekijken en een automatische incasso instellen.
+          </Paragraph>
+          <MaButtonRouterLink
+            className="ams-mb-m"
+            variant="secondary"
+            href={betaalVoorkeurenPath}
+          >
+            Ga naar betaalvoorkeuren
+          </MaButtonRouterLink>
+        </>
+      )}
 
-        <AfisDisclaimer />
-      </PageContentCell>
-    </>
+      <AfisDisclaimer />
+    </PageContentCell>
   );
 
   const pageContentErrorAlert = (
@@ -177,12 +237,13 @@ export function AfisThema() {
   return (
     <ThemaPagina
       id={themaId}
-      title={title}
+      title={vestiging && hasMultipleVestigingen ? vestiging.title : title}
       isError={isThemaPaginaError}
       isPartialError={isPartialError}
       errorAlertContent={pageContentErrorAlert}
       isLoading={!isThemaPaginaError && isThemaPaginaLoading}
       pageLinks={pageLinks}
+      breadcrumbs={vestiging && hasMultipleVestigingen ? breadcrumbs : []}
       pageContentTop={
         <PageContentTop
           urlNaarBelastingen={belastingenLinkListItem.to}
@@ -193,7 +254,10 @@ export function AfisThema() {
         !showMultipleVestigingenDisclaimer && (
           <>
             {pageContentSecondary}
-            <AfisFacturenTables />
+            <AfisFacturenTables
+              facturenByState={facturenByState}
+              tableConfig={facturenTableConfig}
+            />
           </>
         )
       }

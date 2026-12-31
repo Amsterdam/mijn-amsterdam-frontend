@@ -53,12 +53,34 @@ export type AfisFacturenOverviewResponse = {
   [key in AfisFactuurStateFrontend]: AfisFacturenResponse | null;
 };
 
+export type AfisVestigingId = string;
+
+export type AfisFacturenCount = {
+  total: number | null;
+  open: number | null;
+};
+
+export type AfisVestiging = {
+  id: AfisVestigingId;
+  vestigingsnummer: string | null;
+  name: string | null;
+  title: string;
+  accountCount: number;
+  businessPartnerIdEncrypted: string | null;
+  facturenScopeEncrypted: string;
+  facturen: AfisFacturenOverviewResponse;
+  facturenCount: AfisFacturenCount;
+  failedStates: AfisFactuurStateFrontend[];
+};
+
 export type AfisThemaResponse = {
   isKnown: boolean;
   businessPartnerIdEncrypted: string | null;
   businessPartnerId?: string | null;
   showMultipleVestigingenDisclaimer?: boolean;
   facturen: AfisFacturenOverviewResponse | null;
+  vestigingen?: AfisVestiging[];
+  signRequestStorageKey?: string;
 };
 
 export type AfisApiFeedResponseSource<T> = {
@@ -247,6 +269,13 @@ export type AfisFactuur = {
   documentDownloadLink: string | null;
   statusDescription: string;
   link: LinkProps;
+  vestigingTitle?: string;
+  accountContext?: AfisFactuurAccountContext;
+};
+
+export type AfisFactuurAccountContext = {
+  businessPartnerIdEncrypted: string;
+  isPaymentPreferencesAccount: boolean;
 };
 
 export type AfisFactuurStatus =
@@ -461,6 +490,7 @@ export type EMandateSignRequestPayload = {
   creditorIBAN: AfisEMandateCreditor['iban'];
   businessPartnerId: BusinessPartnerId;
   eMandateSignDate: string;
+  vestigingId?: AfisVestigingId;
 };
 
 export type EMandateSignRequestNotificationPayload = {
@@ -471,6 +501,13 @@ export type EMandateSignRequestNotificationPayload = {
 
 export type BusinessPartnerIdPayload = {
   businessPartnerId: BusinessPartnerId;
+  vestigingId?: AfisVestigingId;
+};
+
+export type AfisFacturenScopePayload = {
+  businessPartnerIds: BusinessPartnerId[];
+  vestigingId?: AfisVestigingId;
+  vestigingTitle?: string;
 };
 
 export type EMandateSignRequestStatusPayload = { paylinkId: string };

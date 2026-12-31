@@ -223,6 +223,39 @@ describe('Search hooks and helpers', () => {
     `);
   });
 
+  test('AFIS search items include the facturen of every vestiging', () => {
+    const afisConfig = apiSearchConfigs.find(
+      ({ stateKey }) => stateKey === 'AFIS'
+    );
+    const factuurA = { factuurNummer: 'A' };
+    const factuurB = { factuurNummer: 'B' };
+    const factuurC = { factuurNummer: 'C' };
+
+    expect(
+      afisConfig?.getApiBaseItems?.({
+        facturen: null,
+        vestigingen: [
+          {
+            facturen: {
+              open: { facturen: [factuurA] },
+              afgehandeld: { facturen: [factuurB] },
+              overgedragen: null,
+            },
+          },
+          { facturen: { open: { facturen: [factuurC] } } },
+        ],
+      })
+    ).toEqual([factuurA, factuurB, factuurC]);
+
+    expect(
+      afisConfig?.getApiBaseItems?.({
+        facturen: { open: { facturen: [factuurA] }, afgehandeld: null },
+      })
+    ).toEqual([factuurA]);
+
+    expect(afisConfig?.getApiBaseItems?.({ facturen: null })).toEqual([]);
+  });
+
   test('generateSearchIndexPageEntries with no content for getApiBaseItems', () => {
     const pageEntries = generateSearchIndexPageEntries(
       'private',

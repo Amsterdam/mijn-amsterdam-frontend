@@ -7,6 +7,12 @@ import AFGEHANDELDE_TERMIJN_FACTUREN from '../fixtures/afis/afgehandeldetermijn-
   type: 'json',
 };
 import ARC_DOC_ID from '../fixtures/afis/arc-doc-id.json' with { type: 'json' };
+import BUSINESSPARTNERS from '../fixtures/afis/businesspartners.json' with {
+  type: 'json',
+};
+import BUSINESSPARTNERS_KVK from '../fixtures/afis/businesspartners-kvk.json' with {
+  type: 'json',
+};
 import DOCUMENT_RESPONSE from '../fixtures/afis/document.json' with {
   type: 'json',
 };
@@ -34,12 +40,64 @@ type MandatesResponse = {
 
 type FacturenResponse = {
   feed: {
-    entry: Array<Record<string, unknown>>;
+    entry: MandateEntry[];
     count?: number;
   };
 };
 
+const accountIds = [
+  ...BUSINESSPARTNERS_KVK.Record.map((record) => record.Zakenpartnernummer),
+  '0000067899',
+];
+
+function normalizeBusinessPartnerId(value: unknown) {
+  return String(value).replace(/^0+(?=\d)/, '');
+}
+
+function accountIdByNumber(number: number) {
+  return accountIds[number % accountIds.length];
+}
+
 const eMandates = E_MANDATES as MandatesResponse;
+for (const [index, { content }] of eMandates.feed.entry.entries()) {
+  content.properties.SndId = accountIdByNumber(index);
+}
+
+function findMandateAccountId(mandateId: unknown) {
+  const mandate = eMandates.feed.entry.find(
+    ({ content }) =>
+      normalizeBusinessPartnerId(content.properties.IMandateId) ===
+      normalizeBusinessPartnerId(mandateId)
+  );
+  return mandate?.content.properties.SndId;
+}
+
+function assignFacturenToAccounts(
+  response: FacturenResponse
+): FacturenResponse {
+  for (const [index, { content }] of response.feed.entry.entries()) {
+    const { SEPAMandate, AccountingDocument } = content.properties;
+    content.properties.Customer =
+      findMandateAccountId(SEPAMandate) ??
+      accountIdByNumber(Number(AccountingDocument) || index);
+  }
+  return response;
+}
+
+const facturenByState: Record<string, FacturenResponse> = {
+  openstaande: assignFacturenToAccounts(
+    OPENSTAANDE_FACTUREN as FacturenResponse
+  ),
+  afgehandelde: assignFacturenToAccounts(
+    AFGEHANDELDE_FACTUREN as FacturenResponse
+  ),
+  afgehandeldetermijn: assignFacturenToAccounts(
+    AFGEHANDELDE_TERMIJN_FACTUREN as FacturenResponse
+  ),
+  overgedragen: assignFacturenToAccounts(
+    OVERGEDRAGEN_FACTUREN as FacturenResponse
+  ),
+};
 
 const BASE = '/afis';
 const REST_BASE = `${BASE}/RESTAdapter`;
@@ -51,6 +109,14 @@ function queryValue(value: unknown): string {
   }
 
   return typeof value === 'string' ? value : '';
+}
+
+function businessPartnerFromFilter(
+  value: unknown,
+  field: 'BusinessPartner' | 'Customer' | 'SndId'
+) {
+  const match = queryValue(value).match(new RegExp(`${field} eq '(\\d+)'`));
+  return match ? normalizeBusinessPartnerId(match[1]) : null;
 }
 
 export const routes = defineMockRoutes([
@@ -89,15 +155,20 @@ export const routes = defineMockRoutes([
     url: `${BASE_URL}/businesspartner/KVK`,
     method: 'POST',
     handler: {
-      type: 'json',
-      status: 200,
-      body: {
-        Record: {
-          KVK: 55555555,
-          Zakenpartnernummer: '8888888888',
-          Blokkade: 'Nee',
-          Gevonden: 'Ja',
-        },
+      type: 'middleware',
+      middleware: (req, res) => {
+        const body = req.body as {
+          KVK?: string | number;
+          Vestigingsnummer?: string;
+        };
+        const records = BUSINESSPARTNERS_KVK.Record.filter(
+          (record) =>
+            (!body.KVK || String(record.KVK) === String(body.KVK)) &&
+            (!body.Vestigingsnummer ||
+              ('Vestigingsnummer' in record &&
+                record.Vestigingsnummer === body.Vestigingsnummer))
+        );
+        return res.send({ Record: records });
       },
     },
   },
@@ -106,24 +177,19 @@ export const routes = defineMockRoutes([
     url: `${BASE_URL}/API/ZAPI_BUSINESS_PARTNER_DET_SRV/A_BusinessPartner`,
     method: 'GET',
     handler: {
-      type: 'json',
-      status: 200,
-      body: {
-        feed: {
-          entry: [
-            {
-              content: {
-                '@type': 'application/xml',
-                properties: {
-                  BusinessPartner: 515177,
-                  BusinessPartnerFullName: 'Gerrit Expeditions BV',
-                  FirstName: 'G.',
-                  LastName: 'Expeditions BV',
-                },
-              },
-            },
-          ],
-        },
+      type: 'middleware',
+      middleware: (req, res) => {
+        const businessPartnerId = businessPartnerFromFilter(
+          req.query.$filter,
+          'BusinessPartner'
+        );
+        const entry = BUSINESSPARTNERS.feed.entry.filter(
+          (partner) =>
+            normalizeBusinessPartnerId(
+              partner.content.properties.BusinessPartner
+            ) === businessPartnerId
+        );
+        return res.send({ feed: { entry } });
       },
     },
   },
@@ -234,15 +300,12 @@ export const routes = defineMockRoutes([
           return res.status(httpConstants.HTTP_STATUS_FORBIDDEN).end();
         }
 
-        const facturenByState: Record<string, FacturenResponse> = {
-          openstaande: OPENSTAANDE_FACTUREN as FacturenResponse,
-          afgehandelde: AFGEHANDELDE_FACTUREN as FacturenResponse,
-          afgehandeldetermijn:
-            AFGEHANDELDE_TERMIJN_FACTUREN as FacturenResponse,
-          overgedragen: OVERGEDRAGEN_FACTUREN as FacturenResponse,
-        };
-
-        let feedEntries = [...facturenByState[stateName].feed.entry];
+        const customer = businessPartnerFromFilter(filterQuery, 'Customer');
+        let feedEntries = facturenByState[stateName].feed.entry.filter(
+          (entry) =>
+            normalizeBusinessPartnerId(entry.content.properties.Customer) ===
+            customer
+        );
         const count = feedEntries.length;
 
         const topValue = Number(queryValue(req.query?.$top));
@@ -298,8 +361,14 @@ export const routes = defineMockRoutes([
     method: 'GET',
     handler: {
       type: 'middleware',
-      middleware: (_req, res) => {
-        return res.send(eMandates);
+      middleware: (req, res) => {
+        const senderId = businessPartnerFromFilter(req.query.$filter, 'SndId');
+        const entry = eMandates.feed.entry.filter(
+          (mandate) =>
+            normalizeBusinessPartnerId(mandate.content.properties.SndId) ===
+            senderId
+        );
+        return res.send({ feed: { entry, count: entry.length } });
       },
     },
   },
@@ -313,11 +382,17 @@ export const routes = defineMockRoutes([
         const body = req.body as Record<string, unknown>;
         const lastMandate =
           eMandates.feed.entry[eMandates.feed.entry.length - 1];
-        const lastId = String(lastMandate.content.properties.IMandateId);
+        const lastId = Math.max(
+          ...eMandates.feed.entry.map((mandate) =>
+            Number(mandate.content.properties.IMandateId)
+          )
+        );
         const existingMandate = eMandates.feed.entry.find(
           (mandate) =>
+            normalizeBusinessPartnerId(mandate.content.properties.SndId) ===
+              normalizeBusinessPartnerId(body.SndId) &&
             String(mandate.content.properties.SndDebtorId) ===
-            String(body.SndDebtorId)
+              String(body.SndDebtorId)
         );
 
         const mandateBase = existingMandate ?? lastMandate;
@@ -329,7 +404,7 @@ export const routes = defineMockRoutes([
             properties: {
               ...mandateBase.content.properties,
               ...body,
-              IMandateId: String(parseInt(lastId, 10) + 1),
+              IMandateId: String(lastId + 1),
               Status: '1',
             },
           },

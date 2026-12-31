@@ -25,6 +25,7 @@ import {
   routes,
 } from './afis-service-config.ts';
 import type {
+  AfisFacturenScopePayload,
   BusinessPartnerIdPayload,
   EMandateLifetimeChangePayload,
   EMandateSignRequestPayload,
@@ -65,9 +66,9 @@ const PAYLOAD_QUERY_PARAM_NAME = 'id';
 
 {
   /**
-   * Fetches Afis Facturen for a given business partner ID.
+   * Fetches Afis Facturen for a given business partner ID or for all accounts of a vestiging.
    */
-  type QueryPayload = BusinessPartnerIdPayload;
+  type QueryPayload = BusinessPartnerIdPayload | AfisFacturenScopePayload;
   type ServiceReturnType = ReturnType<typeof handleFetchAfisFacturen>;
 
   routerProtected.get(

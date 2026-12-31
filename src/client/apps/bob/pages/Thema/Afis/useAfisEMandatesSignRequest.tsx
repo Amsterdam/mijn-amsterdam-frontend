@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { Paragraph } from '@amsterdam/design-system-react';
+import { useParams } from 'react-router';
 
 import type {
   AfisEMandateFrontend,
@@ -8,6 +9,7 @@ import type {
 } from '../../../../../../server/services/afis/afis-types.ts';
 import { useBffApi } from '../../../../../hooks/api/useBffApi.ts';
 import { useLocalStorage } from '../../../../../hooks/storage.hook.ts';
+import { useAppStateStore } from '../../../../../hooks/useAppStateStore.ts';
 import {
   AFIS_EMANDATE_LONG_DURATION_THRESHOLD_MS,
   EMANDATE_SIGN_REQUEST_SUCCESS_STATUSES,
@@ -23,9 +25,17 @@ type AfisEmandateStatusCheckPayload = {
 };
 
 export function useSignRequestPayloadStorage() {
+  const signRequestStorageKey = useAppStateStore(
+    (state) => state.AFIS.content?.signRequestStorageKey
+  );
+  const { vestiging } = useParams<{ vestiging?: string }>();
+  const storageKey =
+    signRequestStorageKey && vestiging
+      ? `afis-emandate-status-check-payload:${signRequestStorageKey}:${vestiging}`
+      : 'afis-emandate-status-check-payload';
   const [payloads, setValue] = useLocalStorage<
     AfisEmandateStatusCheckPayload[]
-  >('afis-emandate-status-check-payload', []);
+  >(storageKey, []);
 
   function get(
     eMandateId: AfisEMandateFrontend['id'],

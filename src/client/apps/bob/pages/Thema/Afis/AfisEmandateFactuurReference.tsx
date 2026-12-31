@@ -6,7 +6,9 @@ import type {
   RowSet,
 } from '../../../../../components/Datalist/Datalist.tsx';
 import { MaRouterLink } from '../../../../../components/MaLink/MaLink.tsx';
+import { useBffApi } from '../../../../../hooks/api/useBffApi.ts';
 import {
+  generateApiUrl,
   getFirstOpenTermijnFactuurDateFormatted,
   getOpenstaandBedragFormatted,
   isFactuurInTermijnen,
@@ -14,8 +16,9 @@ import {
 import {
   type AfisFactuurFrontend,
   EMANDATE_STATUS_ACTIVE,
+  themaConfig,
 } from './Afis-thema-config.ts';
-import { useAfisEMandatesApi } from './useAfisEmandatesApi.tsx';
+import { useAfisFacturenData } from './useAfisThemaData.hook.tsx';
 
 export function AfisEmandateFactuurReference({
   eMandate,
@@ -42,14 +45,62 @@ function AfisEmandateFactuurStatus({
     : `Actief sinds ${eMandate.dateValidFromFormatted}.`;
 }
 
+function useFactuurOwnerEMandates(factuur?: AfisFactuurFrontend) {
+  const { businessPartnerIdEncrypted } = useAfisFacturenData();
+  const accountContext = factuur?.accountContext;
+  const isBetaalVoorkeurenAccount =
+    !accountContext || accountContext.isPaymentPreferencesAccount;
+  // Same reference as betaalvoorkeuren, so both share one cache and a stopped mandate shows here too.
+  const ownerEncrypted =
+    (isBetaalVoorkeurenAccount && businessPartnerIdEncrypted) ||
+    accountContext?.businessPartnerIdEncrypted ||
+    null;
+  const isEnabled =
+    themaConfig.featureToggle.emandates.active && !!factuur?.eMandateId;
+  const api = useBffApi<AfisEMandateFrontend[]>(
+    isEnabled ? generateApiUrl(ownerEncrypted, 'AFIS_EMANDATES') : null,
+    { fetchImmediately: isEnabled }
+  );
+  return {
+    eMandates: api.data?.content ?? [],
+    isLoading: api.isLoading || (isEnabled && api.isPristine),
+    // Without an owner we cannot look up the mandate, treat it as unavailable rather than inactive.
+    isError: api.isError || (isEnabled && !ownerEncrypted),
+    canLinkToEMandate: isBetaalVoorkeurenAccount,
+  };
+}
+
 export function useAfisEmandateFactuurReferenceContent(
-  eMandateId?: AfisFactuurFrontend['eMandateId'],
   factuur?: AfisFactuurFrontend
 ): null | { rows: Array<RowSet | Row>; isActive: boolean | null } {
-  const { eMandates, isEMandatesLoaded } = useAfisEMandatesApi();
+  const { eMandates, isLoading, isError, canLinkToEMandate } =
+    useFactuurOwnerEMandates(factuur);
+  const eMandateId = factuur?.eMandateId;
 
   if (!eMandateId || !factuur) {
     return null;
+  }
+
+  if (isLoading || isError) {
+    return {
+      isActive: null,
+      rows: [
+        {
+          rows: [
+            {
+              label: 'Incassomachtiging kenmerk',
+              content: eMandateId,
+            },
+            {
+              label: 'Incassomachtiging status',
+              content: isLoading
+                ? 'Laden...'
+                : 'Niet beschikbaar. Wij kunnen de status van deze incassomachtiging nu niet tonen.',
+            },
+          ],
+        },
+      ],
+    };
   }
 
   const hasDeelBetalingen = isFactuurInTermijnen(factuur);
@@ -72,20 +123,19 @@ export function useAfisEmandateFactuurReferenceContent(
       ...eMandateHistoric,
     };
   }
-  const isActive = isEMandatesLoaded
-    ? eMandate?.status === EMANDATE_STATUS_ACTIVE
-    : null;
+  const isActive = eMandate?.status === EMANDATE_STATUS_ACTIVE;
 
   const rows: Array<RowSet | Row> = [
     {
       rows: [
         {
           label: 'Incassomachtiging kenmerk',
-          content: eMandate ? (
-            <AfisEmandateFactuurReference eMandate={eMandate} />
-          ) : (
-            eMandateId
-          ),
+          content:
+            eMandate && canLinkToEMandate ? (
+              <AfisEmandateFactuurReference eMandate={eMandate} />
+            ) : (
+              eMandateId
+            ),
         },
         {
           label: 'Incassomachtiging status',

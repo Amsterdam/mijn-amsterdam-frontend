@@ -7,7 +7,6 @@ import type { AfisEMandateFrontend } from '../../../../../../server/services/afi
 import { MaRouterLink } from '../../../../../components/MaLink/MaLink.tsx';
 import { useBffApi } from '../../../../../hooks/api/useBffApi.ts';
 import { useSmallScreen } from '../../../../../hooks/media.hook.ts';
-import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
 import { generateApiUrl } from './Afis-helpers.ts';
 import {
   eMandateTableConfig,
@@ -43,8 +42,14 @@ function mergePayloadIntoEmandateById(
 export function useAfisEMandatesApi() {
   const isSmallScreen = useSmallScreen();
 
-  const { businessPartnerIdEncrypted, themaId, isThemaPaginaLoading } =
-    useAfisThemaData();
+  const {
+    businessPartnerIdEncrypted,
+    themaId,
+    isThemaPaginaLoading,
+    isThemaPaginaError,
+    breadcrumbs: afisBreadcrumbs,
+    betaalVoorkeurenPath,
+  } = useAfisThemaData();
 
   const {
     isError,
@@ -85,9 +90,9 @@ export function useAfisEMandatesApi() {
   });
 
   const breadcrumbs = [
-    ...useThemaBreadcrumbs(themaId),
+    ...afisBreadcrumbs,
     {
-      to: themaConfig.detailPageBetaalvoorkeuren.route.path,
+      to: betaalVoorkeurenPath,
       title: titleBetaalvoorkeurenPage,
     },
   ];
@@ -104,6 +109,7 @@ export function useAfisEMandatesApi() {
     isEMandatesLoaded: eMandatesApiResponse?.status === 'OK',
     eMandateTableConfig,
     hasEMandatesError: isError,
+    isThemaPaginaError,
     isLoadingEMandates: isThemaPaginaLoading || (!isDirty && isLoading), // Show loading only on first load.
     optimisticUpdateContent: (
       eMandateId: string,

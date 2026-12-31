@@ -1,71 +1,119 @@
-import type { AfisFactuurState } from '../../../../../../server/services/afis/afis-types.ts';
+import type {
+  AfisFactuurStateFrontend,
+  AfisVestiging,
+} from '../../../../../../server/services/afis/afis-types.ts';
 import {
   hasFailedDependency,
   isError,
 } from '../../../../../../universal/helpers/api.ts';
-import type { LinkProps } from '../../../../../../universal/types/App.types.ts';
+import type {
+  AppState,
+  LinkProps,
+} from '../../../../../../universal/types/App.types.ts';
 import type { ThemaRouteConfig } from '../../../../../../universal/types/thema-types.ts';
-import { useAppStateGetter } from '../../../../../hooks/useAppStateStore.ts';
 import { useIsLoading } from '../../../../../hooks/useIsLoading.ts';
-import { useThemaBreadcrumbs } from '../../../../../hooks/useThemaBreadcrumbs.ts';
 import { useThemaMenuItemByThemaID } from '../../../../../hooks/useThemaMenuItems.ts';
 import { themaConfig as themaBelastingen } from '../Belastingen/Belastingen-thema-config.ts';
 import {
-  type AfisFactuurFrontend,
+  AFIS_FACTUUR_STATES_FRONTEND,
+  type AfisFacturenByStateFrontend,
   facturenTableConfig,
+  getAfisVestigingPath,
+  getFacturenTableConfig,
   listPageTitle,
-  themaConfig as themaAfis,
   themaConfig,
 } from './Afis-thema-config.ts';
 import { useTransformFacturen } from './useAfisFacturenApi.tsx';
+import {
+  useAfisBreadcrumbs,
+  useAfisVestigingenData,
+} from './useAfisVestigingenData.hook.ts';
 
-export type AfisFacturenThemaContextParams = {
+export type AfisFacturenData = {
   themaId: string;
+  isThemaPaginaError: boolean;
+  isThemaPaginaLoading: boolean;
+  facturenByState: AfisFacturenByStateFrontend | null;
   tableConfig: typeof facturenTableConfig;
   routeConfigListPage: ThemaRouteConfig;
   routeConfigDetailPage: ThemaRouteConfig;
-  states?: Array<keyof typeof facturenTableConfig>;
-  factuurFilterFn?: (
-    factuur: AfisFactuurFrontend,
-    state?: AfisFactuurState
-  ) => boolean;
-  factuurMapFn?: (
-    factuur: AfisFactuurFrontend,
-    state?: AfisFactuurState
-  ) => AfisFactuurFrontend;
+  facturenScopeEncrypted: string | null;
+  dependencyErrors: Record<AfisFactuurStateFrontend, boolean>;
 };
 
-export function useAfisFacturenData(
-  themaContextParams?: AfisFacturenThemaContextParams
-) {
-  const {
-    routeConfigDetailPage = themaConfig.detailPage.route,
-    themaId = themaAfis.id,
-    tableConfig = facturenTableConfig,
-    routeConfigListPage = themaConfig.listPage.route,
-  } = themaContextParams || {};
-  const { AFIS } = useAppStateGetter();
-  const businessPartnerIdEncrypted =
-    AFIS.content?.businessPartnerIdEncrypted ?? null;
-  const facturenByState = useTransformFacturen(AFIS.content?.facturen ?? null);
+export function getFacturenForAccount(AFIS: AppState['AFIS']) {
+  return {
+    facturen: AFIS.content?.facturen ?? null,
+    facturenScopeEncrypted: AFIS.content?.businessPartnerIdEncrypted ?? null,
+    failedStates: AFIS_FACTUUR_STATES_FRONTEND.filter((state) =>
+      hasFailedDependency(AFIS, state)
+    ),
+  };
+}
+
+export function getDependencyErrors(failedStates: AfisFactuurStateFrontend[]) {
+  return Object.fromEntries(
+    AFIS_FACTUUR_STATES_FRONTEND.map((state) => [
+      state,
+      failedStates.includes(state),
+    ])
+  ) as Record<AfisFactuurStateFrontend, boolean>;
+}
+
+function withVestigingPath<T extends ThemaRouteConfig>(
+  routeConfig: T,
+  vestigingId: string
+): T {
+  return {
+    ...routeConfig,
+    path: getAfisVestigingPath(routeConfig.path, vestigingId),
+  };
+}
+
+function getRouteConfigs(vestiging: AfisVestiging | null) {
+  const listPage = themaConfig.listPage.route;
+  const detailPage = themaConfig.detailPage.route;
+
+  if (!vestiging) {
+    return {
+      routeConfigListPage: listPage,
+      routeConfigDetailPage: detailPage,
+      tableConfig: facturenTableConfig,
+    };
+  }
+
+  const vestigingListPage = withVestigingPath(listPage, vestiging.id);
 
   return {
+    routeConfigListPage: vestigingListPage,
+    routeConfigDetailPage: withVestigingPath(detailPage, vestiging.id),
+    tableConfig: getFacturenTableConfig({
+      listPagePath: vestigingListPage.path,
+    }),
+  };
+}
+
+type AfisThemaFacturenData = AfisFacturenData & {
+  businessPartnerIdEncrypted: string | null;
+};
+
+export function useAfisFacturenData(): AfisThemaFacturenData {
+  const { AFIS, hasVestigingen, vestiging } = useAfisVestigingenData();
+  const isThemaPaginaLoading = useIsLoading(AFIS);
+
+  const source = hasVestigingen ? vestiging : getFacturenForAccount(AFIS);
+  const paymentAccount = hasVestigingen ? vestiging : AFIS.content;
+
+  return {
+    themaId: themaConfig.id,
     isThemaPaginaError: isError(AFIS, false),
-    isThemaPaginaLoading: useIsLoading(AFIS),
-    themaId,
-    facturenByState,
-    tableConfig,
-    routeConfigDetailPage,
-    routeConfigListPage,
-    businessPartnerIdEncrypted,
-    businessPartnerId: AFIS.content?.businessPartnerId || null,
-    showMultipleVestigingenDisclaimer:
-      AFIS.content?.showMultipleVestigingenDisclaimer ?? false,
-    dependencyErrors: {
-      open: hasFailedDependency(AFIS, 'open'),
-      afgehandeld: hasFailedDependency(AFIS, 'afgehandeld'),
-      overgedragen: hasFailedDependency(AFIS, 'overgedragen'),
-    },
+    isThemaPaginaLoading,
+    facturenByState: useTransformFacturen(source?.facturen ?? null),
+    facturenScopeEncrypted: source?.facturenScopeEncrypted ?? null,
+    businessPartnerIdEncrypted:
+      paymentAccount?.businessPartnerIdEncrypted ?? null,
+    dependencyErrors: getDependencyErrors(source?.failedStates ?? []),
+    ...getRouteConfigs(vestiging),
   };
 }
 
@@ -78,14 +126,13 @@ export function useAfisThemaData() {
     to: urlNaarBelastingen || themaBelastingen.route.path,
   };
 
-  const breadcrumbs = useThemaBreadcrumbs(themaAfis.id);
+  const breadcrumbs = useAfisBreadcrumbs(themaConfig.id);
+  const vestigingenData = useAfisVestigingenData();
 
   const {
     facturenByState,
     tableConfig,
     businessPartnerIdEncrypted,
-    businessPartnerId,
-    showMultipleVestigingenDisclaimer,
     isThemaPaginaError,
     isThemaPaginaLoading,
     dependencyErrors,
@@ -97,8 +144,9 @@ export function useAfisThemaData() {
     title: themaConfig.title,
     belastingenLinkListItem,
     businessPartnerIdEncrypted,
-    businessPartnerId,
-    showMultipleVestigingenDisclaimer,
+    businessPartnerId: vestigingenData.AFIS.content?.businessPartnerId ?? null,
+    showMultipleVestigingenDisclaimer:
+      vestigingenData.AFIS.content?.showMultipleVestigingenDisclaimer ?? false,
     facturenByState,
     facturenTableConfig: tableConfig,
     isThemaPaginaError,
@@ -108,5 +156,6 @@ export function useAfisThemaData() {
     breadcrumbs,
     dependencyErrors,
     themaConfig,
+    ...vestigingenData,
   };
 }

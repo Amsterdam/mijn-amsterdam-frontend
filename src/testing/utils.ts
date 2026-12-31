@@ -51,8 +51,9 @@ export function getAuthProfileAndToken(
 ): AuthProfileAndToken {
   const authProfileAndToken: AuthProfileAndToken = {
     profile: {
-      authMethod: profileType === 'private' ? 'digid' : 'eherkenning',
-      profileType,
+      ...(profileType === 'commercial'
+        ? { authMethod: 'eherkenning', profileType }
+        : { authMethod: 'digid', profileType }),
       id: 'I.M Mokum',
       sid: TEST_SESSION_ID,
     },

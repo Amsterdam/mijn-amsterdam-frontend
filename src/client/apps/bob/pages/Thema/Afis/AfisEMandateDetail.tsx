@@ -247,6 +247,7 @@ export function AfisEMandateDetail() {
     hasEMandatesError,
     isLoadingEMandates,
     fetchEMandates,
+    isThemaPaginaError,
   } = useAfisEMandatesApi();
 
   const payloadStorage = useSignRequestPayloadStorage();
@@ -256,7 +257,7 @@ export function AfisEMandateDetail() {
       title={title}
       themaId={themaId}
       zaak={eMandate}
-      isError={hasEMandatesError}
+      isError={hasEMandatesError || isThemaPaginaError}
       isLoading={isLoadingEMandates}
       breadcrumbs={breadcrumbs}
       pageContentMain={

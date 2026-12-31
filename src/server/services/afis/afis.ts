@@ -1,9 +1,11 @@
+import { createHash } from 'node:crypto';
+
 import {
   type ApiResponse,
+  apiErrorResult,
   apiSuccessResult,
   getFailedDependencies,
 } from '../../../universal/helpers/api.ts';
-import { omit } from '../../../universal/helpers/utils.ts';
 import type { AuthProfileAndToken } from '../../auth/auth-types.ts';
 import { ONE_MINUTE_MS } from '../../config/app.ts';
 import { isEnabled } from '../../config/azure-appconfiguration.ts';
@@ -24,6 +26,11 @@ import type {
   AfisBusinessPartnerPrivateResponseSource,
   AfisThemaResponse,
 } from './afis-types.ts';
+import {
+  type AfisAuthorizedAccount,
+  fetchAfisVestiging,
+  groupAfisAccounts,
+} from './afis-vestigingen.ts';
 
 export async function fetchAfisTokenHeader() {
   const tokenHeaderResponse = await fetchAuthTokenHeader(
@@ -46,84 +53,73 @@ export async function fetchAfisTokenHeader() {
   return tokenHeaderResponse.content;
 }
 
-function transformBusinessPartnerisKnownResponse(
+function getBusinessPartnerRecords(
+  response:
+    | AfisBusinessPartnerPrivateResponseSource
+    | AfisBusinessPartnerCommercialResponseSource
+) {
+  if ('Record' in response) {
+    return Array.isArray(response.Record) ? response.Record : [response.Record];
+  }
+  if ('BSN' in response) {
+    return [response];
+  }
+  return [];
+}
+
+function transformBusinessPartnerAccounts(
   response:
     | AfisBusinessPartnerPrivateResponseSource
     | AfisBusinessPartnerCommercialResponseSource
     | string,
-  sessionID: SessionID
-) {
+  auth: AuthProfileAndToken
+): AfisAuthorizedAccount[] | null {
   if (!response || typeof response === 'string') {
     return null;
   }
 
-  let isKnown: boolean = false;
-  let businessPartnerId: string | null = null;
-  let businessPartnerIdEncrypted: string | null = null;
+  const restrictedVestigingsnummer = auth.profile.vestigingsnummer;
+  const records = getBusinessPartnerRecords(response);
 
-  if ('Record' in response) {
-    // Responses can include multiple records or just one, for clarity we treat the response as always having an array of Records here.
-    const records = !Array.isArray(response.Record)
-      ? [response.Record]
-      : response.Record;
-
-    const record = records.find(
-      (record) => record.Gevonden === 'Ja' && record.Blokkade !== 'Ja'
-    );
-
-    if (record) {
-      isKnown = true;
-      businessPartnerId = record.Zakenpartnernummer ?? null;
-    }
-  } else if ('BSN' in response) {
-    const isBlocked = response.Blokkade === 'Ja';
-    const isGevonden = response.Gevonden === 'Ja';
-    isKnown = isGevonden && !isBlocked;
-    businessPartnerId = isKnown ? (response.Zakenpartnernummer ?? null) : null;
-  }
-
-  businessPartnerId = businessPartnerId
-    ? formatBusinessPartnerId(businessPartnerId)
-    : null;
-
-  if (businessPartnerId) {
-    businessPartnerIdEncrypted = encryptPayloadAndSessionID(sessionID, {
-      businessPartnerId,
-    });
-  }
-
-  const themaResponseContent: Omit<AfisThemaResponse, 'facturen'> = {
-    isKnown,
-    businessPartnerIdEncrypted,
-  };
-
-  if (isKnown) {
-    themaResponseContent.businessPartnerId = businessPartnerId;
-  }
-
-  return themaResponseContent;
+  return records
+    .filter((record) => {
+      if (
+        record.Gevonden !== 'Ja' ||
+        record.Blokkade === 'Ja' ||
+        !record.Zakenpartnernummer
+      ) {
+        return false;
+      }
+      return (
+        !restrictedVestigingsnummer ||
+        ('Vestigingsnummer' in record &&
+          record.Vestigingsnummer === restrictedVestigingsnummer)
+      );
+    })
+    .map((record) => ({
+      businessPartnerId: formatBusinessPartnerId(record.Zakenpartnernummer),
+      vestigingsnummer:
+        'Vestigingsnummer' in record ? record.Vestigingsnummer || null : null,
+    }));
 }
 
-/** Returns if the person logging in, is known in the AFIS source API */
-export async function fetchIsKnownInAFIS(
+async function fetchAfisAccounts(
   authProfileAndToken: AuthProfileAndToken
-): Promise<ApiResponse<AfisThemaResponse>> {
-  const profileIdentifierType =
-    authProfileAndToken.profile.profileType === 'commercial' ? 'KVK' : 'BSN';
+): Promise<ApiResponse<AfisAuthorizedAccount[]>> {
+  const { id, sid, profileType, vestigingsnummer } =
+    authProfileAndToken.profile;
+  const profileIdentifierType = profileType === 'commercial' ? 'KVK' : 'BSN';
 
   const additionalConfig: DataRequestConfig = {
     method: 'post',
-    data: {
-      [profileIdentifierType]: authProfileAndToken.profile.id,
-    },
+    data: vestigingsnummer
+      ? { Vestigingsnummer: vestigingsnummer }
+      : { [profileIdentifierType]: id },
     transformResponse: (response) =>
-      transformBusinessPartnerisKnownResponse(
-        response,
-        authProfileAndToken.profile.sid
-      ),
+      transformBusinessPartnerAccounts(response, authProfileAndToken),
     cacheKey_UNSAFE: createSessionBasedCacheKey(
-      authProfileAndToken.profile.sid,
-      `afis-is-known`
+      sid,
+      `afis-accounts:${id}:${vestigingsnummer ?? ''}`
     ),
     formatUrl(config) {
       return `${config.url}/businesspartner/${profileIdentifierType}/`;
@@ -132,44 +128,33 @@ export async function fetchIsKnownInAFIS(
 
   const dataRequestConfig = await getAfisApiConfig(additionalConfig);
 
-  const response = await requestData<AfisThemaResponse>(
+  const response = await requestData<AfisAuthorizedAccount[] | null>(
     dataRequestConfig,
     authProfileAndToken
   );
 
-  if (
-    response.status !== 'OK' ||
-    !response.content ||
-    !response.content.isKnown ||
-    !response.content.businessPartnerId
-  ) {
-    return response;
+  if (response.status === 'OK' && !Array.isArray(response.content)) {
+    return apiErrorResult('AFIS: Could not determine accounts', null);
   }
 
-  // MIJN-13618: Hide facturen data for businesses when it is not possible to determine which vestiging is logged in. This is currently the case when there is more than one vestiging associated with the KVK number.
-  if (
-    isEnabled('AFIS.blockDataForMultipleKvKVestigingen') &&
-    profileIdentifierType === 'KVK'
-  ) {
-    const kvkVestigingen = await fetchVestigingen(authProfileAndToken);
-    if (kvkVestigingen.status !== 'OK' || kvkVestigingen.content.length > 1) {
-      return apiSuccessResult(
-        {
-          ...response.content,
-          businessPartnerId: null,
-          businessPartnerIdEncrypted: null,
-          facturen: null,
-          showMultipleVestigingenDisclaimer: true,
-        },
-        getFailedDependencies(kvkVestigingen)
-      );
-    }
-  }
+  return response as ApiResponse<AfisAuthorizedAccount[]>;
+}
 
+function getSignRequestStorageKey(authProfileAndToken: AuthProfileAndToken) {
+  const { sid, id, vestigingsnummer } = authProfileAndToken.profile;
+  return createHash('sha256')
+    .update(`${sid}:${id}:${vestigingsnummer ?? ''}`)
+    .digest('hex');
+}
+
+async function fetchAfisThemaForAccount(
+  authProfileAndToken: AuthProfileAndToken,
+  account: AfisAuthorizedAccount
+): Promise<ApiResponse<AfisThemaResponse>> {
   const facturenResponse = await fetchAfisFacturenOverview(
     authProfileAndToken.profile.sid,
     {
-      businessPartnerID: response.content.businessPartnerId,
+      businessPartnerID: account.businessPartnerId,
     }
   );
 
@@ -182,9 +167,89 @@ export async function fetchIsKnownInAFIS(
 
   return apiSuccessResult(
     {
-      ...omit(response.content, ['businessPartnerId']),
+      isKnown: true,
+      businessPartnerIdEncrypted: encryptPayloadAndSessionID(
+        authProfileAndToken.profile.sid,
+        { businessPartnerId: account.businessPartnerId }
+      ),
       facturen: facturenResponse.content,
     },
     failedDependencies
   );
+}
+
+async function fetchAfisThemaPerVestiging(
+  authProfileAndToken: AuthProfileAndToken,
+  accounts: AfisAuthorizedAccount[]
+): Promise<ApiResponse<AfisThemaResponse>> {
+  const sessionID = authProfileAndToken.profile.sid;
+  const groups = groupAfisAccounts(accounts);
+  const vestigingen = await Promise.all(
+    groups.map((group) => fetchAfisVestiging(sessionID, group))
+  );
+
+  return apiSuccessResult({
+    isKnown: true,
+    businessPartnerIdEncrypted: null,
+    facturen: null,
+    vestigingen,
+    signRequestStorageKey: getSignRequestStorageKey(authProfileAndToken),
+  });
+}
+
+function getAfisThemaWithDisclaimer(
+  kvkVestigingen: Awaited<ReturnType<typeof fetchVestigingen>>
+): ApiResponse<AfisThemaResponse> {
+  return apiSuccessResult(
+    {
+      isKnown: true,
+      businessPartnerIdEncrypted: null,
+      facturen: null,
+      showMultipleVestigingenDisclaimer: true,
+    },
+    getFailedDependencies(kvkVestigingen)
+  );
+}
+
+export async function fetchIsKnownInAFIS(
+  authProfileAndToken: AuthProfileAndToken
+): Promise<ApiResponse<AfisThemaResponse>> {
+  const response = await fetchAfisAccounts(authProfileAndToken);
+  if (response.status !== 'OK') {
+    return response;
+  }
+
+  const accounts = response.content;
+  if (!accounts.length) {
+    return apiSuccessResult({
+      isKnown: false,
+      businessPartnerIdEncrypted: null,
+      facturen: null,
+    });
+  }
+
+  if (authProfileAndToken.profile.profileType !== 'commercial') {
+    return fetchAfisThemaForAccount(authProfileAndToken, accounts[0]);
+  }
+
+  if (isEnabled('AFIS.vestigingen')) {
+    const hasSingleAccountWithoutVestiging =
+      accounts.length === 1 && !accounts[0].vestigingsnummer;
+
+    if (hasSingleAccountWithoutVestiging) {
+      return fetchAfisThemaForAccount(authProfileAndToken, accounts[0]);
+    }
+
+    return fetchAfisThemaPerVestiging(authProfileAndToken, accounts);
+  }
+
+  const kvkVestigingen = await fetchVestigingen(authProfileAndToken);
+  const hasAtMostOneKvkVestiging =
+    kvkVestigingen.status === 'OK' && kvkVestigingen.content.length <= 1;
+
+  if (hasAtMostOneKvkVestiging) {
+    return fetchAfisThemaForAccount(authProfileAndToken, accounts[0]);
+  }
+
+  return getAfisThemaWithDisclaimer(kvkVestigingen);
 }

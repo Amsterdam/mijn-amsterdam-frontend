@@ -1,26 +1,41 @@
 import { Paragraph } from '@amsterdam/design-system-react';
 
+import type {
+  AfisFactuurState,
+  AfisFactuurStateFrontend,
+} from '../../../../../../server/services/afis/afis-types.ts';
 import { entries } from '../../../../../../universal/helpers/utils.ts';
 import { ThemaPaginaDataView } from '../../../../../components/Thema/ThemaPaginaDataView.tsx';
 import type { AfisFactuurFrontend } from './Afis-thema-config.ts';
 import { AfisDisclaimerOvergedragenFacturen } from './AfisThema.tsx';
 import { VragenOverFactuurLink } from './AfisVragenOverFactuurLink.tsx';
-import {
-  type AfisFacturenThemaContextParams,
-  useAfisFacturenData,
-} from './useAfisThemaData.hook.tsx';
+import type { AfisFacturenData } from './useAfisThemaData.hook.tsx';
 
 type FacturenTablesProps = {
-  themaContextParams?: AfisFacturenThemaContextParams;
+  facturenByState: AfisFacturenData['facturenByState'];
+  tableConfig: AfisFacturenData['tableConfig'];
+  dependencyErrors?: AfisFacturenData['dependencyErrors'];
+  states?: AfisFactuurStateFrontend[];
+  factuurFilterFn?: (
+    factuur: AfisFactuurFrontend,
+    state?: AfisFactuurState
+  ) => boolean;
+  factuurMapFn?: (
+    factuur: AfisFactuurFrontend,
+    state?: AfisFactuurState
+  ) => AfisFactuurFrontend;
 };
 
 export function AfisFacturenTables({
-  themaContextParams,
+  facturenByState,
+  tableConfig,
+  dependencyErrors,
+  states,
+  factuurFilterFn,
+  factuurMapFn,
 }: FacturenTablesProps) {
-  const { facturenByState, tableConfig } =
-    useAfisFacturenData(themaContextParams);
   return entries(tableConfig)
-    .filter(([state]) => themaContextParams?.states?.includes(state) ?? true)
+    .filter(([state]) => states?.includes(state) ?? true)
     .map(
       ([
         state,
@@ -28,20 +43,24 @@ export function AfisFacturenTables({
       ]) => {
         let totalItems = facturenByState?.[state]?.count ?? 0;
         let facturen = facturenByState?.[state]?.facturen ?? [];
-        if (themaContextParams?.factuurFilterFn && facturen.length) {
+        if (factuurFilterFn && facturen.length) {
           facturen = facturen.filter((factuur) =>
-            themaContextParams.factuurFilterFn?.(factuur, state)
+            factuurFilterFn(factuur, state)
           );
           totalItems = facturen.length;
         }
-        if (themaContextParams?.factuurMapFn && facturen.length) {
-          facturen = facturen.map(
-            (factuur) =>
-              themaContextParams.factuurMapFn?.(factuur, state) ?? factuur
-          );
+        if (factuurMapFn && facturen.length) {
+          facturen = facturen.map((factuur) => factuurMapFn(factuur, state));
         }
         let contentAfterTheTitle = null;
-        if (state === 'overgedragen' && facturen.length) {
+        if (dependencyErrors?.[state]) {
+          contentAfterTheTitle = (
+            <Paragraph className="ams-mb-m">
+              Niet alle facturen kunnen nu getoond worden. Probeer het later
+              opnieuw.
+            </Paragraph>
+          );
+        } else if (state === 'overgedragen' && facturen.length) {
           contentAfterTheTitle = <AfisDisclaimerOvergedragenFacturen />;
         } else if (state === 'afgehandeld') {
           contentAfterTheTitle = (

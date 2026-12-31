@@ -14,6 +14,7 @@ import {
   mapErfpachtFacturen,
 } from './Erfpacht-helpers.tsx';
 import { listPageParamKind } from './Erfpacht-thema-config.ts';
+import { useErfpachtFacturenData } from './useErfpachtFacturenData.hook.ts';
 import { useErfpachtThemaData } from './useErfpachtThemaData.hook.tsx';
 
 export function ErfpachtThema() {
@@ -25,9 +26,13 @@ export function ErfpachtThema() {
     tableConfig,
     dossiers,
     zaken,
-    erfpachtFacturenTableConfig,
     themaConfig,
   } = useErfpachtThemaData();
+  const {
+    facturenByState,
+    tableConfig: facturenTableConfig,
+    dependencyErrors,
+  } = useErfpachtFacturenData();
 
   useHTMLDocumentTitle(themaConfig.route);
 
@@ -87,15 +92,12 @@ export function ErfpachtThema() {
           {themaConfig.featureToggle.wijzigingsaanvragenActive && zakenTable}
           {dossiersTable}
           <AfisFacturenTables
-            themaContextParams={{
-              tableConfig: erfpachtFacturenTableConfig,
-              routeConfigDetailPage: themaConfig.detailPageFactuur.route,
-              routeConfigListPage: themaConfig.listPageFacturen.route,
-              themaId,
-              states: ['open'],
-              factuurFilterFn: filterErfpachtFacturen,
-              factuurMapFn: mapErfpachtFacturen,
-            }}
+            facturenByState={facturenByState}
+            tableConfig={facturenTableConfig}
+            dependencyErrors={dependencyErrors}
+            states={['open']}
+            factuurFilterFn={filterErfpachtFacturen}
+            factuurMapFn={mapErfpachtFacturen}
           />
           <PageContentCell spanWide={8}>
             <MissingFacturenDescription />

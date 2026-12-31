@@ -1,4 +1,9 @@
-import { themaConfig } from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
+import { isBefore, parseISO } from 'date-fns';
+
+import {
+  OPEN_FACTUUR_STATUSES,
+  themaConfig,
+} from '../../../client/apps/bob/pages/Thema/Afis/Afis-thema-config.ts';
 import {
   apiDependencyError,
   apiSuccessResult,
@@ -10,20 +15,16 @@ import {
 import type { AuthProfileAndToken } from '../../auth/auth-types.ts';
 import { sanitizeStringTemplate } from '../../helpers/text.ts';
 import { fetchIsKnownInAFIS } from './afis.ts';
-import type { AfisFactuur, AfisFactuurStatus } from './afis-types.ts';
+import type { AfisFactuur } from './afis-types.ts';
 
-const facturenOpen: AfisFactuurStatus[] = [
-  'openstaand',
-  'gedeeltelijke-betaling',
-  'herinnering',
-  'handmatig-betalen',
-];
+const FACTUREN_PER_VESTIGING_NOTIFICATION_DATE_PUBLISHED = '2026-12-31';
+const FACTUREN_PER_VESTIGING_NOTIFICATION_DATE_END = '2028-01-01';
 
 export function createAfisFacturenNotification(
   facturen: AfisFactuur[]
 ): MyNotification | null {
   const openFacturen = facturen.filter((factuur) =>
-    facturenOpen.includes(factuur.status)
+    OPEN_FACTUUR_STATUSES.includes(factuur.status)
   );
 
   if (!openFacturen.length) {
@@ -70,6 +71,44 @@ export function createAfisFacturenNotification(
   };
 }
 
+function createAfisFacturenUnavailableNotification(): MyNotification {
+  return {
+    id: 'facturen-open-notification',
+    themaID: themaConfig.id,
+    themaTitle: themaConfig.title,
+    title: 'Aantal openstaande facturen niet beschikbaar',
+    description:
+      'Wij kunnen het totale aantal openstaande facturen nu niet tonen. Probeer het later opnieuw.',
+    datePublished: new Date().toISOString(),
+    hideDatePublished: true,
+    sortPriority: NOTIFICATION_SORTPRIORITY.high,
+    link: { to: themaConfig.route.path, title: 'Bekijk uw facturen' },
+  };
+}
+
+function createAfisFacturenPerVestigingNotification(): MyNotification | null {
+  const isActive = isBefore(
+    new Date(),
+    parseISO(FACTUREN_PER_VESTIGING_NOTIFICATION_DATE_END)
+  );
+
+  if (!isActive) {
+    return null;
+  }
+
+  return {
+    id: 'facturen-per-vestiging-notification',
+    themaID: themaConfig.id,
+    themaTitle: themaConfig.title,
+    title: 'Bekijk uw openstaande facturen per vestiging',
+    description:
+      'U krijgt hier geen melding meer over openstaande facturen, omdat uw bedrijf meerdere vestigingen heeft. Kies een vestiging om te zien welke facturen nog openstaan.',
+    datePublished: FACTUREN_PER_VESTIGING_NOTIFICATION_DATE_PUBLISHED,
+    hideDatePublished: true,
+    link: { to: themaConfig.route.path, title: 'Kies een vestiging' },
+  };
+}
+
 export async function fetchAfisNotifications(
   authProfileAndToken: AuthProfileAndToken
 ) {
@@ -79,15 +118,27 @@ export async function fetchAfisNotifications(
     return apiDependencyError({ afis: afisKnownResponse });
   }
 
-  const facturen = afisKnownResponse.content?.facturen?.open?.facturen ?? [];
-  const notifications = [];
-  const notification = createAfisFacturenNotification(facturen);
+  const vestigingen = afisKnownResponse.content?.vestigingen;
 
-  if (notification) {
-    notifications.push(notification);
+  if (vestigingen && vestigingen.length > 1) {
+    const notification = createAfisFacturenPerVestigingNotification();
+    return apiSuccessResult({
+      notifications: notification ? [notification] : [],
+    });
   }
 
+  if (vestigingen?.some(({ failedStates }) => failedStates.includes('open'))) {
+    return apiSuccessResult({
+      notifications: [createAfisFacturenUnavailableNotification()],
+    });
+  }
+
+  const facturen = vestigingen
+    ? vestigingen.flatMap(({ facturen }) => facturen?.open?.facturen ?? [])
+    : (afisKnownResponse.content?.facturen?.open?.facturen ?? []);
+  const notification = createAfisFacturenNotification(facturen);
+
   return apiSuccessResult({
-    notifications,
+    notifications: notification ? [notification] : [],
   });
 }

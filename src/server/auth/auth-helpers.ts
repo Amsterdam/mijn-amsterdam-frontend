@@ -13,6 +13,7 @@ import { generateMaFrontendUrl } from '../routing/route-helpers.ts';
 import { captureException } from '../services/monitoring.ts';
 import { getReturnToUrl } from './auth-after-redirect-returnto.ts';
 import {
+  EH_ATTR_VESTIGING_RESTRICTION,
   OIDC_SESSION_COOKIE_NAME,
   OIDC_TOKEN_ID_ATTRIBUTE,
   oidcSessionStore,
@@ -45,10 +46,24 @@ export function getAuthProfile(
   tokenData: TokenData
 ): AuthProfile {
   const idAttr = OIDC_TOKEN_ID_ATTRIBUTE[maSession.authMethod](tokenData);
-  const id = String(tokenData[idAttr]);
-  return {
-    id,
+  const profile = {
+    id: String(tokenData[idAttr]),
     sid: maSession.sid,
+  };
+
+  if (maSession.authMethod === 'eherkenning') {
+    const vestigingsnummer = tokenData[EH_ATTR_VESTIGING_RESTRICTION];
+
+    return {
+      ...profile,
+      authMethod: maSession.authMethod,
+      profileType: maSession.profileType,
+      ...(vestigingsnummer ? { vestigingsnummer } : null),
+    };
+  }
+
+  return {
+    ...profile,
     authMethod: maSession.authMethod,
     profileType: maSession.profileType,
   };
