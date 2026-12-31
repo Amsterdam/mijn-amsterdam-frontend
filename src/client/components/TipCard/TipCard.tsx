@@ -18,7 +18,7 @@ type TipCardProps = {
     title: string;
     to: string;
   };
-  onRead: () => void;
+  onRead?: () => void;
   tipReason?: string;
 };
 
@@ -56,13 +56,15 @@ export function TipCard({
         >
           {heading}
         </Heading>
-        <IconButton
-          className={styles.RemoveButton}
-          color="inverse"
-          label="Markeer tip als gelezen"
-          size="large"
-          onClick={() => onRead()}
-        />
+        {onRead && (
+          <IconButton
+            className={styles.MarkTipAsReadButton}
+            color="inverse"
+            label="Markeer tip als gelezen"
+            size="large"
+            onClick={() => onRead()}
+          />
+        )}
       </div>
       {!isTipShown && (
         <MaLink
