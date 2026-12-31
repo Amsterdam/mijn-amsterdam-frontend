@@ -245,7 +245,7 @@ describe('Search hooks and helpers', () => {
       (config) => config.stateKey === 'KREFIA'
     )!;
 
-    const searchConfig = {
+    const krefiaKeywords = {
       keywords: [
         'lening',
         'fibu',
@@ -266,7 +266,7 @@ describe('Search hooks and helpers', () => {
     const pageEntries = generateSearchIndexPageEntries('private', appState, [
       {
         ...config,
-        ...searchConfig,
+        ...krefiaKeywords,
       },
     ]);
 
@@ -280,7 +280,7 @@ describe('Search hooks and helpers', () => {
       [
         {
           ...config,
-          ...searchConfig,
+          ...krefiaKeywords,
         },
       ]
     );
